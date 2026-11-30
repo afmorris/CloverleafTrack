@@ -78,7 +78,8 @@ reads `Cf-Access-Authenticated-User-Email`. Deployed by `.github/workflows/coach
   `migrations/0002_plans.sql` and are read-only (copy to edit). `migrations/0003_throws_templates.sql` adds 16
   editable throws templates for 2026-27 (BRAIN.md [C136]), named by the throws program's phase labels (M0-M4,
   "(any phase)") so they sort in season order. `0004_winter_lifting.sql` adds five "Throws (winter): ..." off-season
-  lifting templates with their own block cycle ([C137]). Adding a template to a plan merges its groups in and
+  lifting templates with their own block cycle ([C137]); `0005_team_winter_lifting.sql` replaces their Lift 1/2/3
+  and Strength check with four team "Winter lifting: Lift A/B (Dec | Jan-Feb)" templates ([C140]). Adding a template to a plan merges its groups in and
   shares an existing warm-up / cool-down instead of repeating it (`mergeTemplateBlocks`).
 - **Season plan** (`/season`, `?id=`): named date range with an optional first practice and phases (off-season,
   general prep, specific prep, competition, championship, transition; volume and intensity 1-5, focus). Before the
@@ -91,9 +92,13 @@ reads `Cf-Access-Authenticated-User-Email`. Deployed by `.github/workflows/coach
 - **Athlete week** (`/practice/athletes?week=`): one week rewritten for athletes (time, place, weekly focus, blocks,
   meet logistics; no coach notes or marks), copied into an Apptegy message or printed to PDF. Athletes never sign in
   to Coach; Apptegy is how they see plans (BRAIN.md [C139]).
+- **Winter lifting** (`/lifting`): the whole team's Starting Strength-style winter program, workouts, warm-up set
+  rules with a calculator, and a printable rack chart. `coach/public/js/lifting.js` is the single source; the
+  templates migration and the one-time dated-plan load are generated from it by `coach/scripts/winter-lifting-sql.mjs`
+  (BRAIN.md [C140]).
 - Blocks and groups are stored as JSON columns (`blocks_json`, `groups_json`); the API validates every write in
   `src/validate.ts`. Logic shared by the browser, the Worker, and vitest lives in plain ES modules in
-  `coach/public/js/` (`pace.js`, `dates.js`, `practice.js`, `season.js`); page scripts are `*-page.js` /
+  `coach/public/js/` (`pace.js`, `dates.js`, `practice.js`, `season.js`, `lifting.js`); page scripts are `*-page.js` /
   `practice-week.js` / `editor-page.js` (one editor for plans and templates, by `body[data-mode]`).
 
 ---
@@ -695,6 +700,8 @@ Curated traps that still apply. Full context for each lives in `BRAIN.md` under 
 - Run Node/wrangler in Docker with `node:22-bookworm`, not `-slim` (no CA certificates, so workerd won't start). D1 statements take at most 100 bound parameters; `snapshot.ts` chunks inserts. Changes shown between two marks follow [C129] there too (`formatChange`). [C133]
 - Adding a field to the snapshot means changing `CoachSnapshotController`, `src/snapshot.ts`, and a new D1 migration together; bump `version` on both sides if the shape changes incompatibly. [C133]
 - Coach pages render with `el()` / `fill()` from `coach/public/js/app.js`; never pass a possibly-null child to the DOM's own `replaceChildren` (it prints "null"). Dates are `YYYY-MM-DD` strings handled in UTC by `dates.js`; don't use `new Date("YYYY-MM-DD")` math in local time. [C134]
+- Winter lifting templates and plans are generated from `lifting.js`; 0005 is already applied in production, so a
+  template change needs a new migration, and rerunning the plans load overwrites coach edits to those plans. [C140]
 - `isChampionshipMeet` must not match bare "state": Kent State and Ohio State host regular indoor meets. Phase suggestions start competition at the first **outdoor** meet and championship at the first post-season meet in the last six weeks. [C134]
 
 **Build & deploy**
