@@ -6,8 +6,8 @@ static pages and a D1 database. Separate from the ASP.NET app and its static exp
 ```
 coach/
 ├── public/            static pages, CSS, and browser JS (served by the Worker's ASSETS binding)
-│   ├── practice.html, practice/edit.html, templates.html, templates/edit.html, season.html, pace.html
-│   └── js/            pace.js, dates.js, practice.js, season.js: pure logic shared with the Worker and tests;
+│   ├── practice.html, practice/edit.html, templates.html, templates/edit.html, season.html, pace.html, lifting.html
+│   └── js/            pace.js, dates.js, practice.js, season.js, lifting.js: pure logic shared with the Worker and tests;
 │                      app.js (header, api, el/fill); one script per page
 ├── src/index.ts       JSON API under /api/* (snapshot, athletes, workouts)
 ├── src/plans.ts       practice plans, templates, season plans, meets
@@ -15,6 +15,7 @@ coach/
 ├── src/snapshot.ts    validates and loads the nightly results snapshot
 ├── migrations/        D1 schema (wrangler d1 migrations)
 ├── scripts/push-snapshot.sh   nightly push from the home server
+├── scripts/winter-lifting-sql.mjs   winter lifting templates/plans SQL from public/js/lifting.js (BRAIN.md [C140])
 └── test/              vitest
 ```
 
