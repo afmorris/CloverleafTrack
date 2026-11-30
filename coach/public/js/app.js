@@ -32,6 +32,7 @@ const NAV = [
   { id: "practice", href: "/practice", label: "Practice" },
   { id: "templates", href: "/templates", label: "Templates" },
   { id: "season", href: "/season", label: "Season plan" },
+  { id: "lifting", href: "/lifting", label: "Lifting" },
   { id: "pace", href: "/pace", label: "Goal pace" }
 ];
 

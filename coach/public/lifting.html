@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Winter Lifting</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<header class="site-header" data-page="lifting"></header>
+<main class="lifting">
+  <h1>Winter lifting 2026-27</h1>
+  <p class="lede">One program for the whole team, Starting Strength style: a few big barbell lifts for 3 sets of 5,
+    adding weight every session, with a short cycle of extra exercises beside the rack so nobody stands around.
+    The dated plans are on <a href="/practice?week=2026-12-01">Practice</a>, and the workouts are also
+    <a href="/templates">templates</a>.</p>
+
+  <section class="card" aria-labelledby="when-h">
+    <h2 id="when-h">When and how</h2>
+    <ul>
+      <li><strong>3:00-4:00 PM in the field house</strong>, about 12 racks.</li>
+      <li><strong>December:</strong> Tue/Thu, Dec 1-15 (5 sessions). Lift A and Lift B alternate.</li>
+      <li><strong>January to first practice:</strong> Mon/Tue/Thu, Jan 4-Feb 18 (19 sessions; no lifting on MLK Day or
+        Presidents Day). New B and C exercises, and the power clean replaces the deadlift on B days.</li>
+      <li id="rack-note"></li>
+      <li>Every athlete keeps a card with their work weight for each lift. The card is the program: next session starts
+        from what's written there.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="workouts-h">
+    <h2 id="workouts-h">The workouts</h2>
+    <p class="hint">A is the main lift, in the rack. B and C are done beside the rack between A's sets.</p>
+    <div id="workouts"></div>
+  </section>
+
+  <section class="card" aria-labelledby="warmup-h">
+    <h2 id="warmup-h">Warm-up sets</h2>
+    <p>Every main lift starts with warm-up sets before the work sets. They aren't part of the workout: their job is to
+      warm up the exact muscles and practice the exact movement at gradually heavier weights, so the first work set
+      feels familiar and nothing is a surprise. Done right, they never make you tired.</p>
+    <ol class="rules">
+      <li><strong>Always start with the empty bar, 2 sets of 5.</strong> Even strong athletes. It's the best
+        technique practice you'll get all day. (Hex bar deadlift: the empty hex bar. Power clean: empty bar, then
+        triples.)</li>
+      <li><strong>Make 1 to 4 even jumps up to the work weight.</strong> The heavier the work weight, the more jumps.
+        A 65 lb press needs no jumps at all; a 225 lb squat needs four.</li>
+      <li><strong>Fewer reps as the bar gets heavier:</strong> sets of 5 early, then a 3, then a 2 for the last one.
+        Power cleans: triples, then a double. Low reps near the top let you feel the weight without wasting energy.</li>
+      <li><strong>The last warm-up should feel easy</strong>, roughly 80-85% of the work weight. If a warm-up is a
+        grind, the work weight is too heavy today.</li>
+      <li><strong>Rest only as long as it takes to load the bar</strong> between the light warm-ups, and a minute or
+        two before the first work set. Between work sets, B and C are the rest.</li>
+      <li><strong>Round to 5 lb</strong> (a pair of 2.5s). Nobody needs to do math at the rack: use the chart below.</li>
+    </ol>
+    <div id="warmup-examples"></div>
+  </section>
+
+  <section class="card" aria-labelledby="calc-h">
+    <h2 id="calc-h">Warm-up calculator</h2>
+    <div class="grid">
+      <div>
+        <label for="calc-lift">Lift</label>
+        <select id="calc-lift"></select>
+      </div>
+      <div>
+        <label for="calc-bar">Bar weight (lb)</label>
+        <input id="calc-bar" type="number" inputmode="numeric" min="15" max="100" step="5" value="45">
+        <div class="hint">45 for a standard bar. Weigh your hex bar: many are 50-60.</div>
+      </div>
+      <div>
+        <label for="calc-work">Work weight (lb)</label>
+        <input id="calc-work" type="number" inputmode="numeric" min="15" max="600" step="5" value="135">
+      </div>
+    </div>
+    <div id="calc-out" aria-live="polite"></div>
+  </section>
+
+  <section class="card" id="chart-card" aria-labelledby="chart-h">
+    <h2 id="chart-h">Warm-up chart for the racks</h2>
+    <p class="hint no-print">Print one per rack. Find your work weight in the left column; do the sets left to
+      right, then your work sets.</p>
+    <div class="row no-print">
+      <label for="chart-kind" class="visually-hidden">Chart</label>
+      <select id="chart-kind">
+        <option value="main">Squat, bench, press, deadlift (sets of 5)</option>
+        <option value="clean">Power clean (sets of 3)</option>
+      </select>
+      <label for="chart-bar" class="visually-hidden">Bar weight</label>
+      <select id="chart-bar">
+        <option value="45">45 lb bar</option>
+        <option value="35">35 lb bar</option>
+        <option value="55">55 lb hex bar</option>
+        <option value="60">60 lb hex bar</option>
+      </select>
+      <button type="button" class="secondary" id="print-chart">Print chart</button>
+    </div>
+    <div id="chart"></div>
+  </section>
+
+  <section class="card" aria-labelledby="prog-h">
+    <h2 id="prog-h">Starting weights and adding weight</h2>
+    <p id="first-session"></p>
+    <ul id="progression"></ul>
+  </section>
+</main>
+<footer class="site-footer"><span id="snapshot-status"></span></footer>
+<script type="module" src="/js/app.js"></script>
+<script type="module" src="/js/lifting-page.js"></script>
+</body>
+</html>

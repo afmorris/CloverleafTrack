@@ -243,3 +243,17 @@ tr.offseason td:first-child { color: var(--muted); }
   .handout li { font-size: 9.5pt; }
   .handout-details { font-size: 8.5pt; }
 }
+/* Winter lifting guide (BRAIN.md [C140]) */
+.lifting .rules li { margin-bottom: .4rem; }
+.lift-day { margin-bottom: 1rem; }
+.lift-day h3 { font-size: 1rem; margin: .4rem 0; }
+.lift-table caption { text-align: left; font-weight: 600; padding: .4rem 0; }
+.lift-table th[scope="row"] { width: 2rem; }
+.lift-table.calc { max-width: 28rem; margin-top: .8rem; }
+.lift-table tr.work td { font-weight: 600; }
+.lift-table.chart th[scope="row"] { width: 6rem; font-variant-numeric: tabular-nums; }
+.lift-scroll { overflow-x: auto; }
+@media print {
+  body.print-chart main > :not(#chart-card) { display: none !important; }
+  body.print-chart .lift-table.chart td, body.print-chart .lift-table.chart th { font-size: 10pt; padding: .12rem .4rem; }
+}
