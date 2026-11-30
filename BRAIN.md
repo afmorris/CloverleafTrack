@@ -2992,10 +2992,10 @@ Caught via a real dev-server run against a copy of the production data (80 real 
 
 ### [C141] Cloverleaf Coach: hex bars are 45 lb
 
-**What changed:** `/lifting` drops the 55/60 lb hex bar choices from the rack chart ("45 lb bar or hex bar", "35 lb bar") and the calculator hint now says our hex bars are 45 lb. Overrides the [C140] watch-out that the hex bar weight was unknown.
+**What changed:** `/lifting` has no bar-weight choice any more: the calculator and the rack chart always use 45 lb (`BAR` in `coach/public/js/lifting-page.js`), and the workouts card says every bar weighs 45 lb. Overrides the [C140] watch-out that the hex bar weight was unknown.
 
-**Why:** Tony (2026-11-30): the field house hex bars weigh 45 lb, so the deadlift warm-ups use the same numbers as the other lifts.
+**Why:** Tony (2026-11-30): the field house hex bars weigh 45 lb and there are no 35 lb bars, so every lift warms up from the same numbers.
 
-**Key files:** `coach/public/lifting.html`.
+**Key files:** `coach/public/lifting.html`, `coach/public/js/lifting-page.js`.
 
-**Watch out:** the calculator still takes any bar weight, for a 35 lb women's bar or a different bar.
+**Watch out:** `warmupSets()` in `lifting.js` still takes a `bar` option (tests use it); only the page fixes it at 45. If lighter bars are ever bought, add the choice back on the page.
