@@ -5,6 +5,7 @@ import {
 } from "./lifting.js";
 
 const $ = (id) => document.getElementById(id);
+const BAR = 45; // every barbell and hex bar in the field house (BRAIN.md [C141])
 
 document.getElementById("rack-note").textContent = RACK_NOTE;
 
@@ -35,7 +36,7 @@ fill($("warmup-examples"), el("table", { class: "lift-table" },
 const liftSel = $("calc-lift");
 fill(liftSel, Object.entries(LIFTS).map(([id, l]) => el("option", { value: id }, l.name)));
 function calc() {
-  const lift = liftSel.value, bar = Number($("calc-bar").value) || 45, work = Number($("calc-work").value);
+  const lift = liftSel.value, bar = BAR, work = Number($("calc-work").value);
   if (!(work > 0)) return fill($("calc-out"), el("p", { class: "empty" }, "Enter a work weight."));
   const w = Math.round(work / 5) * 5;
   const sets = warmupSets(w, { bar, lift });
@@ -49,12 +50,12 @@ function calc() {
       r.map((v) => el("td", {}, v)))))),
   w <= bar ? el("p", { class: "hint" }, "The work weight is the bar: no warm-up sets, just start.") : null);
 }
-for (const id of ["calc-lift", "calc-bar", "calc-work"]) $(id).addEventListener("input", calc);
+for (const id of ["calc-lift", "calc-work"]) $(id).addEventListener("input", calc);
 calc();
 
 // ---- Chart ----
 function chart() {
-  const kind = $("chart-kind").value, bar = Number($("chart-bar").value);
+  const kind = $("chart-kind").value, bar = BAR;
   const lift = kind === "clean" ? "clean" : "squat";
   const max = kind === "clean" ? 245 : 405;
   fill($("chart"), el("table", { class: "lift-table chart" },
@@ -67,7 +68,6 @@ function chart() {
       el("td", {}, formatWarmups(warmupSets(w, { bar, lift })) || "none"))))));
 }
 $("chart-kind").addEventListener("change", chart);
-$("chart-bar").addEventListener("change", chart);
 chart();
 $("print-chart").addEventListener("click", () => {
   document.body.classList.add("print-chart");

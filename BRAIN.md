@@ -2989,3 +2989,13 @@ Caught via a real dev-server run against a copy of the production data (80 real 
 **Key files:** `coach/public/js/lifting.js`, `coach/public/js/lifting-page.js`, `coach/public/lifting.html`, `coach/scripts/winter-lifting-sql.mjs`, `coach/migrations/0005_team_winter_lifting.sql`, `coach/test/lifting.test.js`, `coach/public/css/app.css`.
 
 **Watch out:** the migration and the plan SQL are generated: edit `lifting.js` and regenerate (`docker run --rm -v "$PWD":/app -w /app node:22-bookworm node scripts/winter-lifting-sql.mjs templates > migrations/0005_team_winter_lifting.sql` from `coach/`), but 0005 is already applied in production, so later template changes need a new migration. Rerunning the plans load resets coach edits to those 24 plans. Block text gives athletes one example warm-up at a fixed weight (`EXAMPLE`); the rack chart and calculator cover every weight. The hex bar weight is unknown: the calculator and chart let coaches pick 45/55/60 lb. Only the season plan named "2026-27 Throws" exists, so its winter phases now describe the team program.
+
+### [C141] Cloverleaf Coach: hex bars are 45 lb
+
+**What changed:** `/lifting` has no bar-weight choice any more: the calculator and the rack chart always use 45 lb (`BAR` in `coach/public/js/lifting-page.js`), and the workouts card says every bar weighs 45 lb. Overrides the [C140] watch-out that the hex bar weight was unknown.
+
+**Why:** Tony (2026-11-30): the field house hex bars weigh 45 lb and there are no 35 lb bars, so every lift warms up from the same numbers.
+
+**Key files:** `coach/public/lifting.html`, `coach/public/js/lifting-page.js`.
+
+**Watch out:** `warmupSets()` in `lifting.js` still takes a `bar` option (tests use it); only the page fixes it at 45. If lighter bars are ever bought, add the choice back on the page.

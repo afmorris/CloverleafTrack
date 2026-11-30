@@ -33,7 +33,7 @@
 
   <section class="card" aria-labelledby="workouts-h">
     <h2 id="workouts-h">The workouts</h2>
-    <p class="hint">A is the main lift, in the rack. B and C are done beside the rack between A's sets.</p>
+    <p class="hint">Every bar in the field house, barbells and hex bars, weighs 45 lb. A is the main lift, in the rack. B and C are done beside the rack between A's sets.</p>
     <div id="workouts"></div>
   </section>
 
@@ -67,11 +67,6 @@
         <select id="calc-lift"></select>
       </div>
       <div>
-        <label for="calc-bar">Bar weight (lb)</label>
-        <input id="calc-bar" type="number" inputmode="numeric" min="15" max="100" step="5" value="45">
-        <div class="hint">45 for a standard bar. Weigh your hex bar: many are 50-60.</div>
-      </div>
-      <div>
         <label for="calc-work">Work weight (lb)</label>
         <input id="calc-work" type="number" inputmode="numeric" min="15" max="600" step="5" value="135">
       </div>
@@ -88,13 +83,6 @@
       <select id="chart-kind">
         <option value="main">Squat, bench, press, deadlift (sets of 5)</option>
         <option value="clean">Power clean (sets of 3)</option>
-      </select>
-      <label for="chart-bar" class="visually-hidden">Bar weight</label>
-      <select id="chart-bar">
-        <option value="45">45 lb bar</option>
-        <option value="35">35 lb bar</option>
-        <option value="55">55 lb hex bar</option>
-        <option value="60">60 lb hex bar</option>
       </select>
       <button type="button" class="secondary" id="print-chart">Print chart</button>
     </div>
