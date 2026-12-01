@@ -93,7 +93,8 @@ reads `Cf-Access-Authenticated-User-Email`. Deployed by `.github/workflows/coach
   meet logistics; no coach notes or marks), copied into an Apptegy message or printed to PDF. Athletes never sign in
   to Coach; Apptegy is how they see plans (BRAIN.md [C139]).
 - **Winter lifting** (`/lifting`): the whole team's Starting Strength-style winter program, workouts, warm-up set
-  rules with a calculator, and a printable rack chart. `coach/public/js/lifting.js` is the single source; the
+  rules with a calculator, and a printable rack chart; `/lifting/card` prints one work-weight card per athlete, two per
+  letter page ([C142]). `coach/public/js/lifting.js` is the single source; the
   templates migration and the one-time dated-plan load are generated from it by `coach/scripts/winter-lifting-sql.mjs`
   (BRAIN.md [C140]).
 - Blocks and groups are stored as JSON columns (`blocks_json`, `groups_json`); the API validates every write in

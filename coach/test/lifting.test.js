@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  WORKOUTS, chartWeights, cycleBlock, firstSessionText, formatWarmups, schedule, sessionBlocks, warmupSets
+  WORKOUTS, cardRows, chartWeights, cycleBlock, firstSessionText, formatWarmups, schedule, sessionBlocks, warmupSets
 } from "../public/js/lifting.js";
 import { GROUP_IDS, practiceLength } from "../public/js/practice.js";
 
@@ -124,5 +124,27 @@ describe("deadlift cycle", () => {
     expect(b.details).toContain("3A Hex Bar Deadlift 1 x 5 at your work weight, on the floor by your rack.");
     expect(b.details).toContain("while the others in your rack pull");
     expect(b.details).toContain("empty hex bar 2 x 5");
+  });
+});
+
+describe("cardRows (athlete card)", () => {
+  const rows = cardRows();
+  it("one row per session with a short date", () => {
+    expect(rows).toHaveLength(24);
+    expect(rows[0]).toMatchObject({ label: "Tue 12/1", day: "A" });
+    expect(rows[5].label).toBe("Mon 1/4");
+    expect(rows.at(-1).label).toBe("Thu 2/18");
+  });
+  it("marks the lifts done each day", () => {
+    const done = (r) => r.cells.filter((c) => c.done).map((c) => c.lift).join(",");
+    expect(done(rows[0])).toBe("squat,bench,deadlift");
+    expect(done(rows[1])).toBe("squat,press,deadlift");
+    expect(done(rows[6])).toBe("squat,press,clean"); // Tue 1/5, Jan-Feb Lift B
+  });
+  it("hang cleans before Jan 18", () => {
+    const clean = (r) => r.cells.find((c) => c.lift === "clean");
+    expect(clean(rows[6]).hang).toBe(true);
+    expect(clean(rows.find((r) => r.date === "2027-01-21")).hang).toBe(false);
+    expect(clean(rows[0]).hang).toBe(false);
   });
 });
