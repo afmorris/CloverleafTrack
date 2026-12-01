@@ -30,7 +30,11 @@ function render() {
   const list = who === "blank" ? [] : athletes.filter((a) => who === "all" || String(a.gender) === who);
   const cards = [...list.map(card), ...Array.from({ length: blanks }, () => card(null))];
   $("count").textContent = `${cards.length} card${cards.length === 1 ? "" : "s"}, ${Math.ceil(cards.length / 2)} page${cards.length > 2 ? "s" : ""}`;
-  fill($("cards"), cards.length ? cards : el("p", { class: "empty" }, "No cards: pick athletes or add blank cards."));
+  // Two cards per sheet; each sheet is one printed page (BRAIN.md [C143]).
+  const sheets = [];
+  for (let i = 0; i < cards.length; i += 2)
+    sheets.push(el("div", { class: "card-sheet" }, cards[i], cards[i + 1] ? el("div", { class: "cut-line" }) : null, cards[i + 1]));
+  fill($("cards"), sheets.length ? sheets : el("p", { class: "empty" }, "No cards: pick athletes or add blank cards."));
 }
 
 $("who").addEventListener("change", render);

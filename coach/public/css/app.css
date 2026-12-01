@@ -264,17 +264,23 @@ tr.offseason td:first-child { color: var(--muted); }
 .lift-card-name { flex: 1; }
 .blank-line { display: inline-block; min-width: 14em; border-bottom: 1px solid #000; font-weight: 600; }
 .blank-line.short { min-width: 4em; }
-.lift-card-table th, .lift-card-table td { border: 1px solid #888; padding: 0 .35rem; height: .15in; line-height: 1.1; font-size: 8pt; text-align: center; }
+.lift-card-table th, .lift-card-table td { border: 1px solid #888; padding: 0 .35rem; height: .14in; line-height: 1.05; font-size: 7.5pt; text-align: center; }
 .lift-card-table th:first-child, .lift-card-table td:first-child { text-align: left; white-space: nowrap; }
 .lift-card-table td.off { background: #d9d9d9; }
 .lift-card-table td.box { width: 15%; }
 .lift-card-table tr.new-phase td { border-top: 2px solid #000; }
 .lift-card-table .hang { font-size: 6.5pt; color: #555; }
 .lift-card-rules { margin: .25rem 0 0; font-size: 7pt; line-height: 1.2; }
+.cut-line { display: none; }
 @media print {
-  @page { size: letter portrait; margin: .35in; }
-  .cards-page main { max-width: none; }
-  .lift-card { height: 4.95in; margin: 0 0 .2in; box-sizing: border-box; break-inside: avoid; border-radius: 0; }
-  .lift-card:nth-of-type(2n) { break-after: page; }
+  /* Two cards per page with room to spare: 2 x 4.5in + 0.3in cut gap = 9.3in, under the ~10in a letter page leaves
+     even with a browser's default margins and headers (Safari ignores @page margins). BRAIN.md [C143]. */
+  @page { size: letter portrait; margin: .4in; }
+  .cards-page main { max-width: none; padding: 0; margin: 0; }
+  .card-sheet { break-after: page; page-break-after: always; break-inside: avoid; page-break-inside: avoid; }
+  .card-sheet:last-child { break-after: auto; page-break-after: auto; }
+  .lift-card { height: 4.5in; overflow: hidden; margin: 0 auto; box-sizing: border-box; border-radius: 0; break-inside: avoid; page-break-inside: avoid; }
+  .cut-line { display: block; height: .3in; position: relative; }
+  .cut-line::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px dashed #999; }
 }
 .lift-card-table th { color: #000; font-weight: 600; background: #f2f2f2; }
