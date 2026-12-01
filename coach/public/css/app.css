@@ -257,3 +257,24 @@ tr.offseason td:first-child { color: var(--muted); }
   body.print-chart main > :not(#chart-card) { display: none !important; }
   body.print-chart .lift-table.chart td, body.print-chart .lift-table.chart th { font-size: 10pt; padding: .12rem .4rem; }
 }
+/* Athlete lifting cards (BRAIN.md [C142]): two per letter page. */
+.lift-card { background: #fff; color: #000; border: 1px solid #999; border-radius: 6px; padding: .5rem .7rem; margin: 0 auto 1rem; max-width: 7.5in; font-size: 9pt; }
+.lift-card-head { display: flex; gap: 1rem; align-items: baseline; flex-wrap: wrap; margin-bottom: .2rem; line-height: 1.2; }
+.lift-card-title { font-family: Montserrat, sans-serif; font-weight: 700; font-size: 10.5pt; }
+.lift-card-name { flex: 1; }
+.blank-line { display: inline-block; min-width: 14em; border-bottom: 1px solid #000; font-weight: 600; }
+.blank-line.short { min-width: 4em; }
+.lift-card-table th, .lift-card-table td { border: 1px solid #888; padding: 0 .35rem; height: .15in; line-height: 1.1; font-size: 8pt; text-align: center; }
+.lift-card-table th:first-child, .lift-card-table td:first-child { text-align: left; white-space: nowrap; }
+.lift-card-table td.off { background: #d9d9d9; }
+.lift-card-table td.box { width: 15%; }
+.lift-card-table tr.new-phase td { border-top: 2px solid #000; }
+.lift-card-table .hang { font-size: 6.5pt; color: #555; }
+.lift-card-rules { margin: .25rem 0 0; font-size: 7pt; line-height: 1.2; }
+@media print {
+  @page { size: letter portrait; margin: .35in; }
+  .cards-page main { max-width: none; }
+  .lift-card { height: 4.95in; margin: 0 0 .2in; box-sizing: border-box; break-inside: avoid; border-radius: 0; }
+  .lift-card:nth-of-type(2n) { break-after: page; }
+}
+.lift-card-table th { color: #000; font-weight: 600; background: #f2f2f2; }

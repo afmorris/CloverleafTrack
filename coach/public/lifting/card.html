@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lifting Cards</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body class="cards-page">
+<header class="site-header" data-page="lifting"></header>
+<main>
+  <div class="no-print">
+    <h1>Athlete lifting cards</h1>
+    <p class="lede">One card per athlete for the whole winter: every session's date, which lifts that day, and a box for
+      the work weight. Two cards print on a letter page; cut them in half. Back to the <a href="/lifting">lifting guide</a>.</p>
+    <section class="card">
+      <div class="grid">
+        <div>
+          <label for="who">Cards for</label>
+          <select id="who">
+            <option value="all">Every active athlete</option>
+            <option value="1">Boys</option>
+            <option value="2">Girls</option>
+            <option value="blank">Blank cards only</option>
+          </select>
+          <div class="hint">Names come from cloverleaftrack.com results, so athletes without a meet yet aren't listed: print blanks for them.</div>
+        </div>
+        <div>
+          <label for="blanks">Extra blank cards</label>
+          <input id="blanks" type="number" inputmode="numeric" min="0" max="60" step="1" value="4">
+        </div>
+      </div>
+      <div class="row" style="margin-top:.8rem">
+        <button type="button" id="print">Print cards</button>
+        <span class="status" id="count" role="status"></span>
+      </div>
+    </section>
+  </div>
+  <div id="cards"><p class="empty">Loading…</p></div>
+</main>
+<footer class="site-footer no-print"><span id="snapshot-status"></span></footer>
+<script type="module" src="/js/app.js"></script>
+<script type="module" src="/js/card-page.js"></script>
+</body>
+</html>

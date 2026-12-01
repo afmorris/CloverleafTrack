@@ -2999,3 +2999,13 @@ Caught via a real dev-server run against a copy of the production data (80 real 
 **Key files:** `coach/public/lifting.html`, `coach/public/js/lifting-page.js`.
 
 **Watch out:** `warmupSets()` in `lifting.js` still takes a `bar` option (tests use it); only the page fixes it at 45. If lighter bars are ever bought, add the choice back on the page.
+
+### [C142] Cloverleaf Coach: printable athlete lifting cards
+
+**What changed:** New page `/lifting/card` (`coach/public/lifting/card.html`, `coach/public/js/card-page.js`), linked from the rack chart card on `/lifting`. It prints one card per athlete, two per letter page (4.95 in tall each, `.lift-card` print rules in `app.css`). Each card has the name and class year, then one row per session (24, from `cardRows()` in `lifting.js`) with the date, Lift A/B, and a box for each lift done that day (squat, bench, press, deadlift, clean). Lifts not done that day are shaded, hang-clean sessions are marked "hang", and a line separates December from January. The rules (`CARD_RULES`) are printed at the bottom. Names come from `/api/athletes` (the snapshot's active athletes), filtered to all, boys or girls, plus a number of blank cards (default 4).
+
+**Why:** Tony (2026-12-01): the program depends on each athlete knowing their last work weight, and the first session was that afternoon.
+
+**Key files:** `coach/public/js/lifting.js` (`CARD_LIFTS`, `cardRows`, `CARD_RULES`), `coach/public/js/card-page.js`, `coach/public/lifting/card.html`, `coach/public/css/app.css`, `coach/test/lifting.test.js`.
+
+**Watch out:** the snapshot only has athletes with results, so new athletes (often freshmen) have no named card until after their first meet: print blanks for them. The card fits 24 rows at 0.15 in. If `SESSION_DATES` grows, check that it still fits two to a page (measure `.lift-card` height against 4.95 in).

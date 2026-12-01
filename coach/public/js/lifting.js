@@ -194,3 +194,32 @@ export function schedule(dates = SESSION_DATES) {
     return { date, number: n + 1, phase: p, day, firstTime, hangClean: date < CLEAN_FROM_FLOOR };
   });
 }
+
+// ---- Athlete card ----------------------------------------------------------------------------------------------
+
+/** Column order on the athlete card. */
+export const CARD_LIFTS = ["squat", "bench", "press", "deadlift", "clean"];
+
+const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+/**
+ * One row per session for the printed athlete card: "Tue 12/1", A or B, and for each card column whether that lift
+ * is done that day (and for the clean, whether it's from the hang). Dates are parsed as UTC (BRAIN.md [C134]).
+ */
+export function cardRows(dates = SESSION_DATES) {
+  return schedule(dates).map((s) => {
+    const d = new Date(`${s.date}T00:00:00Z`);
+    const lifts = new Set(WORKOUTS[s.phase][s.day].map((c) => c.lift));
+    return {
+      date: s.date,
+      label: `${DOW[d.getUTCDay()]} ${d.getUTCMonth() + 1}/${d.getUTCDate()}`,
+      day: s.day,
+      cells: CARD_LIFTS.map((lift) => ({ lift, done: lifts.has(lift), hang: lift === "clean" && lifts.has(lift) && s.hangClean }))
+    };
+  });
+}
+
+export const CARD_RULES =
+  "Write your work weight in the box. Got every rep with good form? Circle it, and add weight next time: squat and " +
+  "deadlift +10 lb, bench and press +5, clean +5 (smaller jumps once the bar slows). Missed reps? Same weight next " +
+  "time. Missed the same weight 3 times in a row? Drop 10%. Warm-ups: empty bar 2 x 5, then the chart at your rack.";
