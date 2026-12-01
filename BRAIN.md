@@ -3009,3 +3009,13 @@ Caught via a real dev-server run against a copy of the production data (80 real 
 **Key files:** `coach/public/js/lifting.js` (`CARD_LIFTS`, `cardRows`, `CARD_RULES`), `coach/public/js/card-page.js`, `coach/public/lifting/card.html`, `coach/public/css/app.css`, `coach/test/lifting.test.js`.
 
 **Watch out:** the snapshot only has athletes with results, so new athletes (often freshmen) have no named card until after their first meet: print blanks for them. The card fits 24 rows at 0.15 in. If `SESSION_DATES` grows, check that it still fits two to a page (measure `.lift-card` height against 4.95 in).
+
+### [C143] Cloverleaf Coach: lifting cards print two per page in every browser
+
+**What changed:** `/lifting/card` puts every two cards in a `.card-sheet` (with a dashed `.cut-line` between them), and each sheet prints as one page (`break-after: page` on the sheet, not `:nth-of-type` on the cards). Cards print 4.5 in tall instead of 4.95 in, with `overflow: hidden`. Table rows are 0.14 in at 7.5 pt so the content still fits.
+
+**Why:** Tony (2026-12-01) got one card per page. The [C142] layout needed exactly 10.3 in (2 x 4.95 in plus margins), which only fits with 0.35 in page margins. Safari ignores `@page` margins and adds its own plus headers, so the second card spilled to the next page. Chromium happened to fit.
+
+**Key files:** `coach/public/js/card-page.js`, `coach/public/css/app.css`.
+
+**Watch out:** this was checked by printing to PDF with Chromium in Docker (`debian:bookworm-slim` + `chromium`, `--print-to-pdf`, `--virtual-time-budget` so the roster fetch finishes) and counting pages: 75 cards came out as 38 pages with 0.4 in margins, with headers on, and with 0.75 in margins. Keep two cards plus the cut gap well under 10 in; don't size cards to the exact page height.
