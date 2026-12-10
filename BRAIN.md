@@ -3019,3 +3019,13 @@ Caught via a real dev-server run against a copy of the production data (80 real 
 **Key files:** `coach/public/js/card-page.js`, `coach/public/css/app.css`.
 
 **Watch out:** this was checked by printing to PDF with Chromium in Docker (`debian:bookworm-slim` + `chromium`, `--print-to-pdf`, `--virtual-time-budget` so the roster fetch finishes) and counting pages: 75 cards came out as 38 pages with 0.4 in margins, with headers on, and with 0.75 in margins. Keep two cards plus the cut gap well under 10 in; don't size cards to the exact page height.
+
+### [C144] Cloverleaf Coach: warm-up rack chart rows start at the 45 lb bar
+
+**What changed:** the work-weight column of the `/lifting` rack chart now runs 45, 55, 65, ... (to 405; power clean to 245) instead of 50, 60, 70, ... The 45 row says there are no warm-up sets.
+
+**Why:** Tony (2026-12-10) wants the rows to be normal barbell loads: the bar plus 10 lb steps.
+
+**Key files:** `coach/public/js/lifting.js` (`chartWeights`), `coach/public/js/lifting-page.js`, `coach/test/lifting.test.js`.
+
+**Watch out:** only the chart rows changed. `warmupSets` still rounds the warm-up jumps to 5 lb, so a row can include weights like 80 or 190.

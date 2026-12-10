@@ -43,10 +43,10 @@ export function warmupSets(work, { bar = 45, step = 5, lift = "squat" } = {}) {
 export const formatWarmups = (sets) =>
   sets.map((s) => `${s.weight} x ${s.reps}${s.sets > 1 ? ` x ${s.sets}` : ""}`).join(", ");
 
-/** Work weights for the printable chart: from the first weight above the bar up to `max`. */
+/** Work weights for the printable chart: the empty bar, then +10 lb (45, 55, 65, ...) up to `max`. */
 export function chartWeights(bar = 45, max = 315, every = 10) {
   const out = [];
-  for (let w = Math.ceil((bar + 5) / every) * every; w <= max; w += every) out.push(w);
+  for (let w = bar; w <= max; w += every) out.push(w);
   return out;
 }
 
