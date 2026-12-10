@@ -65,7 +65,7 @@ function chart() {
     el("thead", {}, el("tr", {}, el("th", {}, "Work weight"), el("th", {}, "Warm-up sets (weight x reps)"))),
     el("tbody", {}, chartWeights(bar, max).map((w) => el("tr", {},
       el("th", { scope: "row" }, String(w)),
-      el("td", {}, formatWarmups(warmupSets(w, { bar, lift })) || "none"))))));
+      el("td", {}, formatWarmups(warmupSets(w, { bar, lift })) || "none: work sets are the empty bar"))))));
 }
 $("chart-kind").addEventListener("change", chart);
 chart();

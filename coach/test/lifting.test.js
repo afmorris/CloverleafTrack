@@ -42,9 +42,8 @@ describe("warmupSets (BRAIN.md [C140])", () => {
 });
 
 describe("chartWeights", () => {
-  it("starts above the bar and steps by 10", () => {
-    const w = chartWeights(45, 95);
-    expect(w).toEqual([50, 60, 70, 80, 90]);
+  it("starts at the bar and steps by 10", () => {
+    expect(chartWeights(45, 95)).toEqual([45, 55, 65, 75, 85, 95]);
   });
 });
 
