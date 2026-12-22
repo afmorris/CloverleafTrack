@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using CloverleafTrack.Services.Interfaces;
 using CloverleafTrack.ViewModels;
 using CloverleafTrack.Web.Pdf;
+using CloverleafTrack.Web.ShareCards;
 using CloverleafTrack.Web.Utilities;
 
 namespace CloverleafTrack.Web.Controllers;
@@ -32,6 +33,20 @@ public class RosterController(IAthleteService athleteService, ISeasonService sea
         }
 
         return View(vm);
+    }
+
+    /// <summary>Social share card (og:image) for the athlete page and career wrap (issue #46).</summary>
+    [HttpGet("/roster/{slug}/card.png")]
+    public async Task<IActionResult> Card(string slug)
+    {
+        var currentSeason = await seasonService.GetCurrentSeasonAsync();
+        var vm = await athleteService.GetAthleteDetailsAsync(slug, currentSeason);
+        if (vm == null)
+        {
+            return NotFound();
+        }
+
+        return File(ShareCardFactory.ForAthlete(vm).ToPng(), "image/png");
     }
 
     /// <summary>Athlete career wrap: highlights, biggest improvements, season by season (BRAIN.md [C126]).</summary>

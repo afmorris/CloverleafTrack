@@ -5,7 +5,8 @@
     var currentPath = Context.Request.Path.Value ?? "/";
     var canonicalPath = string.IsNullOrEmpty(seo.CanonicalPath) ? currentPath : seo.CanonicalPath;
     var canonicalUrl = SeoUrls.PageUrl(canonicalPath);
-    var imageUrl = SeoUrls.AssetUrl(string.IsNullOrEmpty(seo.ImagePath) ? "/img/hero-home.jpg" : seo.ImagePath);
+    var imagePath = string.IsNullOrEmpty(seo.ImagePath) ? "/cards/home.png" : seo.ImagePath;
+    var imageUrl = SeoUrls.AssetUrl(imagePath);
 
     var pageTitle = ViewData["Title"]?.ToString() ?? "";
     var socialTitle = string.IsNullOrWhiteSpace(pageTitle)
@@ -28,12 +29,19 @@
 <meta property="og:description" content="@description" />
 <meta property="og:url" content="@canonicalUrl" />
 <meta property="og:image" content="@imageUrl" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="@CloverleafTrack.Web.ShareCards.ShareCard.Width" />
+<meta property="og:image:height" content="@CloverleafTrack.Web.ShareCards.ShareCard.Height" />
+<meta property="og:image:alt" content="@socialTitle" />
+@* Root-relative on purpose: the static export (wget) does not follow og:image, only links on its own host. This is what gets the card exported. *@
+<link rel="image_src" href="@imagePath" />
 <meta property="og:type" content="@seo.OgType" />
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="@socialTitle" />
 <meta name="twitter:description" content="@description" />
 <meta name="twitter:image" content="@imageUrl" />
+<meta name="twitter:image:alt" content="@socialTitle" />
 
 <script type="application/ld+json">@Html.Raw(CloverleafTrack.Web.Utilities.SeoHelper.BuildBreadcrumbJsonLd(breadcrumbs, SeoUrls.PageUrl))</script>
 @foreach (var block in seo.JsonLdBlocks)

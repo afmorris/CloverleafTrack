@@ -1,5 +1,6 @@
 using CloverleafTrack.Services.Interfaces;
 using CloverleafTrack.Web.Pdf;
+using CloverleafTrack.Web.ShareCards;
 using CloverleafTrack.Web.Utilities;
 using Microsoft.AspNetCore.Mvc;
 
@@ -46,6 +47,19 @@ public class SeasonsController(ISeasonService seasonService, IScoringService sco
         }
 
         return View(vm);
+    }
+
+    /// <summary>Social share card (og:image) for the season page and season wrap (issue #46).</summary>
+    [HttpGet("/seasons/{name}/card.png")]
+    public async Task<IActionResult> Card(string name)
+    {
+        var vm = await wrapService.GetSeasonWrapAsync(name);
+        if (vm == null)
+        {
+            return NotFound();
+        }
+
+        return File(ShareCardFactory.ForSeason(vm).ToPng(), "image/png");
     }
 
     /// <summary>Season wrap: team highlights, athlete spotlights, scoring and progression, computed live from the season's data (BRAIN.md [C123]).</summary>

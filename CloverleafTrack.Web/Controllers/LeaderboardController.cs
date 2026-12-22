@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using CloverleafTrack.Services.Interfaces;
+using CloverleafTrack.Web.ShareCards;
 
 namespace CloverleafTrack.Web.Controllers;
 
@@ -36,6 +37,20 @@ public class LeaderboardController(ILeaderboardService leaderboardService) : Con
         }
 
         return View(viewModel);
+    }
+
+    // Social share card (og:image), always all-time: ?scope= / ?depth= variants of the page share it (issue #46).
+    [HttpGet("/events/{eventKey}/card.png")]
+    public async Task<IActionResult> Card(string eventKey)
+    {
+        var viewModel = await leaderboardService.GetLeaderboardDetailsAsync(eventKey);
+
+        if (viewModel == null)
+        {
+            return NotFound();
+        }
+
+        return File(ShareCardFactory.ForEvent(viewModel).ToPng(), "image/png");
     }
 
     // Legacy URLs — kept live and indexed, must never 404. 301 to the new /events routes.
