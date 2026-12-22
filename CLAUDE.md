@@ -6,29 +6,22 @@ CloverleafTrack is an ASP.NET Core MVC web application (.NET 8+) that tracks hig
 
 ## AI Documentation Convention
 
-This repository uses two files to give AI assistants full context:
-
-| File | Purpose |
+| Where | Purpose |
 |---|---|
-| `CLAUDE.md` *(this file)* | Current state of the codebase — architecture, conventions, patterns, and invariants. Describes what the code *is* right now. Keep this up to date when anything structural changes. |
-| `BRAIN.md` | Chronological log of every accepted, non-obvious change — what changed, why, which files, and what to watch out for. Describes how the code *got* to where it is. |
+| `CLAUDE.md` *(this file)* | What the code *is* right now: architecture, conventions, invariants, and the **Active Gotchas** at the end. Must be enough on its own to work safely, because Hindsight is not reachable from CI, other tools or away from Tony's network. |
+| **Hindsight** (tag `project:cloverleaftrack`) | How it got here: decisions, reasons, lessons, and what was deployed when. All new history goes here. |
+| Pull request description | The full write-up of a change (what, why, key files, watch out). Hindsight stores short facts and drops detail from long text, so the detail lives here. |
+| `BRAIN.md` | Frozen archive of entries [C1]-[C144] (up to 2026-12-10). Never add to it. |
 
-### How to use these files
+**When starting a session:** read `CLAUDE.md`, then recall from Hindsight for the area you are about to touch. For anything older, or when a comment cites a `[C#]`, run `grep -n "keyword" BRAIN.md` and read only the matching entries (it is ~3,000 lines). When sources conflict, the current code wins, then the newest dated note.
 
-**When starting a new session:** Read `CLAUDE.md` first — it has the architecture, conventions, and the **Active Gotchas** section at the end. Do **not** read `BRAIN.md` end to end (it is ~1,900 lines of history). Treat it as an archive: `grep -n "keyword" BRAIN.md` for the area you are about to touch (a table, SP, view, JS module, or an entry id like `[C31]`) and read only the matching entries. Each Active Gotcha cites the `[C#]` entry with the full story.
+**When completing a change** that is not self-evident from the code (a non-obvious root cause, behavior that deviates from what you'd expect, an architectural decision, a pattern that avoids a class of bugs):
 
-**When completing a change:** Every accepted change that is not self-evident from reading the current code **must** be logged in `BRAIN.md` before the session ends. This includes:
-- Bug fixes where the root cause was non-obvious
-- Behavior that deviates from what you would naively expect (e.g. a flag that is unreliable and must not be trusted)
-- Architectural decisions and the reasons behind them
-- Patterns established to avoid a class of bugs
-- Any "watch out" knowledge a future AI would need to avoid re-introducing a problem
+1. Write it up in the pull request description: what changed, why, key files, watch out.
+2. Save it to Hindsight as several short single-fact memories tagged `project:cloverleaftrack`, each naming the PR or issue. If it replaces an older fact, say so.
+3. Update `CLAUDE.md` if the current state changed. If the watch-out is a trap that will keep applying, add a one-line **Active Gotcha** too: a trap must never live only in Hindsight. Remove gotchas when they stop being true.
 
-If the entry's watch-out is a trap that will keep applying (not just a one-time explanation), also add a one-line item to **Active Gotchas** at the end of this file, citing the `[C#]`. Remove gotchas there when they stop being true.
-
-Each `BRAIN.md` entry must include: **what changed**, **why**, **key files**, and **watch out** notes. Entries are never deleted — the log is append-only and cumulative. If a later change supersedes an earlier one, add a new entry that references and overrides it rather than editing the old one.
-
-`CLAUDE.md` should always reflect the *current* state. `BRAIN.md` should always reflect the *full history* of how it got there.
+New comments and gotchas cite the issue or PR number (`issue #46`); existing `[C#]` citations stay valid and point to `BRAIN.md`. If Hindsight can't be reached, say so and still do steps 1 and 3. Exact old data values that a script overwrites belong in that script's comments, not in Hindsight.
 
 ---
 
@@ -568,7 +561,8 @@ A 0-100 quality score per meet, **computed on read** (no stored column) by the p
 Every public page (not the admin area, which has its own `_Layout.cshtml`) renders a data-derived `<meta name="description">`, Open Graph + Twitter Card tags, and schema.org JSON-LD.
 
 - **All absolute SEO URLs (canonical, og:url, og:image, twitter:image, JSON-LD, `/sitemap.xml`) come from `ISeoUrlBuilder` (`Web/Utilities/SeoUrlBuilder.cs`), never from `Request.Host`** — the public site is a static export crawled from an internal host, so the request host is wrong in production. Configured by the `Seo` section of `appsettings.json` (`CanonicalBaseUrl`, `HtmlExtension`); injected into all views via `_ViewImports.cshtml` as `SeoUrls`. Routing uses `LowercaseUrls = true`. See BRAIN.md [C44].
-- `CloverleafTrack.ViewModels/Shared/SeoMetadataViewModel.cs` — `Description`, `CanonicalPath` (defaults to the current request path), `OgType`, `ImagePath` (defaults to `/img/hero-home.jpg` — there is no per-page OG image generation, see BRAIN.md C28), `Breadcrumbs`, `JsonLdBlocks` (pre-serialized JSON strings).
+- `CloverleafTrack.ViewModels/Shared/SeoMetadataViewModel.cs` — `Description`, `CanonicalPath` (defaults to the current request path), `OgType`, `ImagePath` (root-relative path of the page's share card; defaults to `/cards/home.png`), `Breadcrumbs`, `JsonLdBlocks` (pre-serialized JSON strings).
+- **Share cards** (`og:image`, 1200x630 PNG): `/roster/{slug}/card.png`, `/meets/{slug}/card.png`, `/events/{eventKey}/card.png`, `/seasons/{name}/card.png`, and `/cards/{home|roster|events|meets|seasons}.png`. `Web/ShareCards/ShareCardFactory.cs` picks the text from the page's view model; `ShareCard.ToPng()` draws it with QuestPDF. Not cached in the app on purpose: the static export is the cache. PR counts lead a meet or season card only from 2020-21 on. (issue #46)
 - `CloverleafTrack.Web/Utilities/SeoHelper.cs` — `Truncate` (word-boundary-safe, ~160 char budget) and JSON-LD builders (`BuildOrganizationJsonLd`, `BuildPersonJsonLd`, `BuildSportsEventJsonLd`, `BuildBreadcrumbJsonLd`), built on `Dictionary<string, object?>` so `"@type"`/`"@context"` keys serialize correctly.
 - Each Details/Index view sets `ViewData["Seo"] = new SeoMetadataViewModel {...}` from data already on its own ViewModel (same convention as `ViewData["Title"]`); `Views/Shared/_Layout.cshtml` renders `Views/Shared/_SeoMetadata.cshtml` once in `<head>`, which reads `ViewData["Seo"]` and falls back to a generic sitewide description when a page hasn't set one.
 - `Controllers/SitemapController.cs` serves `GET /sitemap.xml` by reusing `ISearchService.GetSearchIndexAsync()` (athletes/meets/events) + `ISeasonService.GetSeasonCardsAsync()` — no new repository methods. `wwwroot/robots.txt` points at it with a hard-coded production domain (robots.txt can't be templated per-environment).
@@ -650,7 +644,7 @@ See `docs/testing.md` for full test strategy and coverage details.
 
 ## Active Gotchas
 
-Curated traps that still apply. Full context for each lives in `BRAIN.md` under the cited entry; when a gotcha stops being true, delete it here (BRAIN.md stays as history).
+Curated traps that still apply. A `[C#]` citation points to the full story in `BRAIN.md` (archive); newer ones cite an issue or PR. When a gotcha stops being true, delete it here.
 
 **Data & SQL**
 - `AllTimeRank` and `Percentile` on `Performance` are C#-only properties, `null` unless the query adds the `Leaderboards` / `PerformancePercentiles` subquery or join. In Dapper multi-mapping the subquery column must sit **after `p.*` and before the next model's `Id` split column**, or it maps to the wrong type. `null` does not mean "no data". [C22, C24, C31]
@@ -666,6 +660,7 @@ Curated traps that still apply. Full context for each lives in `BRAIN.md` under 
 
 **Routing, SEO & static export**
 - Public site is a static export (`ctf` script, not live ASP.NET). Absolute URLs come only from `SeoUrls` (`ISeoUrlBuilder`), never `Request.Host`. Anything not linked from HTML (`/sitemap.xml`, `/img/hero-home.jpg`, `/favicon.ico`) is not exported unless the export script requests it. Season pages (`/seasons`, `/seasons/{name}`, wraps) are public and in the export since [C125] (the nav links to them; this reverses the [C44] exclusion). [C44, C125]
+- wget does not follow `og:image`: the root-relative `<link rel="image_src">` in `_SeoMetadata.cshtml` is what gets share cards exported. Don't remove it or make it absolute, and never 404 a card for a page that returns 200. (issue #46)
 - An action with an explicit `[HttpGet("...")]` no longer matches the conventional route; legacy redirects are separate actions. `/leaderboard` → `/events`. [C28]
 - JSON-LD builders must stay `Dictionary<string, object?>` — `@type`/`@context` can't be C# identifiers. `robots.txt` hard-codes the production domain. [C30]
 

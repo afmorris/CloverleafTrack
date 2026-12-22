@@ -6,6 +6,7 @@
 
     ViewData["Seo"] = new SeoMetadataViewModel
     {
+        ImagePath = $"{Context.Request.Path.Value}/card.png",
         Description = CloverleafTrack.Web.Utilities.SeoHelper.Truncate(
             $"{Model.Name} season — Cloverleaf Track & Field. {Model.TotalMeets} meets, {Model.TotalPRs} personal records, {Model.TotalSchoolRecordsBroken} school records broken."),
         Breadcrumbs = new List<SeoBreadcrumbViewModel>

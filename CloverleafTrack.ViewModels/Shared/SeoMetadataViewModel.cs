@@ -16,7 +16,7 @@ public class SeoMetadataViewModel
     /// <summary>og:type value — "website", "profile", or "article", etc. Defaults to "website".</summary>
     public string OgType { get; set; } = "website";
 
-    /// <summary>Relative path to the OG/Twitter image. Defaults to the sitewide fallback image when null (see BRAIN.md — per-page OG image generation is a follow-up).</summary>
+    /// <summary>Root-relative path of the page's 1200x630 PNG share card, e.g. "/roster/ethan-gray/card.png". Defaults to the home card when null (issue #46).</summary>
     public string? ImagePath { get; set; }
 
     /// <summary>Breadcrumb trail for the sitewide BreadcrumbList JSON-LD. Defaults to just "Home" when empty.</summary>

@@ -28,6 +28,10 @@
     </ItemGroup>
 
     <ItemGroup>
+      <EmbeddedResource Include="ShareCards\colts-logo-faded.png" LogicalName="ShareCards.colts-logo-faded.png" />
+    </ItemGroup>
+
+    <ItemGroup>
       <Folder Include="Areas\Admin\Views\" />
     </ItemGroup>
 

@@ -24,6 +24,7 @@
 
     ViewData["Seo"] = new SeoMetadataViewModel
     {
+        ImagePath = $"{Context.Request.Path.Value}/card.png",
         Description = eventDescription,
         Breadcrumbs = new List<SeoBreadcrumbViewModel>
         {

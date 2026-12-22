@@ -1,4 +1,5 @@
 using CloverleafTrack.Services.Interfaces;
+using CloverleafTrack.Web.ShareCards;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CloverleafTrack.Web.Controllers;
@@ -24,5 +25,18 @@ public class MeetsController(ILogger<MeetsController> logger, IMeetService meetS
         }
 
         return View(vm);
+    }
+
+    /// <summary>Social share card (og:image) for the meet page (issue #46).</summary>
+    [HttpGet("/meets/{slug}/card.png")]
+    public async Task<IActionResult> Card(string slug)
+    {
+        var vm = await meetService.GetMeetDetailsAsync(slug);
+        if (vm == null)
+        {
+            return NotFound();
+        }
+
+        return File(ShareCardFactory.ForMeet(vm).ToPng(), "image/png");
     }
 }
