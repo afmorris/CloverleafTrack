@@ -1,5 +1,7 @@
 # BRAIN.md — AI-Readable Accepted Changes Log
 
+> **Archive, frozen 2026-12-22 at [C144]. Do not add entries.** New history goes to Hindsight and the pull request description (see "AI Documentation Convention" in CLAUDE.md). The file stays here because code comments, SQL scripts and docs cite its `[C#]` entries, and some entries are the only record of old data values. Search it with grep; if an entry conflicts with CLAUDE.md or a newer Hindsight memory, the newer one wins.
+
 This file documents all accepted, shipped changes to CloverleafTrack that are not obvious from reading the current code. It is written for future AI assistants to load alongside CLAUDE.md. Read CLAUDE.md first for architecture context, then use this file to understand what changed from the original implementation and why.
 
 ---
