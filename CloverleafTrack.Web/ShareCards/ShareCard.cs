@@ -16,6 +16,24 @@ public record ShareCard(string Kicker, string Title, string? Subtitle = null, st
     private const string Nav = "#233625";
     private const string Accent = "#7ac943";
     private const string Soft = "#d1d5db";
+    private const string Faded = "#304a33"; // a shade lighter than Nav, so text stays readable where it runs over the horseshoe
+
+    /// <summary>Colts horseshoe behind the right side of every card. Drawn here, not official school artwork; replace the SVG to use that.</summary>
+    private const string Horseshoe = $"""
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 440">
+          <path fill="{Faded}" d="M62 10 L146 10 C104 100 98 205 122 262 C139 304 168 322 200 322 C232 322 261 304 278 262 C302 205 296 100 254 10 L338 10 C402 115 408 245 356 332 C318 400 258 430 200 430 C142 430 82 400 44 332 C-8 245 -2 115 62 10 Z"/>
+          <g fill="{Nav}">
+            <rect x="-7" y="-15" width="14" height="30" rx="4" transform="translate(76 88) rotate(17)"/>
+            <rect x="-7" y="-15" width="14" height="30" rx="4" transform="translate(60 164) rotate(6)"/>
+            <rect x="-7" y="-15" width="14" height="30" rx="4" transform="translate(66 242) rotate(-14)"/>
+            <rect x="-7" y="-15" width="14" height="30" rx="4" transform="translate(101 316) rotate(-38)"/>
+            <rect x="-7" y="-15" width="14" height="30" rx="4" transform="translate(299 316) rotate(38)"/>
+            <rect x="-7" y="-15" width="14" height="30" rx="4" transform="translate(334 242) rotate(14)"/>
+            <rect x="-7" y="-15" width="14" height="30" rx="4" transform="translate(340 164) rotate(-6)"/>
+            <rect x="-7" y="-15" width="14" height="30" rx="4" transform="translate(324 88) rotate(-17)"/>
+          </g>
+        </svg>
+        """;
 
     public byte[] ToPng() => RenderPages().Single();
 
@@ -26,6 +44,8 @@ public record ShareCard(string Kicker, string Title, string? Subtitle = null, st
         page.Size(Width, Height, Unit.Point);
         page.PageColor(Nav);
         page.DefaultTextStyle(t => t.FontColor(Colors.White));
+
+        page.Background().PaddingTop(69).PaddingRight(50).AlignRight().Width(400).Height(440).Svg(Horseshoe);
 
         page.Header().Height(14).Background(Accent);
 
