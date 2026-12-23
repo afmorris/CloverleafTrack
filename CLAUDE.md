@@ -542,15 +542,23 @@ A 0-100 quality score per meet, **computed on read** (no stored column) by the p
 
 ---
 
+## Meet Schedule Calendar File
+
+`/meets/schedule.ics` (`MeetsController.Schedule` + `Services/MeetCalendarBuilder.cs`): upcoming meets as all-day events, to import once. It is a snapshot on purpose, so no `webcal:` link and no refresh hints. Meets are picked by date, not by current season. With no upcoming meets the route is 404 and `/meets` hides the link. Practices are not included: the site has no practice schedule.
+
+---
+
 ## Roster Details Page — Key Behaviors
 
-(`Views/Roster/Details.cshtml` + `AthleteService.GetAthleteDetailsAsync`)
+(`Views/Roster/Details.cshtml` + `AthleteService.GetAthleteDetailsAsync` + `Services/AthletePageBuilder.cs`)
 
-- **Hero stats**: TopSprintEvent and TopFieldEvent show an Indoor/Outdoor badge (`☀️ Outdoor` / `🏢 Indoor`) below the event name. These are individual events only (not relay).
-- **Personal Records table**: includes both individual PRs and relay bests. Individual PRs use `PersonalBest = true` flag. Relay entries show the best time/distance per relay event regardless of flag. Relay rows show the team members inline (` / ` separated, each linked to their roster page) below the event name.
-- **School Records column**: shows `SR` badge whenever `AllTimeRank == 1` (applies to both individual and relay). The Rank column is shown whenever any PR row has either a top-10 rank OR a school record.
-- **Performance by Season**: shows all events including relays. Relay performance rows show the team members below the mark/date/meet row.
-- **Season ordering**: most recent season first, using `SeasonStartDate` from the DTO (not string sort).
+- `AthleteDetailsViewModel` is still the data for the page, share card, wrap and AI summary. `AthletePageBuilder` (pure, tested) turns it into `AthletePageViewModel`, which only this page uses.
+- **Relays count as much as individual events**: same hero, same event buttons, same lists. Hero marks are school records first, then the events done at the most meets.
+- **Every event has a button and an "all N meets" table**, including one-mark and indoor events and DQ/NM/NH results. Those tables are the athlete's full history (the old season tabs are gone), so never drop an event from them. "Meet by meet" below shows the latest season only.
+- **Chart** (`ProgressChartBuilder`, `_ProgressChart.cshtml`, `progress.js`): one dot per meet at the best mark that day. Bigger numbers are higher, so faster times sit LOWER. The server draws a wide and a narrow SVG and CSS shows one. The career wrap still uses the older `CareerChartGeometry`, which puts faster times higher, until that page is redesigned.
+- An attempt saved as `IsPass` shows as a dash meaning "mark not recorded". It is not a foul. In high jump and pole vault bars, `P` is a real pass.
+- `Leaderboards` only holds rank 1 for relays, so relays never show "2nd all-time".
+- The "Career wrap" row is the only link to `/roster/{slug}/wrap`; the static export needs it.
 
 ---
 

@@ -9,6 +9,7 @@ public class AthletePerformanceDto
     public Environment Environment { get; set; }
     public int EventId { get; set; }
     public string EventName { get; set; } = string.Empty;
+    public string EventKey { get; set; } = string.Empty;
     public int EventCategorySortOrder { get; set; }
     public int EventSortOrder { get; set; }
     public EventType EventType { get; set; }

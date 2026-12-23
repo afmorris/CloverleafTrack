@@ -6,6 +6,12 @@ public class EventPerformanceGroupViewModel
 {
     public int EventId { get; set; }
     public string EventName { get; set; } = string.Empty;
+    public string EventKey { get; set; } = string.Empty;
+    public int EventSortOrder { get; set; }
+    public bool IsRelay { get; set; }
+    /// <summary>Every mark on file for the event, by anyone. Null when only a no-mark result is known.</summary>
+    public int? EventMarkCount { get; set; }
+    public double? MedianValue { get; set; }
     public Environment Environment { get; set; }
     public string PersonalRecordPerformance { get; set; } = string.Empty;
     public DateTime PersonalRecordDate { get; set; }

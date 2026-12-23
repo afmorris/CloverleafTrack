@@ -279,7 +279,7 @@ public class AthleteService(
         {
             details.SummaryText = summary.SummaryText;
             details.SummaryHtml = summaryLinker == null ? null
-                : await summaryLinker.LinkifyAsync(details, summary.SummaryText, "text-blue-600 dark:text-blue-400 hover:underline");
+                : await summaryLinker.LinkifyAsync(details, summary.SummaryText, "ct-link");
         }
 
         return details;
@@ -332,6 +332,7 @@ public class AthleteService(
             {
                 EventId = p.EventId,
                 EventName = p.EventName,
+                EventKey = p.EventKey,
                 Performance = FormatPerformance(p.TimeSeconds, p.DistanceInches),
                 Environment = p.Environment,
                 Date = p.MeetDate,
@@ -414,6 +415,12 @@ public class AthleteService(
                         {
                             EventId = eventGroup.Key.EventId,
                             EventName = eventGroup.Key.EventName,
+                            EventKey = eventGroup.First().EventKey,
+                            EventSortOrder = eventGroup.Key.EventSortOrder,
+                            EventCategorySortOrder = eventGroup.Key.EventCategorySortOrder,
+                            IsRelay = eventGroup.First().EventType is not (EventType.Field or EventType.Running),
+                            EventMarkCount = firstMark?.EventMarkCount,
+                            MedianValue = firstMark?.MedianValue,
                             Environment = eventGroup.Key.Environment,
                             IsFieldEvent = isFieldEvent,
                             PersonalRecordPerformance = seasonBest != null

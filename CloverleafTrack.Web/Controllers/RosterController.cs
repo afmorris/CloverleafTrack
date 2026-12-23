@@ -36,7 +36,7 @@ public class RosterController(IAthleteService athleteService, ISeasonService sea
             return NotFound();
         }
 
-        return View(vm);
+        return View(AthletePageBuilder.Build(vm));
     }
 
     /// <summary>Social share card (og:image) for the athlete page and career wrap (issue #46).</summary>
