@@ -1052,7 +1052,7 @@ public class AthleteServiceTests
     }
 
     [Fact]
-    public async Task GetFlatActiveAthletesAsync_TopEvent_PicksHighestPercentileEvent_NotFirstBySortOrder()
+    public async Task FormerAthletes_TopEvent_PicksHighestPercentileEvent_NotFirstBySortOrder()
     {
         var mockRepo = new Mock<IAthleteRepository>();
         mockRepo.Setup(r => r.GetAllWithPerformancesAsync())
@@ -1060,14 +1060,14 @@ public class AthleteServiceTests
             {
                 new()
                 {
-                    Athlete = new Athlete { Id = 1, FirstName = "Jane", LastName = "Doe", IsActive = true, GraduationYear = 2025 },
+                    Athlete = new Athlete { Id = 1, FirstName = "Jane", LastName = "Doe", IsActive = false, GraduationYear = 2025 },
                     Event = new Event { Id = 1, Name = "100m", EventType = EventType.Running, SortOrder = 1 },
                     Performance = new Performance { TimeSeconds = 12.5, Percentile = 40 },
                     SeasonStartDate = new DateTime(2024, 3, 1), SeasonName = "2023-2024"
                 },
                 new()
                 {
-                    Athlete = new Athlete { Id = 1, FirstName = "Jane", LastName = "Doe", IsActive = true, GraduationYear = 2025 },
+                    Athlete = new Athlete { Id = 1, FirstName = "Jane", LastName = "Doe", IsActive = false, GraduationYear = 2025 },
                     Event = new Event { Id = 2, Name = "Shot Put", EventType = EventType.Field, EventCategory = EventCategory.Throws, SortOrder = 2 },
                     Performance = new Performance { DistanceInches = 400, Percentile = 92 },
                     SeasonStartDate = new DateTime(2024, 3, 1), SeasonName = "2023-2024"
@@ -1075,7 +1075,7 @@ public class AthleteServiceTests
             });
 
         var service = new AthleteService(mockRepo.Object);
-        var result = await service.GetFlatActiveAthletesAsync(2024);
+        var result = (await service.GetFormerAthletesGroupedByGraduationYearAsync())[2025];
 
         result.Should().HaveCount(1);
         result[0].TopEvent.Should().NotBeNull();
@@ -1084,7 +1084,7 @@ public class AthleteServiceTests
     }
 
     [Fact]
-    public async Task GetFlatActiveAthletesAsync_TopEvent_FallsBackToFirstBySortOrder_WhenNoPercentileData()
+    public async Task FormerAthletes_TopEvent_FallsBackToFirstBySortOrder_WhenNoPercentileData()
     {
         var mockRepo = new Mock<IAthleteRepository>();
         mockRepo.Setup(r => r.GetAllWithPerformancesAsync())
@@ -1092,14 +1092,14 @@ public class AthleteServiceTests
             {
                 new()
                 {
-                    Athlete = new Athlete { Id = 1, FirstName = "Jane", LastName = "Doe", IsActive = true, GraduationYear = 2025 },
+                    Athlete = new Athlete { Id = 1, FirstName = "Jane", LastName = "Doe", IsActive = false, GraduationYear = 2025 },
                     Event = new Event { Id = 1, Name = "100m", EventType = EventType.Running, SortOrder = 1 },
                     Performance = new Performance { TimeSeconds = 12.5, Percentile = null },
                     SeasonStartDate = new DateTime(2024, 3, 1), SeasonName = "2023-2024"
                 },
                 new()
                 {
-                    Athlete = new Athlete { Id = 1, FirstName = "Jane", LastName = "Doe", IsActive = true, GraduationYear = 2025 },
+                    Athlete = new Athlete { Id = 1, FirstName = "Jane", LastName = "Doe", IsActive = false, GraduationYear = 2025 },
                     Event = new Event { Id = 2, Name = "Shot Put", EventType = EventType.Field, EventCategory = EventCategory.Throws, SortOrder = 2 },
                     Performance = new Performance { DistanceInches = 400, Percentile = null },
                     SeasonStartDate = new DateTime(2024, 3, 1), SeasonName = "2023-2024"
@@ -1107,54 +1107,9 @@ public class AthleteServiceTests
             });
 
         var service = new AthleteService(mockRepo.Object);
-        var result = await service.GetFlatActiveAthletesAsync(2024);
+        var result = (await service.GetFormerAthletesGroupedByGraduationYearAsync())[2025];
 
         result[0].TopEvent!.Name.Should().Be("100m");
-    }
-
-    [Fact]
-    public async Task GetFlatActiveAthletesAsync_SeasonTrend_OneEvenlySpacedPointPerSeason_BestPerSeason()
-    {
-        var mockRepo = new Mock<IAthleteRepository>();
-        mockRepo.Setup(r => r.GetAllWithPerformancesAsync())
-            .ReturnsAsync(new List<AthleteEventParticipation>
-            {
-                // 2023-2024: two marks, best (farthest) should win the season point
-                new()
-                {
-                    Athlete = new Athlete { Id = 1, FirstName = "Jane", LastName = "Doe", IsActive = true, GraduationYear = 2025 },
-                    Event = new Event { Id = 1, Name = "Shot Put", EventType = EventType.Field, EventCategory = EventCategory.Throws, SortOrder = 1 },
-                    Performance = new Performance { DistanceInches = 380, Percentile = 70 },
-                    SeasonStartDate = new DateTime(2023, 3, 1), SeasonName = "2022-2023"
-                },
-                new()
-                {
-                    Athlete = new Athlete { Id = 1, FirstName = "Jane", LastName = "Doe", IsActive = true, GraduationYear = 2025 },
-                    Event = new Event { Id = 1, Name = "Shot Put", EventType = EventType.Field, EventCategory = EventCategory.Throws, SortOrder = 1 },
-                    Performance = new Performance { DistanceInches = 400, Percentile = 92 },
-                    SeasonStartDate = new DateTime(2024, 3, 1), SeasonName = "2023-2024"
-                },
-                new()
-                {
-                    Athlete = new Athlete { Id = 1, FirstName = "Jane", LastName = "Doe", IsActive = true, GraduationYear = 2025 },
-                    Event = new Event { Id = 1, Name = "Shot Put", EventType = EventType.Field, EventCategory = EventCategory.Throws, SortOrder = 1 },
-                    Performance = new Performance { DistanceInches = 390, Percentile = 85 },
-                    SeasonStartDate = new DateTime(2024, 3, 1), SeasonName = "2023-2024"
-                }
-            });
-
-        var service = new AthleteService(mockRepo.Object);
-        var result = await service.GetFlatActiveAthletesAsync(2024);
-
-        var trend = result[0].SeasonTrend;
-        trend.Should().HaveCount(2);
-        trend[0].SeasonName.Should().Be("2022-2023");
-        trend[0].Formatted.Should().Be("31' 8\"");
-        trend[1].SeasonName.Should().Be("2023-2024");
-        trend[1].Formatted.Should().Be("33' 4\"");
-
-        // Later (better) season sits visually higher — smaller pixelY — for a field event.
-        trend[1].PixelY.Should().BeLessThan(trend[0].PixelY);
     }
 
     private static AthleteEventParticipation Perf(bool active, int eventId, string name, EventType type, EventCategory cat, Environment env, int sort, byte? pct, double? time = null, double? dist = null) => new()
@@ -1182,31 +1137,31 @@ public class AthleteServiceTests
     }
 
     [Fact]
-    public async Task ActiveAthletes_TopEvent_RelayOnlyAthleteHasNoTopEvent()
+    public async Task FormerAthletes_TopEvent_RelayOnlyAthleteHasNoTopEvent()
     {
         var mockRepo = new Mock<IAthleteRepository>();
         mockRepo.Setup(r => r.GetAllWithPerformancesAsync()).ReturnsAsync(new List<AthleteEventParticipation>
         {
-            Perf(true, 1, "4x100M Relay", EventType.RunningRelay, EventCategory.Relays, Environment.Outdoor, 1, 60),
-            Perf(true, 2, "4x400M Relay", EventType.RunningRelay, EventCategory.Relays, Environment.Outdoor, 2, 80),
+            Perf(false, 1, "4x100M Relay", EventType.RunningRelay, EventCategory.Relays, Environment.Outdoor, 1, 60),
+            Perf(false, 2, "4x400M Relay", EventType.RunningRelay, EventCategory.Relays, Environment.Outdoor, 2, 80),
         });
 
-        var top = (await new AthleteService(mockRepo.Object).GetFlatActiveAthletesAsync(2026)).Single().TopEvent;
+        var top = (await new AthleteService(mockRepo.Object).GetFormerAthletesGroupedByGraduationYearAsync())[2026].Single().TopEvent;
 
         top.Should().BeNull();
     }
 
     [Fact]
-    public async Task ActiveAthletes_TopEvent_PercentileTieGoesToOutdoorAndIndoorIsLabelled()
+    public async Task FormerAthletes_TopEvent_PercentileTieGoesToOutdoorAndIndoorIsLabelled()
     {
         var mockRepo = new Mock<IAthleteRepository>();
         mockRepo.Setup(r => r.GetAllWithPerformancesAsync()).ReturnsAsync(new List<AthleteEventParticipation>
         {
-            Perf(true, 1, "1600M", EventType.Running, EventCategory.Distance, Environment.Indoor, 1, 95),
-            Perf(true, 2, "1600M", EventType.Running, EventCategory.Distance, Environment.Outdoor, 2, 95),
+            Perf(false, 1, "1600M", EventType.Running, EventCategory.Distance, Environment.Indoor, 1, 95),
+            Perf(false, 2, "1600M", EventType.Running, EventCategory.Distance, Environment.Outdoor, 2, 95),
         });
 
-        var top = (await new AthleteService(mockRepo.Object).GetFlatActiveAthletesAsync(2026)).Single().TopEvent;
+        var top = (await new AthleteService(mockRepo.Object).GetFormerAthletesGroupedByGraduationYearAsync())[2026].Single().TopEvent;
 
         top!.Environment.Should().Be(Environment.Outdoor);
         top.DisplayName.Should().Be("1600M");

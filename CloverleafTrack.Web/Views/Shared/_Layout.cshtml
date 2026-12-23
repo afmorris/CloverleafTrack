@@ -1,3 +1,7 @@
+@{
+    // Pages move to the redesign one at a time; the rest keep their old layout inside the new header.
+    var redesigned = ViewData["Redesigned"] is true;
+}
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
@@ -13,74 +17,33 @@
     @await Html.PartialAsync("_SeoMetadata")
     <script>(function(){var s=localStorage.getItem('theme'),d=window.matchMedia('(prefers-color-scheme: dark)').matches;if(s==='dark'||(s===null&&d))document.documentElement.classList.add('dark');}());</script>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true"/>
+    <link rel="stylesheet" href="~/css/track.css" asp-append-version="true"/>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Montserrat:wght@600&display=swap" rel="stylesheet">
 </head>
-<body class="min-h-screen flex flex-col bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 font-sans transition-colors duration-300 page-background overflow-x-hidden">
+<body class="ct-body @(redesigned ? "" : "ct-legacy") min-h-screen flex flex-col text-gray-900 dark:text-gray-100 font-sans">
 
 <!-- Skip to main content -->
 <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:bg-white focus:text-gray-900 focus:rounded focus:shadow-lg focus:outline focus:outline-2 focus:outline-blue-500">
     Skip to main content
 </a>
 
-<!-- Mobile search overlay -->
-<div id="search-overlay" class="hidden fixed inset-0 z-50 bg-white dark:bg-gray-900 sm:hidden flex-col" role="dialog" aria-modal="true" aria-label="Search">
-    <div class="flex items-center gap-3 px-4 py-3 border-b border-gray-200 dark:border-gray-700">
-        <svg class="w-5 h-5 text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
-        </svg>
-        <input type="search" id="search-overlay-input" placeholder="Search athletes, meets, events…"
-               autocomplete="off"
-               class="flex-1 bg-transparent text-gray-900 dark:text-white text-base outline-none placeholder-gray-400 dark:placeholder-gray-500">
-        <button id="search-overlay-close" type="button" aria-label="Close search"
-                class="p-1.5 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 rounded">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-            </svg>
-        </button>
-    </div>
-    <div id="search-overlay-results" class="flex-1 overflow-y-auto"></div>
-</div>
+@await Html.PartialAsync("_MainNavigation")
 
-<header class="bg-ctf-nav shadow text-white nav-background">
-    <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
-        <a href="/" class="font-heading text-xl font-extrabold text-white tracking-tight flex-shrink-0">Cloverleaf Track</a>
-        @await Html.PartialAsync("_MainNavigation")
-        <div class="flex items-center gap-3 flex-shrink-0">
-            <!-- Mobile search icon -->
-            <button id="search-mobile-btn" type="button" aria-label="Open search"
-                    class="sm:hidden p-1.5 text-white/80 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white rounded">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
-                </svg>
-            </button>
-            <!-- Desktop search -->
-            <div class="relative hidden sm:block" id="search-container">
-                <input type="search" id="site-search" placeholder="Search…"
-                       aria-label="Search athletes, meets, and events"
-                       autocomplete="off"
-                       class="w-44 bg-white/10 text-white placeholder-gray-300 rounded-full px-4 py-1.5 text-sm border border-white/20 focus:outline-none focus:ring-2 focus:ring-white/40 transition-all duration-200">
-                <div id="search-results" role="listbox" aria-label="Search results"
-                     class="hidden absolute right-0 top-full mt-1 w-96 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg shadow-xl z-50 overflow-hidden max-h-96 overflow-y-auto">
-                </div>
-            </div>
-            @await Html.PartialAsync("_DarkModeToggle")
-        </div>
-    </div>
-</header>
+@* An img, not a CSS background, so the static export picks the file up. *@
+<img class="ct-horseshoe" src="~/img/colts-horseshoe.png" alt="" width="389" height="343">
 
 @RenderSection("Hero", required: false)
 
-<main id="main-content" class="flex-grow container mx-auto px-4 py-8 font-body text-base text-gray-800 dark:text-gray-200" tabindex="-1">
+<main id="main-content" class="@(redesigned ? "ct-content ct-main" : "ct-content flex-grow container mx-auto px-4 py-8 font-body text-base text-gray-800 dark:text-gray-200")" tabindex="-1">
     @RenderBody()
 </main>
 
-<footer class="bg-ctf-footer dark:bg-gray-800 mt-12 shadow-inner">
-    <div class="max-w-7xl mx-auto px-4 py-6">
-        <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-sm text-gray-600 dark:text-gray-400">
-            <span>&copy; @DateTime.Now.Year Cloverleaf Track &amp; Field</span>
-            <a href="https://www.coltsathletics.org/" target="_blank" rel="noopener" class="hover:underline">Cloverleaf Athletics ↗</a>
-            <span>Made with <span class="text-red-500" aria-hidden="true">♥</span><span class="sr-only">love</span> by Coach Tony</span>
-        </div>
+<footer class="ct-footer">
+    <div class="ct-footer-in">
+        <span>&copy; @DateTime.Now.Year Cloverleaf Track &amp; Field</span>
+        <a href="https://www.coltsathletics.org/" target="_blank" rel="noopener">Cloverleaf Athletics</a>
+        <span>Made with <span class="text-red-500" aria-hidden="true">♥</span><span class="sr-only">love</span> by Coach Tony</span>
+        @await Html.PartialAsync("_DarkModeToggle")
     </div>
 </footer>
 

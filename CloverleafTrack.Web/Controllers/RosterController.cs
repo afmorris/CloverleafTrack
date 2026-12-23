@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using CloverleafTrack.Services;
 using CloverleafTrack.Services.Interfaces;
-using CloverleafTrack.ViewModels;
 using CloverleafTrack.Web.Pdf;
 using CloverleafTrack.Web.ShareCards;
 using CloverleafTrack.Web.Utilities;
@@ -12,13 +12,17 @@ public class RosterController(IAthleteService athleteService, ISeasonService sea
     public async Task<IActionResult> Index()
     {
         var currentSeason = await seasonService.GetCurrentSeasonAsync();
-        var vm = new RosterViewModel
-        {
-            ActiveAthletes = await athleteService.GetActiveAthletesGroupedByEventCategoryAsync(currentSeason),
-            FlatActiveAthletes = await athleteService.GetFlatActiveAthletesAsync(currentSeason),
-            FormerAthletes = await athleteService.GetFormerAthletesGroupedByGraduationYearAsync()
-        };
-        return View(vm);
+        var active = await athleteService.GetActiveAthletesGroupedByEventCategoryAsync(currentSeason);
+        var former = await athleteService.GetFormerAthletesGroupedByGraduationYearAsync();
+        return View(RosterBuilder.Build(active, former));
+    }
+
+    /// <summary>Everyone no longer on the team. A literal route, so it wins over /roster/{slug}.</summary>
+    [HttpGet("/roster/former")]
+    public async Task<IActionResult> Former()
+    {
+        var former = await athleteService.GetFormerAthletesGroupedByGraduationYearAsync();
+        return View(RosterBuilder.BuildFormer(former, await seasonService.GetCurrentSeasonAsync()));
     }
 
     [HttpGet("/roster/{slug}")]

@@ -2,29 +2,64 @@
 @model RosterViewModel
 
 @{
-    ViewData["Title"] = "Roster";
-
+    ViewData["Title"] = "Athletes";
+    ViewData["Redesigned"] = true;
     ViewData["Seo"] = new SeoMetadataViewModel
     {
         ImagePath = "/cards/roster.png",
-        Description = "Cloverleaf Colts track & field roster — active athletes and alumni by graduation year, with personal records and career stats.",
+        Description = "This year’s Cloverleaf Colts track & field team by event group: sprints, distance, hurdles, jumps and throws.",
         CanonicalPath = "/roster",
         Breadcrumbs = new List<SeoBreadcrumbViewModel>
         {
             new() { Name = "Home", Path = "/" },
-            new() { Name = "Roster", Path = "/roster" }
+            new() { Name = "Athletes", Path = "/roster" }
         }
     };
 }
 
-<div class="max-w-7xl mx-auto px-6">
+<header>
+    <h1>Athletes</h1>
+    <p class="ct-lede">@Model.AthleteCount on this year’s team, listed under every group they compete in.</p>
+</header>
 
-    <div class="mb-8">
-        <h1 class="text-4xl font-bold mb-3 text-gray-900 dark:text-white">Roster</h1>
-        <p class="text-gray-600 dark:text-gray-400 text-lg">Current and former Cloverleaf athletes</p>
+<div data-roster="team" style="display: contents">
+    @* Shown by roster.js: without it every group is simply listed. *@
+    <div class="ct-controls ct-stick" data-controls hidden>
+        <div class="ct-segments" role="group" aria-label="Team">
+            <button type="button" data-set="team" value="" aria-pressed="true">Everyone</button>
+            <button type="button" data-set="team" value="boys" aria-pressed="false">Boys</button>
+            <button type="button" data-set="team" value="girls" aria-pressed="false">Girls</button>
+        </div>
+        <div class="ct-chips" role="group" aria-label="Event group">
+            <button type="button" data-set="group" value="" aria-pressed="true">All</button>
+            @foreach (var group in Model.Groups)
+            {
+                <button type="button" data-set="group" value="@group.Key" aria-pressed="false">@group.Name</button>
+            }
+        </div>
     </div>
 
-    @await Html.PartialAsync("_RosterActiveAthletesList", Model)
-    @await Html.PartialAsync("_RosterFormerAthletesList", Model.FormerAthletes)
-
+    @foreach (var group in Model.Groups)
+    {
+        <section class="ct-group" data-group="@group.Key" aria-labelledby="group-@group.Key">
+            <div class="ct-group-head"><h2 id="group-@group.Key">@group.Name</h2><span data-count>@group.Athletes.Count</span></div>
+            <ul class="ct-card ct-people">
+                @foreach (var athlete in group.Athletes)
+                {
+                    <li data-team="@(athlete.Gender == Gender.Female ? "girls" : "boys")"><a href="/roster/@athlete.Slug"><b>@athlete.FullName</b>@if (athlete.ClassShort.Length > 0) {<i>@athlete.ClassShort</i>}<small>@for (var i = 0; i < athlete.Events.Count; i++) {<span class="ct-nowrap">@athlete.Events[i]@(i < athlete.Events.Count - 1 ? "," : "")</span>@(" ")}</small></a></li>
+                }
+            </ul>
+        </section>
+    }
 </div>
+
+@if (Model.FormerAthleteCount > 0)
+{
+    <a class="ct-row" href="/roster/former">
+        <span><b>Former athletes</b><small>@Model.FormerAthleteCount.ToString("N0") people, back to the class of @Model.EarliestFormerClass</small></span>
+        <svg class="ct-chevron" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 6 6 6-6 6"/></svg>
+    </a>
+}
+
+@* Not deferred: it runs before the first paint of the list, so a saved filter doesn't flash the full roster. *@
+<script src="~/js/roster.js" asp-append-version="true"></script>

@@ -23,7 +23,7 @@ public class SearchService(
             records.Add(new SearchRecord(
                 "athlete",
                 athlete.FullName,
-                $"{athlete.Class} · {genderText}",
+                $"Class of {athlete.GraduationYear} · {genderText}",
                 $"/roster/{athlete.AthleteSlug}"));
         }
 
@@ -67,6 +67,13 @@ public class SearchService(
                     holder,
                     $"/events/{evt.EventKey.ToLower()}"));
             }
+        }
+
+        var seasons = await seasonService.GetSeasonCardsAsync();
+        foreach (var season in seasons)
+        {
+            // Same escaping as the sitemap, so the two list each season once.
+            records.Add(new SearchRecord("season", $"{season.Name} season", "Season summary", $"/seasons/{Uri.EscapeDataString(season.Name)}"));
         }
 
         return records;

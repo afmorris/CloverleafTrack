@@ -22,6 +22,8 @@
     <div class="mb-8">
         <h1 class="text-4xl font-bold text-gray-900 dark:text-white">Meets</h1>
         <p class="text-lg text-gray-600 dark:text-gray-400 mt-2">Complete meet history across all seasons</p>
+        @* The nav no longer has Seasons, so this is how people (and the static export) reach /seasons. *@
+        <p class="mt-2"><a href="/seasons" class="font-semibold underline">All seasons</a></p>
     </div>
 
     @await Html.PartialAsync("_MeetsOverallStats", Model)

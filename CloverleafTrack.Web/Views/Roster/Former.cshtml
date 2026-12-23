@@ -1,0 +1,57 @@
+@using CloverleafTrack.ViewModels.Shared
+@model FormerRosterViewModel
+
+@{
+    ViewData["Title"] = "Former athletes";
+    ViewData["Redesigned"] = true;
+    ViewData["Seo"] = new SeoMetadataViewModel
+    {
+        ImagePath = "/cards/roster.png",
+        Description = $"Former Cloverleaf Colts track & field athletes by graduating class, back to {Model.EarliestClass}.",
+        CanonicalPath = "/roster/former",
+        Breadcrumbs = new List<SeoBreadcrumbViewModel>
+        {
+            new() { Name = "Home", Path = "/" },
+            new() { Name = "Athletes", Path = "/roster" },
+            new() { Name = "Former athletes", Path = "/roster/former" }
+        }
+    };
+}
+
+<header>
+    <a class="ct-back" href="/roster"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 6-6 6 6 6"/></svg>Athletes</a>
+    <h1>Former athletes</h1>
+    <p class="ct-lede">@Model.AthleteCount.ToString("N0") people, back to the class of @Model.EarliestClass.</p>
+</header>
+
+<div data-roster="former" style="display: contents">
+    @* Shown by roster.js: without it every class is simply listed. *@
+    <div class="ct-controls" data-controls hidden>
+        <div class="ct-box ct-search">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6"/><path d="m15.5 15.5 4 4"/></svg>
+            <input type="search" aria-label="Find a former athlete" placeholder="Find a former athlete" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </div>
+        <select class="ct-select" aria-label="Class" data-default="@Model.DefaultClass">
+            @foreach (var c in Model.Classes)
+            {
+                <option value="@c.Year">Class of @c.Year</option>
+            }
+        </select>
+    </div>
+    <p data-status role="status" style="margin: 0; padding: 0 20px" hidden></p>
+
+    @foreach (var c in Model.Classes)
+    {
+        <section class="ct-group" data-class="@c.Year" aria-labelledby="class-@c.Year">
+            <div class="ct-group-head"><h2 id="class-@c.Year">Class of @c.Year</h2><span data-count>@c.Athletes.Count</span></div>
+            <ul class="ct-card ct-people ct-two">
+                @foreach (var athlete in c.Athletes)
+                {
+                    <li><a href="/roster/@athlete.Slug"><b>@athlete.FullName</b><small>@(athlete.MainEvent ?? "Relays")</small></a></li>
+                }
+            </ul>
+        </section>
+    }
+</div>
+
+<script src="~/js/roster.js" asp-append-version="true"></script>

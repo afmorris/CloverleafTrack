@@ -227,7 +227,7 @@ Slug generation uses the `Slugify` NuGet package (`SlugHelper`). `Meet.Slug` is 
 | `HomeController` | `/` | Homepage stats, highlights, upcoming meets |
 | `SeasonsController` | `/seasons` | Season list, season detail, season scoring (`/seasons/{name}/scoring`), and season wrap (`/seasons/{name}/wrap` page + `/seasons/{name}/wrap.pdf` one-page poster; linked from the home page season strip so the static export includes them — BRAIN.md [C123]) |
 | `MeetsController` | `/meets` | Meet list + meet detail page |
-| `RosterController` | `/roster` | Active + former athlete list |
+| `RosterController` | `/roster`, `/roster/former` | This year's team by event group; former athletes by class |
 | `AthletesController` | `/athletes/{slug}` | Athlete career detail — NOTE: route is `/roster/{slug}` via `RosterController`, not `AthletesController`. `RosterController` also serves the athlete career wrap (`/roster/{slug}/wrap` page + `/roster/{slug}/wrap.pdf` poster, linked from the athlete page so the static export includes them — BRAIN.md [C126]) |
 | `LeaderboardController` | `/events` (legacy `/leaderboard` 301-redirects here — see BRAIN.md "Events IA") | All-time top 10 lists |
 
@@ -476,7 +476,9 @@ It also rebuilds `PerformancePercentiles` (percentile per performance, 1-100, sc
 ## UI / Theming
 
 - **Tailwind CSS v4** with dark mode support via `dark:` variants throughout.
-- Dark mode toggled by `_DarkModeToggle.cshtml` partial.
+- **Redesign in progress (branch `redesign`): do not merge to `main` until every public page is done**, because `main` deploys and exports nightly. A redesigned page sets `ViewData["Redesigned"] = true` and uses `wwwroot/css/track.css` (`ct-` classes, hand-written, no build step, colours as `--ct-*` variables with a `.dark` set). Other pages keep Tailwind inside the new header. Phone layout starts below 760px for `ct-` styles and 640px for the old ones.
+- Header, phone tabs and search markup are in `_MainNavigation.cshtml`; behaviour is in `search.js`. The nav has Athletes, Records (`/events`) and Meets. Seasons highlights Meets and is reached from the "All seasons" link on `/meets`; keep that link, the static export depends on it.
+- Dark mode toggled by `_DarkModeToggle.cshtml` partial, in the footer.
 - **Tab UI pattern (Outdoor/Indoor):** OUTDOOR tab is always first (leftmost) and active by default. INDOOR is second. This applies to: Season Details (`all-time-outdoor`/`all-time-indoor`), Home Page highlights, Home Page season leaders, and the Leaderboard (`env-outdoor`/`env-indoor`). Active tab class: `bg-gradient-to-r from-amber-600 to-yellow-500` (outdoor) or `from-blue-600 to-blue-500` (indoor). Default is triggered by `.click()` on the outdoor tab in `DOMContentLoaded`.
 - Meets are displayed **oldest-first (ascending by date)** on both the Season Details page and the Meets index page.
 - Relay athlete names are displayed separated by ` / ` (with spaces) in inline lists — not bullet points.
@@ -528,19 +530,15 @@ A 0-100 quality score per meet, **computed on read** (no stored column) by the p
 
 ---
 
-## Roster Active List Page — Key Behaviors
+## Roster Pages: Key Behaviors
 
-(`Views/Shared/_RosterActiveAthletesList.cshtml` + `AthleteService.GetFlatActiveAthletesAsync`, rendered from `RosterController.Index` via `Views/Roster/Index.cshtml`)
+`/roster` (`Views/Roster/Index.cshtml`) and `/roster/former` (`Views/Roster/Former.cshtml`), both built by `Services/RosterBuilder.cs` from `AthleteService.GetActiveAthletesGroupedByEventCategoryAsync` / `GetFormerAthletesGroupedByGraduationYearAsync`.
 
-- One `<table data-sortable>` per gender section (boys/girls, per [C28]'s triple-encoding — no per-row gender indicator). Columns: Athlete (name + class subtitle), Top Event, Best Mark (tinted), Percentile (bar + numeral), Season Trend (sparkline).
-- **Top Event** is the athlete's best event by `Percentile` (falling back to first-by-`SortOrder` only when no performance has percentile data at all) — the same tiebreak logic as the athlete detail page's hero stats ([C36]/#48), generalized here across all categories rather than sprint/field only. `AthleteViewModel.TopEvent` is an `EventParticipationViewModel`, not a `.FirstOrDefault()` of `EventsInCategory`.
-- **Best Mark tint** reuses `PercentileHelper.GetFillColor`/`GetInkColor` (originally for event pages, #21) — `background-color:{fill}38;box-shadow:inset 3px 0 0 0 {fill}` on the `<td>`, `color:{ink}` on the mark text. Shared `.pct-tint-td` forced-colors rule lives in `input.css` (used by both this page and `Leaderboard/Details.cshtml`).
-- **Percentile column**: `.pct-bar-track`/`.pct-bar-fill`/`.pct-bar-median-tick` (in `input.css`) render a bar whose width equals the percentile and whose median tick is fixed at the bar's horizontal midpoint (50% is always the median position by definition — no extra computation needed). Numeral sits beside it. Default sort column, descending, via `data-sort-default` on the header `<th>` — see `sortable-tables.js`.
-- **Season Trend sparkline**: `AthleteViewModel.SeasonTrend` (a `List<SparklinePointViewModel>`) — the athlete's best mark per season *in their Top Event only*, pixel-mapped server-side against a fixed 88×24 viewBox using `CareerChartGeometry.MapValueToPixelY`/`ComputeDomain` (the same pure functions the career progression chart uses), points spaced evenly by season index rather than calendar date.
-- **Filters**: Gender, Category, and Class (Fr/So/Jr/Sr) chip groups (`_FilterChipGroup`, `filters.js`) plus a client-side Name text filter. The Name filter reuses the same `[data-filterable]`/hash-state mechanism as the chips — `filters.js` treats the `name` hash key as a case-insensitive substring match instead of an exact/CSV match, and exposes `window.CtfFilters.applyFilters` so the page's own input handler can re-run filtering after updating the hash. An athlete whose `Class` doesn't map to Fr/So/Jr/Sr (e.g. a stale `IsActive` flag past graduation) gets `data-class="other"`, not an empty attribute — `filters.js` treats an empty data attribute as "matches every filter value," so an empty string would make that row appear under every specific Class chip.
-- **CSV export**: client-side only, reads the currently-visible (post-filter) `<tr data-filterable>` rows via `data-csv-*` attributes and downloads a generated CSV — no server endpoint.
-- **Mobile (`< sm`)**: the same `<table>` rows reflow into cards via CSS **flexbox** on the `<tr>` (`.roster-table` rules in `input.css`), not a parallel card DOM and not CSS Grid (grid on a `<tr>` has cross-browser sizing quirks — see BRAIN.md [C42]). Top Event and Season Trend are dropped on mobile; Top Event folds into a small sub-line under the mark instead.
-- **Any inline `<script>` on this page (or any page) that touches `window.CtfFilters` must guard with `document.readyState === 'loading' ? addEventListener('DOMContentLoaded', init) : init()`** — `filters.js` loads with `defer` in `_Layout.cshtml`, so an un-deferred inline script placed earlier in the body will run before it and see `window.CtfFilters` as `undefined`.
+- **One roster, listed by event group** (Sprints, Distance, Hurdles, Jumps, Throws). A person appears in every group they compete in, with that group's event names only. No marks, percentiles or trends, on purpose: those are on the athlete page.
+- An event done both indoors and outdoors is listed once. Individual events come before relays, shortest first; field events keep `SortOrder`. People are sorted by last name.
+- **Relays go to the group of the people who run them** (`AthleteService.MapRunningRelayCategory`): not by any number in the name. 800M sprint medley and 1600M intermediate medley are Sprints, 2400M intermediate medley is Distance, shuttle hurdles are Hurdles, the 4x100M weight relay is Throws. `RosterBuilderTests` lists every relay on file.
+- **Every athlete is a real `<a href>` in the HTML**, and `wwwroot/js/roster.js` only hides and shows. The static export finds athlete pages through these links, so never render either list from JSON. Filters are kept in the URL hash.
+- `/roster/former` opens on the latest class to graduate, not the newest class in the list (someone who left the team early has a future class year).
 
 ---
 

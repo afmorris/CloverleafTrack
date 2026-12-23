@@ -21,6 +21,7 @@ public class SitemapController(ISearchService searchService, ISeasonService seas
         {
             "/",
             "/roster",
+            "/roster/former",
             "/events",
             "/meets",
             "/seasons"
