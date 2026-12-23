@@ -69,7 +69,11 @@
                     {
                         <div>
                             <span class="@GetGenderClass(record.Gender)">@GetGenderIcon(record.Gender)</span>
-                            @record.EventName - <a asp-controller="Roster" asp-action="Details" asp-route-slug="@record.RecordHolderSlug" class="underline">@record.RecordHolder</a> (@record.Performance)
+                            @record.EventName@if (record.HasRecordHolder)
+                            {
+                                <text> - <a asp-controller="Roster" asp-action="Details" asp-route-slug="@record.RecordHolderSlug" class="underline">@record.RecordHolder</a></text>
+                            }
+                            (@record.Performance)
                         </div>
                     }
                     @if (Model.IndoorSchoolRecords.Count > 4)
@@ -88,7 +92,11 @@
                     {
                         <div>
                             <span class="@GetGenderClass(record.Gender)">@GetGenderIcon(record.Gender)</span>
-                            @record.EventName - <a asp-controller="Roster" asp-action="Details" asp-route-slug="@record.RecordHolderSlug" class="underline">@record.RecordHolder</a> (@record.Performance)
+                            @record.EventName@if (record.HasRecordHolder)
+                            {
+                                <text> - <a asp-controller="Roster" asp-action="Details" asp-route-slug="@record.RecordHolderSlug" class="underline">@record.RecordHolder</a></text>
+                            }
+                            (@record.Performance)
                         </div>
                     }
                     @if (Model.OutdoorSchoolRecords.Count > 4)

@@ -63,7 +63,6 @@
                                     var topEvent = athlete.TopEvent;
                                     var pct = topEvent?.Percentile;
                                     var fill = pct.HasValue ? PercentileHelper.GetFillColor(pct.Value) : null;
-                                    var ink = pct.HasValue ? PercentileHelper.GetInkColor(pct.Value) : null;
                                     <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50"
                                         data-filterable
                                         data-name="@athlete.FullName.ToLower()"
@@ -86,7 +85,7 @@
                                         <td class="col-mark px-4 py-2.5 pct-tint-td" style="@(fill != null ? $"background-color:{fill}38;box-shadow:inset 3px 0 0 0 {fill}" : "")">
                                             @if (topEvent != null)
                                             {
-                                                <span class="mark font-semibold @(ink == null ? "text-gray-900 dark:text-white" : "")" style="@(ink != null ? $"color:{ink}" : "")">@topEvent.PersonalRecord</span>
+                                                <span class="mark font-semibold text-gray-900 dark:text-white">@topEvent.PersonalRecord</span>
                                                 <div class="text-[11px] text-gray-500 dark:text-gray-400 md:hidden">@topEvent.DisplayName</div>
                                             }
                                         </td>
@@ -98,7 +97,7 @@
                                                         <div class="pct-bar-fill" style="width:@(pct)%;background:@fill"></div>
                                                         <div class="pct-bar-median-tick"></div>
                                                     </div>
-                                                    <span class="text-xs font-semibold tabular-nums flex-shrink-0" style="color:@ink">@(pct)<sup>@(PercentileHelper.OrdinalSuffix(pct!.Value))</sup></span>
+                                                    <span class="text-xs font-semibold tabular-nums flex-shrink-0 text-gray-900 dark:text-white">@(pct)<sup>@(PercentileHelper.OrdinalSuffix(pct!.Value))</sup></span>
                                                 </div>
                                             }
                                             else
