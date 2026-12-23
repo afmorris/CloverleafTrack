@@ -1,8 +1,8 @@
 -- The 2027 meet schedule, from the team's schedule sheet (December 2026). Safe to run twice: whatever is already there is skipped.
--- * The 2026-2027 season is added but not made current. The pages find upcoming meets by date. Make it current in
---   /Admin/Seasons before entering the first results.
+-- * The 2026-2027 season is added only if it is missing (it was already set up, and current, on the live database).
 -- * Start times are from the sheet; midnight means none was given. Bus times are not stored.
 -- * Two-day meets have a row per day. Results go on the last day, as in earlier seasons. The "Day 1" row is not counted as a meet.
+-- * The Cloverleaf Youth Track Meet (April 29) and Prom Weekend are on the sheet but left out on purpose.
 -- * District and Regional sites, and the divisions, are not known yet.
 SET XACT_ABORT ON;
 BEGIN TRANSACTION;
@@ -15,7 +15,7 @@ IF NOT EXISTS (SELECT 1 FROM Locations WHERE Name = 'Cuyahoga Falls High School'
     INSERT INTO Locations (Name, City, State, ZipCode, Country) VALUES ('Cuyahoga Falls High School', 'Cuyahoga Falls', 'OH', '44221', 'USA');
 
 INSERT INTO Schools (Name)
-SELECT n.Name FROM (VALUES ('Tallmadge'), ('Roosevelt'), ('Cuyahoga Falls')) n(Name)
+SELECT n.Name FROM (VALUES ('Tallmadge'), ('Kent Roosevelt'), ('Cuyahoga Falls')) n(Name)
 WHERE NOT EXISTS (SELECT 1 FROM Schools s WHERE s.Name = n.Name AND s.Deleted = 0);
 
 DECLARE @meets TABLE (Name NVARCHAR(200), Date DATETIME2, Location NVARCHAR(200), Environment SMALLINT, MeetType SMALLINT);
@@ -29,13 +29,12 @@ INSERT INTO @meets VALUES
     ('2027 Cloverleaf Early Bird Relays', '2027-03-27T10:00:00', 'Cloverleaf High School', 1, 3),
     ('2027 Jim Hauser Pirate Relays', '2027-04-02T16:00:00', 'Perkins High School', 1, 3),
     ('2027 Norton-Tallmadge Double Dual', '2027-04-06T16:30:00', 'Cloverleaf High School', 1, 2),
-    ('2027 Roosevelt Dual', '2027-04-08T16:30:00', 'Cloverleaf High School', 1, 1),
+    ('2027 Kent Roosevelt Dual', '2027-04-08T16:30:00', 'Cloverleaf High School', 1, 1),
     ('2027 Shelby Invitational', '2027-04-10T16:00:00', 'Shelby High School', 1, 3),
     ('2027 Woodridge-Streetsboro Double Dual', '2027-04-13T16:30:00', 'Woodridge High School', 1, 2),
     ('2027 Springfield-Field Double Dual', '2027-04-20T16:30:00', 'Field High School', 1, 2),
     ('2027 Keystone Invitational', '2027-04-23T16:00:00', 'Keystone High School', 1, 3),
     ('2027 Ravenna-Cuyahoga Falls Double Dual', '2027-04-27T16:30:00', 'Cuyahoga Falls High School', 1, 2),
-    ('2027 Cloverleaf Youth Track Meet', '2027-04-29T17:00:00', 'Cloverleaf High School', 1, 3),
     ('2027 Nikki Reynolds Invitational', '2027-05-01T09:00:00', 'Wooster High School', 1, 3),
     ('2027 New London Dual', '2027-05-05T16:15:00', 'Cloverleaf High School', 1, 1),
     ('2027 Fairless Twilight Invitational', '2027-05-07T16:00:00', 'Fairless High School', 1, 3),
@@ -63,7 +62,7 @@ DECLARE @opponents TABLE (Meet NVARCHAR(200), School NVARCHAR(200), SortOrder IN
 INSERT INTO @opponents VALUES
     ('2027 Norton-Tallmadge Double Dual', 'Norton', 0),
     ('2027 Norton-Tallmadge Double Dual', 'Tallmadge', 1),
-    ('2027 Roosevelt Dual', 'Roosevelt', 0),
+    ('2027 Kent Roosevelt Dual', 'Kent Roosevelt', 0),
     ('2027 Woodridge-Streetsboro Double Dual', 'Woodridge', 0),
     ('2027 Woodridge-Streetsboro Double Dual', 'Streetsboro', 1),
     ('2027 Springfield-Field Double Dual', 'Springfield', 0),

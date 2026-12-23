@@ -440,7 +440,7 @@ It also rebuilds `PerformancePercentiles` (percentile per performance, 1-100, sc
 ## UI / Theming
 
 - **Tailwind CSS v4** with dark mode support via `dark:` variants throughout.
-- **Redesign in progress (branch `redesign`): do not merge to `main` until every public page is done**, because `main` deploys and exports nightly. A redesigned page sets `ViewData["Redesigned"] = true` and uses `wwwroot/css/track.css` (`ct-` classes, hand-written, no build step, colours as `--ct-*` variables with a `.dark` set). Other pages keep Tailwind inside the new header. Phone layout starts below 760px for `ct-` styles and 640px for the old ones.
+- **Redesigned public pages (December 2026).** A redesigned page sets `ViewData["Redesigned"] = true` and uses `wwwroot/css/track.css` (`ct-` classes, hand-written, no build step, colours as `--ct-*` variables with a `.dark` set). Other pages keep Tailwind inside the new header. Phone layout starts below 760px for `ct-` styles and 640px for the old ones.
 - Header, phone tabs and search markup are in `_MainNavigation.cshtml`; behaviour is in `search.js`. The nav has Athletes, Records (`/events`) and Meets. Seasons highlights Meets and is reached from the "All seasons" link on `/meets`; keep that link, the static export depends on it.
 - Dark mode toggled by `_DarkModeToggle.cshtml` partial, in the footer.
 - **Outdoor before indoor**, everywhere both are listed.
