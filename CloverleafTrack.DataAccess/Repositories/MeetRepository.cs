@@ -8,39 +8,6 @@ namespace CloverleafTrack.DataAccess.Repositories;
 
 public class MeetRepository(IDbConnectionFactory connectionFactory) : IMeetRepository
 {
-    public async Task<List<Meet>> GetMeetsForSeasonAsync(int seasonId)
-    {
-        using  var connection = connectionFactory.CreateConnection();
-        // Counts are subqueries, not COUNT + GROUP BY: m.* with a hand-written GROUP BY list broke every time a column was added to Meets
-        // (MeetLevel, OfficialResultsUrl), which made every /seasons/{name} page return a 500 (BRAIN.md [C125]).
-        const string sql = """
-                           SELECT
-                                m.*,
-                                (SELECT COUNT(*) FROM Performances p WHERE p.MeetId = m.Id AND p.PRAtTime = 1) AS PRCount,
-                                (SELECT COUNT(*) FROM Performances p2 WHERE p2.MeetId = m.Id AND p2.SRAtTime = 1) AS SchoolRecordCount,
-                                l.*
-                           FROM
-                                Meets m
-                                INNER JOIN Locations l ON m.LocationId = l.Id
-                           WHERE
-                                m.SeasonId = @SeasonId
-                           ORDER BY
-                                m.Date
-                           """;
-
-        var result = await connection.QueryAsync<Meet, Location, Meet>(
-            sql,
-            (meet, location) =>
-            {
-                meet.Location = location;
-                return meet;
-            },
-            new { SeasonId = seasonId },
-            splitOn: "Id,Id");
-        
-        return result.ToList();
-    }
-
     public async Task<Meet?> GetMeetBasicInfoBySlugAsync(string slug)
      {
           using var connection = connectionFactory.CreateConnection();

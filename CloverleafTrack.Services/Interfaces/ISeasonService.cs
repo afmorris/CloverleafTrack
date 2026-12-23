@@ -1,11 +1,12 @@
-using CloverleafTrack.ViewModels;
-using CloverleafTrack.ViewModels.Seasons;
+using CloverleafTrack.Models;
 
 namespace CloverleafTrack.Services.Interfaces;
 
 public interface ISeasonService
 {
-    public Task<int> GetCurrentSeasonAsync();
-    public Task<List<SeasonCardViewModel>> GetSeasonCardsAsync();
-    public Task<SeasonDetailsViewModel?> GetSeasonDetailsAsync(string name);
+    Task<int> GetCurrentSeasonAsync();
+    Task<Season?> GetSeasonAsync(string name);
+
+    /// <summary>Names of the seasons with at least one mark, newest first: the ones whose wrap has something to show.</summary>
+    Task<List<string>> GetSeasonNamesWithResultsAsync();
 }

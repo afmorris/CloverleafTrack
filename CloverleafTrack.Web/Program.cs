@@ -28,7 +28,6 @@ builder.Services.AddScoped<CloverleafTrack.Web.Utilities.ISeoUrlBuilder, Cloverl
 builder.Services.AddScoped<IDbConnectionFactory>(_ => new SqlConnectionFactory(connectionString ?? string.Empty));
 builder.Services.AddScoped<IAthleteRepository, AthleteRepository>();
 builder.Services.AddScoped<ISeasonRepository, SeasonRepository>();
-builder.Services.AddScoped<IPerformanceRepository, PerformanceRepository>();
 builder.Services.AddScoped<IMeetRepository, MeetRepository>();
 builder.Services.AddScoped<ILeaderboardRepository, LeaderboardRepository>();
 builder.Services.AddScoped<IHomeRepository, HomeRepository>();

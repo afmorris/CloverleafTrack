@@ -105,7 +105,7 @@ public class SeasonSummaryTests
         meets.Setup(m => m.GetMeetScoresAsync()).ReturnsAsync(new Dictionary<int, CloverleafTrack.ViewModels.Meets.MeetScoreViewModel>());
         var summaries = new Mock<ISeasonSummaryRepository>();
         summaries.Setup(s => s.GetApprovedTextAsync(7)).ReturnsAsync("Approved words.");
-        var service = new SeasonWrapService(seasons.Object, wrapRepo.Object, meets.Object, new Mock<IScoringService>().Object, summaries.Object);
+        var service = new SeasonWrapService(seasons.Object, wrapRepo.Object, meets.Object, new Mock<IScoringService>().Object, summaries.Object, Mock.Of<IHomeRepository>());
 
         var vm = await service.GetSeasonWrapAsync("2025-2026");
 

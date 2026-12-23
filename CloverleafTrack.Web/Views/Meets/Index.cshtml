@@ -44,6 +44,7 @@
     @foreach (var season in Model.Seasons)
     {
         <div class="ct-season" id="@season.Key" data-view>
+            @* Not /wrap: this is the only link to the season's older address, so it is what keeps that address in the static export. *@
             <a class="ct-row" href="/seasons/@season.Key"><span><b>The @season.Label season</b><small>@if (season.PersonalRecords != null || season.SchoolRecords != null) {<text>@season.PersonalRecords@(season.PersonalRecords != null && season.SchoolRecords != null ? " and " : "")</text>@if (season.SchoolRecords != null) {<span class="ct-good">@season.SchoolRecords</span>}} else {@season.MeetCount}</small></span><svg class="ct-chevron" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9.500 6 6 6-6 6"/></svg></a>
             @if (season.Months.Count > 1)
             {

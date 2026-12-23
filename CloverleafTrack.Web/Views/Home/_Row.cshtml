@@ -1,6 +1,6 @@
 @model HomeRowViewModel
 <li><a href="@Model.Href">
     <span class="ct-who"><b>@Model.Name</b><small>@Model.Detail</small></span>
-    <span class="ct-mark"><b>@Model.Mark</b>@if (Model.Achievement != null) {<small><span class="ct-good">@Model.Achievement</span></small>}</span>
+    <span class="ct-mark">@if (Model.Mark.Length > 0) {<b>@Model.Mark</b>}@if (Model.Achievement != null && Model.Mark.Length > 0) {<small><span class="ct-good">@Model.Achievement</span></small>} else if (Model.Achievement != null) {<span class="ct-good">@Model.Achievement</span>}</span>
     <svg class="ct-chevron" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9.500 6 6 6-6 6"/></svg>
 </a></li>

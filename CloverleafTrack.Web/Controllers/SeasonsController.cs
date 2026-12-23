@@ -1,3 +1,4 @@
+using CloverleafTrack.Services;
 using CloverleafTrack.Services.Interfaces;
 using CloverleafTrack.Web.Pdf;
 using CloverleafTrack.Web.ShareCards;
@@ -6,30 +7,17 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CloverleafTrack.Web.Controllers;
 
-public class SeasonsController(ISeasonService seasonService, IScoringService scoringService, ISeasonWrapService wrapService, ISeoUrlBuilder seoUrls) : Controller
+public class SeasonsController(ISeasonService seasonService, IScoringService scoringService, ISeasonWrapService wrapService, IMeetService meetService, ISeoUrlBuilder seoUrls, IConfiguration configuration) : Controller
 {
     public async Task<IActionResult> Index()
     {
-        var model = await seasonService.GetSeasonCardsAsync();
-        return View(model);
-    }
-
-    [HttpGet("/seasons/{name}")]
-    public async Task<IActionResult> Details(string name)
-    {
-        var vm = await seasonService.GetSeasonDetailsAsync(name);
-        if (vm == null)
-        {
-            return NotFound();
-        }
-
-        return View(vm);
+        return View(SeasonsPageBuilder.Build(await meetService.GetMeetsIndexAsync(), FirstPractice.Read(configuration), DateTime.Today));
     }
 
     [HttpGet("/seasons/{name}/scoring")]
     public async Task<IActionResult> Scoring(string name)
     {
-        var season = await seasonService.GetSeasonDetailsAsync(name);
+        var season = await seasonService.GetSeasonAsync(name);
         if (season == null)
         {
             return NotFound();
@@ -40,7 +28,7 @@ public class SeasonsController(ISeasonService seasonService, IScoringService sco
             return NotFound();
         }
 
-        var vm = await scoringService.GetSeasonScoringAsync(season.SeasonId);
+        var vm = await scoringService.GetSeasonScoringAsync(season.Id);
         if (vm == null)
         {
             return NotFound();
@@ -62,11 +50,15 @@ public class SeasonsController(ISeasonService seasonService, IScoringService sco
         return File(ShareCardFactory.ForSeason(vm).ToPng(), "image/png");
     }
 
-    /// <summary>Season wrap: team highlights, athlete spotlights, scoring and progression, computed live from the season's data (BRAIN.md [C123]).</summary>
+    /// <summary>
+    /// A season's page, computed live from its data (BRAIN.md [C123]). It has two addresses: /seasons/{name} used to be a page of its
+    /// own, and shared links to it must keep working on the static site, which can't redirect. The canonical link is the wrap.
+    /// </summary>
+    [HttpGet("/seasons/{name}")]
     [HttpGet("/seasons/{name}/wrap")]
     public async Task<IActionResult> Wrap(string name)
     {
-        var vm = await wrapService.GetSeasonWrapAsync(name);
+        var vm = await wrapService.GetSeasonWrapPageAsync(name, DateTime.Today);
         if (vm == null)
         {
             return NotFound();

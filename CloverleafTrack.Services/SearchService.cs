@@ -69,11 +69,9 @@ public class SearchService(
             }
         }
 
-        var seasons = await seasonService.GetSeasonCardsAsync();
-        foreach (var season in seasons)
+        foreach (var season in await seasonService.GetSeasonNamesWithResultsAsync())
         {
-            // Same escaping as the sitemap, so the two list each season once.
-            records.Add(new SearchRecord("season", $"{season.Name} season", "Season summary", $"/seasons/{Uri.EscapeDataString(season.Name)}"));
+            records.Add(new SearchRecord("season", $"{season} season", "Season summary", $"/seasons/{Uri.EscapeDataString(season)}/wrap"));
         }
 
         return records;

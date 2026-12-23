@@ -58,7 +58,7 @@ public static class HomePageBuilder
     /// A season with nothing left on the schedule is only over from June on. Before that the next meets may just not be
     /// entered yet, such as between the indoor and outdoor seasons.
     /// </summary>
-    private static bool IsOver(SeasonMeetsViewModel season, DateTime today) =>
+    internal static bool IsOver(SeasonMeetsViewModel season, DateTime today) =>
         season.EndDate.Date < today || (today >= new DateTime(season.EndDate.Year, 6, 1) && !season.Meets.Any(m => MeetsPageBuilder.IsUpcoming(m, today)));
 
     /// <summary>The year this school year's seniors graduate.</summary>
@@ -278,8 +278,7 @@ public static class HomePageBuilder
     private static string Day(DateTime date) => date.ToString("MMMM d", CultureInfo.InvariantCulture);
 
     /// <summary>"Girls indoor high jump".</summary>
-    private static string Event(Gender gender, string name, Environment environment) =>
-        $"{(gender == Gender.Male ? "Boys" : gender == Gender.Female ? "Girls" : "Mixed")} {LowerFirst(EventLabel(name, environment))}";
+    private static string Event(Gender gender, string name, Environment environment) => TeamEventLabel(gender, name, environment);
 
     /// <summary>To follow "the".</summary>
     private static string MeetName(string name)
@@ -316,11 +315,11 @@ public static class HomePageBuilder
         if (r is { TimeSeconds: { } time, OldTimeSeconds: { } oldTime })
         {
             var gap = Math.Round(oldTime - time, 2);
-            return gap <= 0 ? null : string.Create(CultureInfo.InvariantCulture, $"{(int)(gap / 60)}:{gap % 60:00.00} faster");
+            return gap <= 0 ? null : $"{Clock(gap)} faster";
         }
 
         if (r is not { DistanceInches: { } distance, OldDistanceInches: { } oldDistance } || distance <= oldDistance) return null;
         var more = distance - oldDistance;
-        return $"{(more >= 12 ? Inches(more) : string.Create(CultureInfo.InvariantCulture, $"{more:0.##}″"))} {(IsVertical(r) ? "higher" : "farther")}";
+        return $"{(more >= 12 ? Inches(more) : ShortInches(more))} {(IsVertical(r) ? "higher" : "farther")}";
     }
 }

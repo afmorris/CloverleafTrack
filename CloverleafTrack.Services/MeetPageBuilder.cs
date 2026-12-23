@@ -207,12 +207,6 @@ public static class MeetPageBuilder
 
     private static string? Record(Entry e) => e.Result.IsSchoolRecord ? "School record" : e.Result.WasSchoolRecord ? "School record then" : null;
 
-    private static string PlaceWord(int place) => place switch
-    {
-        1 => "first", 2 => "second", 3 => "third", 4 => "fourth", 5 => "fifth", 6 => "sixth", 7 => "seventh", 8 => "eighth", 9 => "ninth", 10 => "tenth",
-        _ => Ordinal(place)
-    };
-
     private static string GroupKey(Entry e) => e.IsFieldRelay ? "field-relays" : e.IsRelay ? "relays" : e.Event.EventCategory switch
     {
         EventCategory.Sprints => "sprints",

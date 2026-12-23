@@ -9,8 +9,18 @@ public class SeasonWrapService(
     ISeasonWrapRepository wrapRepository,
     IMeetService meetService,
     IScoringService scoringService,
-    ISeasonSummaryRepository summaryRepository) : ISeasonWrapService
+    ISeasonSummaryRepository summaryRepository,
+    IHomeRepository homeRepository) : ISeasonWrapService
 {
+    public async Task<SeasonWrapPageViewModel?> GetSeasonWrapPageAsync(string seasonName, DateTime today)
+    {
+        var wrap = await GetSeasonWrapAsync(seasonName);
+        if (wrap == null) return null;
+
+        var season = (await meetService.GetMeetsIndexAsync()).Seasons.FirstOrDefault(s => s.SeasonName == wrap.Name);
+        return SeasonWrapPageBuilder.Build(wrap, season, await homeRepository.GetRecordBreaksAsync(wrap.Name), await wrapRepository.GetStatePlacesAsync(wrap.SeasonId), today);
+    }
+
     public async Task<SeasonWrapViewModel?> GetSeasonWrapAsync(string seasonName)
     {
         var season = await seasonRepository.GetByNameAsync(seasonName);

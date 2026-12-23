@@ -23,10 +23,9 @@ var seasonRepo       = new SeasonRepository(connectionFactory);
 var meetRepo         = new MeetRepository(connectionFactory);
 var meetPlacingRepo  = new MeetPlacingRepository(connectionFactory);
 var leaderboardRepo  = new LeaderboardRepository(connectionFactory);
-var performanceRepo  = new PerformanceRepository(connectionFactory);
 
 var athleteService     = new AthleteService(athleteRepo);
-var seasonService      = new SeasonService(seasonRepo, performanceRepo, meetRepo);
+var seasonService      = new SeasonService(seasonRepo, new SeasonWrapRepository(connectionFactory));
 var meetService        = new MeetService(meetRepo, meetPlacingRepo);
 var leaderboardService = new LeaderboardService(leaderboardRepo, seasonRepo);
 var searchService      = new SearchService(athleteService, meetService, leaderboardService, seasonService);

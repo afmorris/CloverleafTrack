@@ -9,17 +9,15 @@ namespace CloverleafTrack.Tests.Unit.Services;
 public class SeasonServiceTests
 {
     private readonly Mock<ISeasonRepository> repository;
-    private readonly Mock<IPerformanceRepository> performanceRepository;
-    private readonly Mock<IMeetRepository> meetRepository;
+    private readonly Mock<ISeasonWrapRepository> wrapRepository;
 
     private readonly ISeasonService service;
 
     public SeasonServiceTests()
     {
         repository = new Mock<ISeasonRepository>();
-        performanceRepository = new Mock<IPerformanceRepository>();
-        meetRepository = new Mock<IMeetRepository>();
-        service = new SeasonService(repository.Object, performanceRepository.Object, meetRepository.Object);
+        wrapRepository = new Mock<ISeasonWrapRepository>();
+        service = new SeasonService(repository.Object, wrapRepository.Object);
     }
 
     [Fact]

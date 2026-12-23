@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using CloverleafTrack.Models.Enums;
 using Environment = CloverleafTrack.Models.Enums.Environment;
 
 namespace CloverleafTrack.Services;
@@ -84,6 +85,24 @@ internal static partial class PageText
     /// <summary>"May 23, 2026, Division III District Track Meet", or just "1986".</summary>
     internal static string DateAndMeet(DateTime date, string meetName) =>
         DateLabel(date, meetName) + (IsUnknownMeet(meetName) ? "" : $", {MeetLabel(meetName)}");
+
+    internal static string PlaceWord(int place) => place switch
+    {
+        1 => "first", 2 => "second", 3 => "third", 4 => "fourth", 5 => "fifth", 6 => "sixth", 7 => "seventh", 8 => "eighth", 9 => "ninth", 10 => "tenth",
+        _ => Ordinal(place)
+    };
+
+    /// <summary>"Girls indoor high jump".</summary>
+    internal static string TeamEventLabel(Gender gender, string name, Environment environment) =>
+        $"{(gender == Gender.Male ? "Boys" : gender == Gender.Female ? "Girls" : "Mixed")} {LowerFirst(EventLabel(name, environment))}";
+
+    /// <summary>A gap between two times, read like a clock: "0:02.69".</summary>
+    internal static string Clock(double seconds) => string.Create(CultureInfo.InvariantCulture, $"{(int)(seconds / 60)}:{seconds % 60:00.00}");
+
+    internal static string ShortInches(double inches) => string.Create(CultureInfo.InvariantCulture, $"{inches:0.##}″");
+
+    /// <summary>The OHSAA outdoor meet, seated division included. Kent State and Ohio State host ordinary meets.</summary>
+    internal static bool IsStateMeet(string meetName) => StateMeet().IsMatch(MeetLabel(meetName).Trim());
 
     private static readonly string[] Words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 

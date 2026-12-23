@@ -225,7 +225,7 @@ Slug generation uses the `Slugify` NuGet package (`SlugHelper`). `Meet.Slug` is 
 | Controller | Route | Purpose |
 |---|---|---|
 | `HomeController` | `/` | Homepage stats, highlights, upcoming meets |
-| `SeasonsController` | `/seasons` | Season list, season detail, season scoring (`/seasons/{name}/scoring`), and season wrap (`/seasons/{name}/wrap` page + `/seasons/{name}/wrap.pdf` one-page poster; linked from the home page season strip so the static export includes them — BRAIN.md [C123]) |
+| `SeasonsController` | `/seasons` | Season list, season wrap (`/seasons/{name}/wrap`, also served at `/seasons/{name}`), one-page poster (`/seasons/{name}/wrap.pdf`) and season scoring (`/seasons/{name}/scoring`). See "Seasons and the Season Wrap" |
 | `MeetsController` | `/meets` | Meet list + meet detail page |
 | `RosterController` | `/roster`, `/roster/former` | This year's team by event group; former athletes by class |
 | `AthletesController` | `/athletes/{slug}` | Athlete career detail — NOTE: route is `/roster/{slug}` via `RosterController`, not `AthletesController`. `RosterController` also serves the athlete career wrap (`/roster/{slug}/wrap` page + `/roster/{slug}/wrap.pdf` poster, linked from the athlete page so the static export includes them — BRAIN.md [C126]) |
@@ -298,7 +298,7 @@ Dtos are used for complex query results that span multiple tables and don't map 
 
 `MeetService.BuildOrderedEventGroups` orders meet results: Sprints → Distance → Hurdles → Running Relays → Jumps → Jump Relays → Throws → Throw Relays. Mixed-gender relay performances (`EventGender == Gender.Mixed`) are split into `MixedEvents` on `MeetDetailsViewModel`.
 
-`SeasonService.GetSeasonDetailsAsync` maps top performances split by `Environment.Indoor` / `Environment.Outdoor`. **Note:** relay performances do not appear in season top-10 sections because `GetTopPerformancesForSeasonAsync` uses `INNER JOIN Athletes a ON a.Id = p.AthleteId`, which excludes null-AthleteId relay rows.
+`SeasonService.GetSeasonNamesWithResultsAsync` lists the seasons that have at least one mark (search uses it).
 
 `LeaderboardService.GetLeaderboardAsync` splits performances into Boys/Girls/Mixed × Outdoor/Indoor, producing six lists on `LeaderboardViewModel`. Only the search index uses it; the page uses `GetRecordsPageAsync`.
 
@@ -443,7 +443,7 @@ It also rebuilds `PerformancePercentiles` (percentile per performance, 1-100, sc
 - **Redesign in progress (branch `redesign`): do not merge to `main` until every public page is done**, because `main` deploys and exports nightly. A redesigned page sets `ViewData["Redesigned"] = true` and uses `wwwroot/css/track.css` (`ct-` classes, hand-written, no build step, colours as `--ct-*` variables with a `.dark` set). Other pages keep Tailwind inside the new header. Phone layout starts below 760px for `ct-` styles and 640px for the old ones.
 - Header, phone tabs and search markup are in `_MainNavigation.cshtml`; behaviour is in `search.js`. The nav has Athletes, Records (`/events`) and Meets. Seasons highlights Meets and is reached from the "All seasons" link on `/meets`; keep that link, the static export depends on it.
 - Dark mode toggled by `_DarkModeToggle.cshtml` partial, in the footer.
-- **Tab UI pattern (Outdoor/Indoor):** OUTDOOR tab is always first (leftmost) and active by default. INDOOR is second. This applies to: Season Details (`all-time-outdoor`/`all-time-indoor`), Home Page highlights, and Home Page season leaders. Active tab class: `bg-gradient-to-r from-amber-600 to-yellow-500` (outdoor) or `from-blue-600 to-blue-500` (indoor). Default is triggered by `.click()` on the outdoor tab in `DOMContentLoaded`.
+- **Outdoor before indoor**, everywhere both are listed.
 - Meets are displayed **oldest-first (ascending by date)** on the Season Details page, and by month with the newest first on `/meets`.
 - Relay athlete names are displayed separated by ` / ` (with spaces) in inline lists — not bullet points.
 
@@ -555,6 +555,20 @@ A 0-100 quality score per meet, **computed on read** (no stored column) by the p
 
 ---
 
+## Seasons and the Season Wrap
+
+`SeasonsPageBuilder` (`/seasons`) and `SeasonWrapPageBuilder` (the wrap) word the pages; both are pure. The wrap's numbers come from `SeasonWrapCalculator`, which the poster, the share card and the written recap's fact sheet also read, so a change there changes all four.
+
+- **A season has one page at two addresses.** `/seasons/{name}` used to be a page of its own; it now serves the wrap, with the canonical link on `/wrap`, because old links must keep working and the static site can't redirect. The season card on `/meets` is the only link to the short address, which is what keeps it in the export: don't point it at `/wrap`. New links go to `/wrap`.
+- **Counts match the Meets page**: meets come from the meets index (a meet with no marks still counts), school records are events whose record was broken that season even if it has been broken since.
+- **The summary sentence** is built from the best outdoor OHSAA State place (top 8), the longest-standing record broken (10 years or more, else how many records), and how many set a personal record. Indoor State and "Kent State"/"Ohio State" meets never count as State.
+- **Before 2020-21** the page says the numbers are a minimum, counts marks instead of personal records, and has no jumps.
+- **Athletes** includes people who only ran relays, matched by name.
+- "Show N more" is a `<details>`, so every season is in the HTML.
+- The scoring page still has the old look.
+
+---
+
 ## Meet Schedule Calendar File
 
 `/meets/schedule.ics` (`MeetsController.Schedule` + `Services/MeetCalendarBuilder.cs`): upcoming meets as all-day events, to import once. It is a snapshot on purpose, so no `webcal:` link and no refresh hints. Meets are picked by date, not by current season. With no upcoming meets the route is 404 and `/meets` hides the link. Practices are not included: the site has no practice schedule.
@@ -615,7 +629,7 @@ CloverleafTrack.Tests/Unit/
     ├── Leaderboard/
     │   └── LeaderboardEventViewModelTests.cs        — RelayMembers (IsNullOrEmpty guard), AthleteFullName
     └── Seasons/
-        └── SeasonCardViewModelTests.cs              — Indoor/OutdoorSchoolRecordCount null coalescing, StatusBadge
+        └── (none: the season pages are tested through SeasonsPageBuilderTests and SeasonWrapPageBuilderTests)
 ```
 
 **Conventions:**

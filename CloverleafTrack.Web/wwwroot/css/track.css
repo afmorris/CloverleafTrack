@@ -307,12 +307,46 @@ body.ct-body { background: var(--ct-page); }
 .ct-title.ct-sub > div { flex: 1 1 260px; }
 .ct-title.ct-sub p { margin: 2px 0 0; }
 .ct-home .ct-rows a { min-height: 60px; }
+
+/* ── Seasons and the season wrap ────────────────────────────────────────── */
+.ct-main.ct-home h1.ct-plain { font-size: 44px; }
+.ct-main h3.ct-phone { font-size: 16px; }
+.ct-years { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.ct-years a { display: flex; flex-direction: column; box-sizing: border-box; padding: 24px; }
+.ct-years a:hover { background: var(--ct-hover); }
+.ct-years h2 { display: flex; justify-content: space-between; align-items: center; font-weight: 650; }
+.ct-years p { margin: 18px 0 0; color: var(--ct-mute); }
+.ct-years p b { display: block; margin-bottom: 5px; font-size: 34px; line-height: 1; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--ct-ink); }
+.ct-years i { display: block; margin: 12px 0 14px; height: 6px; border-radius: 3px; background: var(--ct-dot); }
+.ct-years small { margin-top: auto; font-size: 14px; color: var(--ct-mute); }
+.ct-more summary { list-style: none; cursor: pointer; padding: 12px 20px 20px; text-align: center; }
+.ct-more summary::-webkit-details-marker { display: none; }
+.ct-more summary:focus-visible { outline: none; }
+.ct-more summary:focus-visible .ct-button { outline: 3px solid var(--ct-ink); outline-offset: 2px; }
+.ct-more[open] .ct-shut, .ct-more:not([open]) .ct-open { display: none; }
+.ct-more[open] summary { padding-bottom: 12px; }
+.ct-duals { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.ct-duals th, .ct-duals td { padding: 12px 20px 12px 0; text-align: left; font-weight: 400; }
+.ct-duals th:first-child { width: 40%; padding-left: 20px; }
+.ct-duals thead th { padding-top: 14px; padding-bottom: 8px; font-size: 13px; font-weight: 500; color: var(--ct-mute); }
+.ct-duals tbody tr { background: linear-gradient(var(--ct-line), var(--ct-line)) no-repeat 20px 0 / calc(100% - 40px) 1px; }
+.ct-duals b { font-weight: 590; }
+.ct-duals a:hover { text-decoration: underline; }
+.ct-duals small { display: block; font-size: 13px; color: var(--ct-mute); }
 @media (min-width: 760px) { .ct-phone { display: none; } }
 
 @media (max-width: 759px) {
     .ct-main { padding: 32px 20px 40px; gap: 28px; }
     .ct-main h1, .ct-main.ct-home h1 { font-size: 38px; }
     .ct-home { gap: 36px; }
+    .ct-main.ct-home h1.ct-plain { font-size: 38px; }
+    .ct-years { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .ct-years a { padding: 20px; }
+    .ct-years p { margin-top: 12px; }
+    .ct-years p b { display: inline; font-size: 22px; letter-spacing: -.02em; }
+    .ct-duals { font-size: 14px; }
+    .ct-duals th, .ct-duals td { padding-right: 12px; }
+    .ct-duals th:first-child { width: 36%; }
     .ct-first-three li:nth-child(n + 4), .ct-first-list ul + ul { display: none; }   /* phones get the short version; the button has the rest */
     .ct-title.ct-sub { flex-wrap: nowrap; padding: 0; }
     .ct-title.ct-sub > div { flex: 1 1 0; min-width: 0; }

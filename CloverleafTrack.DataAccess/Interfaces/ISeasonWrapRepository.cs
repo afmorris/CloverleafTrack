@@ -13,6 +13,9 @@ public interface ISeasonWrapRepository
     /// <summary>For athletes who competed in the season: their best per event before <paramref name="seasonStart"/>.</summary>
     Task<List<SeasonWrapPriorBestDto>> GetPriorBestsAsync(int seasonId, DateTime seasonStart);
 
+    /// <summary>Places at the season's meets with "State" in the name, best first.</summary>
+    Task<List<SeasonPlaceDto>> GetStatePlacesAsync(int seasonId);
+
     /// <summary>Dual / double dual team results with both scores recorded, one row per gender per opponent.</summary>
     Task<List<SeasonWrapTeamResultDto>> GetTeamResultsAsync(int seasonId);
 }
