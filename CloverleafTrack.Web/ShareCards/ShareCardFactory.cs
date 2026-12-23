@@ -46,7 +46,7 @@ public static class ShareCardFactory
             notes.Add($"Holds {Count(athlete.TotalSchoolRecords, "school record")}");
 
         return new ShareCard("Athlete", athlete.FullName, $"Class of {athlete.GraduationYear}",
-            best == null ? null : AthleteWrapCalculator.Label(best.EventName, best.Environment), best?.Performance, Join(notes));
+            best == null ? null : AthleteWrapCalculator.Label(best.EventName, best.Environment), best?.Performance, Join(notes), Achievement: true);
     }
 
     public static ShareCard ForMeet(MeetDetailsViewModel meet)
@@ -67,21 +67,22 @@ public static class ShareCardFactory
     public static ShareCard ForEvent(EventPageViewModel evt)
     {
         var subtitle = Join([evt.GenderLabel, evt.Environment == Environment.Indoor ? "Indoor" : "Outdoor"]);
-        return new ShareCard("All-time leaderboard", evt.EventName, subtitle, $"School record{Dot}{evt.Record.Year}", evt.Record.Mark, string.Join(" / ", evt.Record.Holders));
+        return new ShareCard("All-time leaderboard", evt.EventName, subtitle, $"School record{Dot}{evt.Record.Year}", evt.Record.Mark,
+            string.Join(" / ", evt.Record.Holders.Select(h => h.Replace(' ', '\u00a0')))); // no line break inside a name
     }
 
     public static ShareCard ForSeason(SeasonWrapViewModel season)
     {
-        var title = $"{season.Name} Season";
-        if (!season.HasData) return new ShareCard("Season", title);
+        var title = $"{PageText.SeasonLabel(season.Name)} season";
+        if (!season.HasData) return new ShareCard("Cloverleaf Colts", title);
 
         var subtitle = Join([Count(season.Meets, "meet"), Count(season.AthletesCompeted, "athlete"), season.InProgress ? "so far" : null]);
         var records = season.SchoolRecordsSet > 0 ? $"{Count(season.SchoolRecordsSet, "school record")} set" : null;
 
         // Same rule as the wrap page: seasons with scoring-only data show marks recorded, not PRs.
         return season.IsPartialData
-            ? new ShareCard("Season", title, subtitle, "Marks recorded", season.Results.ToString("N0"), records)
-            : new ShareCard("Season", title, subtitle, "Personal records", season.PRs.ToString("N0"), records);
+            ? new ShareCard("Cloverleaf Colts", title, subtitle, "Marks recorded", season.Results.ToString("N0"), records, Achievement: true)
+            : new ShareCard("Cloverleaf Colts", title, subtitle, "Personal records", season.PRs.ToString("N0"), records, Achievement: true);
     }
 
     private static string Count(int n, string noun) => $"{n:N0} {noun}{(n == 1 ? "" : "s")}";

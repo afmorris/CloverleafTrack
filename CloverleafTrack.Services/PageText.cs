@@ -6,7 +6,7 @@ using Environment = CloverleafTrack.Models.Enums.Environment;
 namespace CloverleafTrack.Services;
 
 /// <summary>How the redesigned pages write events, marks, meets, dates and names.</summary>
-internal static partial class PageText
+public static partial class PageText
 {
     /// <summary>"4x200M Relay" indoors to "Indoor 4x200M relay", or "4x200M relay, indoor" with <paramref name="suffix"/>.</summary>
     internal static string EventLabel(string name, Environment environment, bool suffix = false)
@@ -37,7 +37,7 @@ internal static partial class PageText
     }
 
     /// <summary>"2025-2026" to "2025–26".</summary>
-    internal static string SeasonLabel(string name) =>
+    public static string SeasonLabel(string name) =>
         name.Length == 9 && name[4] == '-' ? $"{name[..4]}–{name[7..]}" : name;
 
     internal static string Count(int n, string noun) => $"{n.ToString("N0", CultureInfo.InvariantCulture)} {noun}{(n == 1 ? "" : "s")}";

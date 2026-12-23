@@ -3,13 +3,13 @@
 
 Usage: python3 scripts/fade_logo.py <logo.png> CloverleafTrack.Web/ShareCards/colts-logo-faded.png
 Source logo: https://sportshub2-uploads.vnn-prod.zone/files/sites/308/2020/03/16094214/1825.png (header of coltsathletics.org).
-Input must be an 8-bit RGBA, non-interlaced PNG. Every pixel becomes white; brighter pixels are more opaque.
+Input must be an 8-bit RGBA, non-interlaced PNG. Colors are kept; only the opacity drops, close to what .ct-horseshoe uses in track.css.
 """
 import struct
 import sys
 import zlib
 
-MIN_ALPHA, MAX_ALPHA = 0.05, 0.22  # the green fill, the white outlines
+OPACITY = 0.16
 
 
 def read_rgba(data):
@@ -56,8 +56,7 @@ rows = bytearray()
 for y in range(height):
     rows.append(0)
     for i in range(y * width * 4, (y + 1) * width * 4, 4):
-        light = (0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]) / 255
-        rows += bytes((255, 255, 255, round(px[i + 3] * (MIN_ALPHA + (MAX_ALPHA - MIN_ALPHA) * light))))
+        rows += px[i:i + 3] + bytes((round(px[i + 3] * OPACITY),))
 with open(sys.argv[2], "wb") as f:
     f.write(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0))
             + chunk(b"IDAT", zlib.compress(bytes(rows), 9)) + chunk(b"IEND", b""))
