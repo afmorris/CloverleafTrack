@@ -23,8 +23,9 @@ public class HomePageViewModel
     public List<MeetResultViewModel> PersonalRecords { get; set; } = new();
     public string? PersonalRecordsNote { get; set; }
 
-    // Between seasons
+    // Between meets, and after a meet with little to list
     public List<HomeRowViewModel> Records { get; set; } = new();
+    public string RecordsTitle { get; set; } = "Records that fell";
     public string? RecordsNote { get; set; }
     public List<HomeRowViewModel> Returning { get; set; } = new();
 

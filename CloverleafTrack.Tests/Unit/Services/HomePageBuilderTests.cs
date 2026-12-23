@@ -108,7 +108,7 @@ public class HomePageBuilderTests
         page.Records.Select(r => r.Name).Should().Equal("Caleb Neville", "B B", "A A", "C C");
         page.Records[0].Detail.Should().Be("Boys 3200M, at Districts. The old record stood since 1986.");
         page.Records[2].Detail.Should().Be("Boys 3200M, at Districts");
-        page.RecordsNote.Should().Be("Four of last season’s five, starting with the oldest record broken.");
+        page.RecordsNote.Should().Be("The longest-standing records broken last season.");
     }
 
     [Fact]
@@ -188,7 +188,7 @@ public class HomePageBuilderTests
 
         page.PersonalRecords.Should().HaveCount(8);
         page.PersonalRecords[1].People[0].Name.Should().Be("Thrower One");
-        page.PersonalRecordsNote.Should().Be("Eight of the ten set on Saturday.");
+        page.PersonalRecordsNote.Should().Be("Eight of the day’s ten.");
     }
 
     [Fact]
@@ -202,6 +202,60 @@ public class HomePageBuilderTests
         HomePageBuilder.IsRecent(Latest, more, MeetDay.AddDays(29)).Should().BeFalse();
         HomePageBuilder.IsRecent(null, more, MeetDay).Should().BeFalse();
     }
+
+    [Fact]
+    public void AFirstMarkInAnEvent_WasSet_NothingFell()
+    {
+        var one = After(MeetDay, [Break(old: null)], null, (EventCategory.Distance, [Perf("Caleb Neville", sr: true)]));
+        (one.Heading, one.Lede).Should().Be(("A new school record was set on Saturday.", "Caleb Neville ran 9:29.91 in the boys 3200M at the Division III District meet, Cloverleaf’s first mark in the event."));
+
+        After(MeetDay, [Break(1), Break(2, old: null)]).Heading.Should().Be("Two school records were set on Saturday.");
+        Between(Winter, records: [Break(1), Break(2, old: null)]).RecordsTitle.Should().Be("New school records");
+        Between(Winter, records: [Break(1)]).RecordsTitle.Should().Be("Records that fell");
+    }
+
+    [Fact]
+    public void AQuietSunday_DoesNotHideSaturdaysRecords()
+    {
+        LatestMeetDto Meet(int id, int day, bool record = false, bool top = false, bool pr = false) => new() { Id = id, Name = $"Meet {id}", Date = new DateTime(2026, 2, day), HasRecord = record, HasTopTen = top, HasPersonalRecord = pr };
+
+        HomePageBuilder.Pick([Meet(2, 8, pr: true), Meet(1, 7, record: true)])!.Id.Should().Be(1);
+        HomePageBuilder.Pick([Meet(2, 10, pr: true), Meet(1, 7, record: true)])!.Id.Should().Be(2);
+        HomePageBuilder.Pick([Meet(2, 8, pr: true), Meet(1, 8, top: true)])!.Id.Should().Be(1);
+        HomePageBuilder.Pick([Meet(2, 8), Meet(1, 7)])!.Id.Should().Be(2);
+        HomePageBuilder.Pick([]).Should().BeNull();
+    }
+
+    [Fact]
+    public void AMeetWithNothingToList_ShowsTheSeasonsRecords_WithoutTheHeadlineOne()
+    {
+        var page = After(MeetDay, [Break(1), Break(2, "Old News", meetId: 2)], null, (EventCategory.Distance, [Perf("Caleb Neville", sr: true)]));
+
+        page.Best.Should().BeEmpty();
+        page.Records.Should().ContainSingle().Which.Name.Should().Be("Old News");
+    }
+
+    [Fact]
+    public void PersonalRecordsAlreadyListed_AreAccountedFor() =>
+        After(MeetDay, null, null, (EventCategory.Sprints, [Perf("Ann Lee", rank: 4, pr: true), Perf("Bea Ray", pr: true)])).PersonalRecordsNote.Should().Be("With Lee, that makes two.");
+
+    [Theory]
+    [InlineData(2026, 1, 28)]
+    [InlineData(2026, 3, 20)]
+    public void AnEmptySchedule_MidSeason_IsNotTheEnd(int y, int m, int d)
+    {
+        var latest = Latest;
+        latest.Date = new DateTime(2025, 12, 20);
+        var index = Index();
+        index.Seasons[0].Meets[0].Date = latest.Date;
+        var page = HomePageBuilder.Build(new HomePageData { Index = index, Latest = latest, Records = [Break()], Returning = [Returning("Ann Lee", 5)] }, new DateTime(y, m, d));
+
+        (page.Heading, page.Lede).Should().Be(("The 2025–26 season is underway.", "Here’s how it’s going. The next meets aren’t posted yet."));
+        page.Returning.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void FromJune_AnEmptySchedule_IsTheEnd() => Between(new DateTime(2026, 6, 22)).Heading.Should().Be("The 2025–26 season is over.");
 
     [Fact]
     public void MidSeasonBreak_TalksAboutTheSeasonSoFar()

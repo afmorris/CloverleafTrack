@@ -6,12 +6,12 @@ namespace CloverleafTrack.DataAccess.Repositories;
 
 public class HomeRepository(IDbConnectionFactory connectionFactory) : IHomeRepository
 {
-    public async Task<LatestMeetDto?> GetLatestMeetAsync(DateTime today)
+    public async Task<List<LatestMeetDto>> GetLatestMeetsAsync(DateTime today)
     {
         using var connection = connectionFactory.CreateConnection();
         // EntryStatus 3 is "complete": a meet that is still being typed in would headline with half its results.
         const string sql = """
-                           SELECT TOP 1
+                           SELECT TOP 5
                                m.Id,
                                m.Name,
                                m.Date,
@@ -28,7 +28,10 @@ public class HomeRepository(IDbConnectionFactory connectionFactory) : IHomeRepos
                                     INNER JOIN Meets sm ON sm.Id = p.MeetId
                                     INNER JOIN PerformanceAthletes pa ON pa.PerformanceId = p.Id
                                     WHERE sm.SeasonId = m.SeasonId
-                                ) athletes) AS SeasonAthletes
+                                ) athletes) AS SeasonAthletes,
+                               CAST(CASE WHEN EXISTS (SELECT 1 FROM Performances p WHERE p.MeetId = m.Id AND p.SRAtTime = 1) THEN 1 ELSE 0 END AS bit) AS HasRecord,
+                               CAST(CASE WHEN EXISTS (SELECT 1 FROM Performances p INNER JOIN Leaderboards lb ON lb.PerformanceId = p.Id WHERE p.MeetId = m.Id AND lb.Rank <= 10) THEN 1 ELSE 0 END AS bit) AS HasTopTen,
+                               CAST(CASE WHEN EXISTS (SELECT 1 FROM Performances p WHERE p.MeetId = m.Id AND p.PersonalBest = 1) THEN 1 ELSE 0 END AS bit) AS HasPersonalRecord
                            FROM Meets m
                            INNER JOIN Seasons s ON s.Id = m.SeasonId
                            WHERE m.EntryStatus = 3
@@ -36,7 +39,7 @@ public class HomeRepository(IDbConnectionFactory connectionFactory) : IHomeRepos
                              AND EXISTS (SELECT 1 FROM Performances p WHERE p.MeetId = m.Id)
                            ORDER BY m.Date DESC, m.Id DESC
                            """;
-        return await connection.QueryFirstOrDefaultAsync<LatestMeetDto>(sql, new { Today = today.Date });
+        return (await connection.QueryAsync<LatestMeetDto>(sql, new { Today = today.Date })).ToList();
     }
 
     public async Task<List<RecordBreakDto>> GetRecordBreaksAsync(string seasonName)

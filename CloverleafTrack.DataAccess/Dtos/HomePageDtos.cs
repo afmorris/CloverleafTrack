@@ -3,7 +3,7 @@ using Environment = CloverleafTrack.Models.Enums.Environment;
 
 namespace CloverleafTrack.DataAccess.Dtos;
 
-/// <summary>The newest meet whose results are complete.</summary>
+/// <summary>A recent meet whose results are complete.</summary>
 public class LatestMeetDto
 {
     public int Id { get; set; }
@@ -12,6 +12,9 @@ public class LatestMeetDto
     public string SeasonName { get; set; } = string.Empty;
     /// <summary>Everyone with a mark that season, relays included.</summary>
     public int SeasonAthletes { get; set; }
+    public bool HasRecord { get; set; }
+    public bool HasTopTen { get; set; }
+    public bool HasPersonalRecord { get; set; }
 }
 
 /// <summary>A mark that broke a school record, with the record it replaced.</summary>

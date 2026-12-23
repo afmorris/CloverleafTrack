@@ -9,7 +9,7 @@ public class HomeService(IHomeRepository homeRepository, IMeetService meetServic
     public async Task<HomePageViewModel> GetHomePageAsync(DateTime today, DateTime? firstPractice)
     {
         var index = await meetService.GetMeetsIndexAsync();
-        var latest = await homeRepository.GetLatestMeetAsync(today);
+        var latest = HomePageBuilder.Pick(await homeRepository.GetLatestMeetsAsync(today));
         var recent = HomePageBuilder.IsRecent(latest, index, today);
         var slug = recent ? index.Seasons.SelectMany(s => s.Meets).FirstOrDefault(m => m.Id == latest!.Id)?.Slug : null;
 

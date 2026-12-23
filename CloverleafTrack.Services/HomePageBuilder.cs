@@ -40,6 +40,27 @@ public static class HomePageBuilder
         return days <= (more ? 28 : 14);
     }
 
+    /// <summary>
+    /// The newest meet, unless one up to two days earlier has bigger news: a quiet Sunday meet should not push Saturday's
+    /// school records off the page. Records count most, then top 10 marks, then personal records.
+    /// </summary>
+    public static LatestMeetDto? Pick(IReadOnlyList<LatestMeetDto> completed)
+    {
+        if (completed.Count == 0) return null;
+        var newest = completed.Max(m => m.Date.Date);
+        return completed.Where(m => (newest - m.Date.Date).Days <= 2 && !IsUnknownMeet(m.Name))
+            .OrderByDescending(m => m.HasRecord).ThenByDescending(m => m.HasTopTen).ThenByDescending(m => m.HasPersonalRecord)
+            .ThenByDescending(m => m.Date).ThenByDescending(m => m.Id)
+            .FirstOrDefault() ?? completed.OrderByDescending(m => m.Date).First();
+    }
+
+    /// <summary>
+    /// A season with nothing left on the schedule is only over from June on. Before that the next meets may just not be
+    /// entered yet, such as between the indoor and outdoor seasons.
+    /// </summary>
+    private static bool IsOver(SeasonMeetsViewModel season, DateTime today) =>
+        season.EndDate.Date < today || (today >= new DateTime(season.EndDate.Year, 6, 1) && !season.Meets.Any(m => MeetsPageBuilder.IsUpcoming(m, today)));
+
     /// <summary>The year this school year's seniors graduate.</summary>
     public static int GraduatingYear(DateTime today) => today.Month >= 8 ? today.Year + 1 : today.Year;
 
@@ -72,7 +93,7 @@ public static class HomePageBuilder
         var prs = page.PersonalRecords == 0 ? [] : Mixed(page.Teams.SelectMany(t => t.Groups)
             .Select(g => g.Results.Where(r => r.IsPersonalRecord && !said.Contains(r.PerformanceId)).ToList()).ToList());
 
-        return new HomePageViewModel
+        var result = new HomePageViewModel
         {
             Heading = heading,
             Lede = lede,
@@ -87,8 +108,27 @@ public static class HomePageBuilder
             }.OfType<HomeCountViewModel>().ToList(),
             Best = best,
             PersonalRecords = prs.Take(PersonalRecordRows).ToList(),
-            PersonalRecordsNote = prs.Count > PersonalRecordRows ? $"{UpperFirst(NumberWord(PersonalRecordRows))} of the {NumberWord(page.PersonalRecords)} set {when}." : null
+            PersonalRecordsNote = PersonalRecordsNote(page, prs.Count)
         };
+
+        // A meet without much to list still gets a full page: the season's records, minus the one in the headline.
+        var season = data.Index.Seasons.FirstOrDefault(s => s.SeasonName == data.Latest!.SeasonName);
+        if (season != null && result.Best.Count == 0 && result.PersonalRecords.Count == 0)
+            AddRecords(result, data.Records.Where(r => records.Count != 1 || r.EventId != records[0].EventId), over: false);
+        return result;
+    }
+
+    /// <summary>Why the list is shorter than the number above it.</summary>
+    private static string? PersonalRecordsNote(MeetPageViewModel page, int more)
+    {
+        if (more > PersonalRecordRows) return $"{UpperFirst(NumberWord(PersonalRecordRows))} of the day’s {NumberWord(page.PersonalRecords)}.";
+        if (more == 0 || more == page.PersonalRecords) return null;
+
+        var above = page.Best.Where(b => b.IsPersonalRecord).ToList();
+        var names = above.All(b => b.People.Count == 1) ? above.Select(b => b.People[0].Name).Distinct().ToList() : [];
+        return names.Count is > 0 and <= 3
+            ? $"With {JoinNames(LastNames(names))}, that makes {NumberWord(page.PersonalRecords)}."
+            : $"With the ones above, that makes {NumberWord(page.PersonalRecords)}.";
     }
 
     private static (string Heading, string? Lede) News(MeetPageViewModel page, MeetDetailsViewModel meet, List<RecordBreakDto> records, string when)
@@ -100,13 +140,17 @@ public static class HomePageBuilder
         if (records.Count == 1)
         {
             var r = records[0];
+            if (r.OldDate == null)
+                return ($"A new school record was set {when}.",
+                    $"{Holder(r.AthleteName, r.RelayNames)} {Verb(r)} {Mark(r.TimeSeconds, r.DistanceInches)} in the {LowerFirst(Event(r.Gender, r.EventName, r.Environment))} at {at}, Cloverleaf’s first mark in the event.");
+
             var old = r.OldDate is { } d && meet.Date.Year - d.Year >= 2 ? $"A record from {d.Year}" : "A school record";
             var gap = Gap(r);
             return ($"{old} fell {when}.",
                 $"{Holder(r.AthleteName, r.RelayNames)} {Verb(r)} {Mark(r.TimeSeconds, r.DistanceInches)} in the {LowerFirst(Event(r.Gender, r.EventName, r.Environment))} at {at}{(gap == null ? "" : $", {gap} than the old school record")}.");
         }
 
-        if (records.Count > 1) return ($"{UpperFirst(NumberWord(records.Count))} school records fell {when}.", where);
+        if (records.Count > 1) return ($"{UpperFirst(NumberWord(records.Count))} school records {(records.All(r => r.OldDate != null) ? "fell" : "were set")} {when}.", where);
         if (page.TopTens > 0) return ($"{UpperFirst(NumberWord(page.TopTens))} mark{(page.TopTens == 1 ? "" : "s")} made the all-time top 10 {when}.", where);
         if (page.PersonalRecords > 0) return ($"{UpperFirst(NumberWord(page.PersonalRecords))} personal record{(page.PersonalRecords == 1 ? "" : "s")} {when}.", where);
         return ($"{UpperFirst(MeetName(meet.Name))} results are in.", team == null ? null : $"{team}.");
@@ -133,7 +177,7 @@ public static class HomePageBuilder
     private static HomePageViewModel BetweenMeets(HomePageData data, List<MeetListItemViewModel> upcoming, DateTime today)
     {
         var season = data.Index.Seasons.FirstOrDefault(s => s.SeasonName == data.Latest?.SeasonName);
-        var over = season != null && (season.EndDate.Date < today || !season.Meets.Any(m => MeetsPageBuilder.IsUpcoming(m, today)));
+        var over = season != null && IsOver(season, today);
         var (heading, lede) = Next(data, upcoming, season, over, today);
         var page = new HomePageViewModel { Heading = heading, Lede = lede };
         if (season == null) return page;
@@ -150,15 +194,21 @@ public static class HomePageBuilder
             Number(season.Meets.Count(m => !MeetsPageBuilder.IsUpcoming(m, today)), "meet")
         }.OfType<HomeCountViewModel>().ToList();
 
-        // One row per event: the mark that stands, against the record from before the season.
-        var broken = data.Records.GroupBy(r => r.EventId).Select(g => (Now: g.Last(), Old: g.First().OldDate)).ToList();
-        page.Records = broken
-            .OrderBy(r => r.Old ?? DateTime.MaxValue).ThenByDescending(r => r.Now.MeetDate)
-            .Take(RecordRows).Select(r => Record(r.Now, r.Old)).ToList();
-        page.RecordsNote = broken.Count <= RecordRows ? null
-            : $"{UpperFirst(NumberWord(RecordRows))} of {(over ? "last" : "this")} season’s {NumberWord(broken.Count)}, starting with the oldest record broken.";
+        AddRecords(page, data.Records, over);
         if (over) page.Returning = Returning(data.Returning, today);
         return page;
+    }
+
+    /// <summary>One row per event: the mark that stands, against the record from before the season.</summary>
+    private static void AddRecords(HomePageViewModel page, IEnumerable<RecordBreakDto> records, bool over)
+    {
+        var broken = records.GroupBy(r => r.EventId).Select(g => (Now: g.Last(), Old: g.First().OldDate)).ToList();
+        var shown = broken.OrderBy(r => r.Old ?? DateTime.MaxValue).ThenByDescending(r => r.Now.MeetDate).Take(RecordRows).ToList();
+        page.Records = shown.Select(r => Record(r.Now, r.Old)).ToList();
+        // The first mark ever in an event is a record, but nothing fell.
+        page.RecordsTitle = shown.All(r => r.Old != null) ? "Records that fell" : "New school records";
+        page.RecordsNote = broken.Count <= RecordRows ? null
+            : $"The longest-standing records broken {(over ? "last" : "this")} season.";
     }
 
     private static (string Heading, string? Lede) Next(HomePageData data, List<MeetListItemViewModel> upcoming, SeasonMeetsViewModel? season, bool over, DateTime today)
@@ -179,6 +229,7 @@ public static class HomePageBuilder
 
         return season == null
             ? ("Cloverleaf track and field", null)
+            : !over ? ($"The {SeasonLabel(season.SeasonName)} season is underway.", "Here’s how it’s going. The next meets aren’t posted yet.")
             : ($"The {SeasonLabel(season.SeasonName)} season is over.", "Here’s how it went. The next schedule isn’t posted yet.");
     }
 

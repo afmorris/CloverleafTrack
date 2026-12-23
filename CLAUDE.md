@@ -535,8 +535,9 @@ A 0-100 quality score per meet, **computed on read** (no stored column) by the p
 
 `/` (`Views/Home/Index.cshtml` + `Services/HomePageBuilder.cs`). One layout, two moods:
 
-- **After a meet:** the newest meet with `EntryStatus` 3 and results is the news for 14 days, or 28 while its season has meets to come. The headline is a school record, else top 10 marks, else personal records. Counts and rows come from `MeetPageBuilder`, so they match the meet page.
+- **After a meet:** the newest meet with `EntryStatus` 3 and results is the news for 14 days, or 28 while its season has meets to come. A meet up to two days older wins if its news is bigger (record, then top 10 mark, then personal record), so a quiet Sunday does not hide Saturday. A meet with nothing to list also shows the season's records. The headline is a school record, else top 10 marks, else personal records. A record "fell" only if there was an old one; a first mark in an event "was set". Counts and rows come from `MeetPageBuilder`, so they match the meet page.
 - **Otherwise:** the headline is the first practice or the next meet, whichever is sooner, over the latest season with results. "Records that fell" is one row per event, longest-standing old record first. "Back this year" (only once the season is over) skips places in events fewer than 10 people have tried, except records, and includes relay records whose whole lineup is back.
+- **An empty schedule only means the season is over from June on.** Before that the next meets may just not be entered yet.
 - **First practice** is `Season:FirstPractice` (`yyyy-MM-dd`) in `appsettings.json`. **Change it every year.** A past or missing date is not mentioned.
 - Never write "today" or "yesterday": the live site is a copy made overnight and read the next day.
 

@@ -92,12 +92,12 @@
     <section class="ct-section">
         <div class="ct-title ct-sub">
             <div>
-                <h2>Records that fell</h2>
+                <h2>@Model.RecordsTitle</h2>
                 @if (Model.RecordsNote != null) { <p>@Model.RecordsNote</p> }
             </div>
             <a class="ct-button" href="/events">All records</a>
         </div>
-        <ul class="ct-card ct-rows" aria-label="Records that fell">
+        <ul class="ct-card ct-rows ct-first-three" aria-label="@Model.RecordsTitle">
             @foreach (var row in Model.Records) { @await Html.PartialAsync("_Row", row) }
         </ul>
     </section>
@@ -113,7 +113,7 @@
             </div>
             <a class="ct-button" href="/roster">All athletes</a>
         </div>
-        <div class="ct-pair">
+        <div class="ct-pair ct-first-list">
             @foreach (var half in Halves(Model.Returning))
             {
                 <ul class="ct-card ct-rows" aria-label="Back this year">

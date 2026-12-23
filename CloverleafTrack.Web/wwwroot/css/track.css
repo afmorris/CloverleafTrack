@@ -313,6 +313,7 @@ body.ct-body { background: var(--ct-page); }
     .ct-main { padding: 32px 20px 40px; gap: 28px; }
     .ct-main h1, .ct-main.ct-home h1 { font-size: 38px; }
     .ct-home { gap: 36px; }
+    .ct-first-three li:nth-child(n + 4), .ct-first-list ul + ul { display: none; }   /* phones get the short version; the button has the rest */
     .ct-title.ct-sub { flex-wrap: nowrap; padding: 0; }
     .ct-title.ct-sub > div { flex: 1 1 0; min-width: 0; }
     .ct-title.ct-sub .ct-button { flex: none; }

@@ -19,7 +19,7 @@ public class HomeServiceTests
         {
             Seasons = [new SeasonMeetsViewModel { SeasonName = "2025-2026", StartDate = new DateTime(2025, 12, 1), EndDate = new DateTime(2026, 6, 30), Meets = [new() { Id = 7, Name = "2026 New London Dual", Slug = "2026-new-london-dual", Date = new DateTime(2026, 5, 5), PerformanceCount = 9 }] }]
         });
-        _repository.Setup(r => r.GetLatestMeetAsync(It.IsAny<DateTime>())).ReturnsAsync(new LatestMeetDto { Id = 7, Name = "2026 New London Dual", Date = new DateTime(2026, 5, 5), SeasonName = "2025-2026" });
+        _repository.Setup(r => r.GetLatestMeetsAsync(It.IsAny<DateTime>())).ReturnsAsync([new LatestMeetDto { Id = 7, Name = "2026 New London Dual", Date = new DateTime(2026, 5, 5), SeasonName = "2025-2026" }]);
         _repository.Setup(r => r.GetRecordBreaksAsync("2025-2026")).ReturnsAsync([]);
         _repository.Setup(r => r.GetReturningTopTenAsync(It.IsAny<int>())).ReturnsAsync([]);
         _meets.Setup(m => m.GetMeetDetailsAsync("2026-new-london-dual")).ReturnsAsync(new MeetDetailsViewModel { Name = "2026 New London Dual", Date = new DateTime(2026, 5, 5) });
@@ -48,7 +48,7 @@ public class HomeServiceTests
     public async Task AnEmptyDatabase_StillGivesAPage()
     {
         _meets.Setup(m => m.GetMeetsIndexAsync()).ReturnsAsync(new MeetsIndexViewModel());
-        _repository.Setup(r => r.GetLatestMeetAsync(It.IsAny<DateTime>())).ReturnsAsync((LatestMeetDto?)null);
+        _repository.Setup(r => r.GetLatestMeetsAsync(It.IsAny<DateTime>())).ReturnsAsync([]);
 
         (await new HomeService(_repository.Object, _meets.Object).GetHomePageAsync(new DateTime(2026, 12, 23), null)).Heading.Should().Be("Cloverleaf track and field");
     }

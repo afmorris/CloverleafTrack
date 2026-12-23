@@ -4,7 +4,8 @@ namespace CloverleafTrack.DataAccess.Interfaces;
 
 public interface IHomeRepository
 {
-    Task<LatestMeetDto?> GetLatestMeetAsync(DateTime today);
+    /// <summary>The last few meets with complete results, newest first.</summary>
+    Task<List<LatestMeetDto>> GetLatestMeetsAsync(DateTime today);
 
     /// <summary>Every time a school record was broken in the season, oldest first.</summary>
     Task<List<RecordBreakDto>> GetRecordBreaksAsync(string seasonName);
