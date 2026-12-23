@@ -49,7 +49,7 @@ public static class MeetCalendarBuilder
 
     private static string Place(Location? location)
     {
-        if (location is null) return string.Empty;
+        if (location is null || !MeetsPageBuilder.IsKnownPlace(location.Name)) return string.Empty;
         var state = $"{location.State} {location.ZipCode}".Trim();
         return string.Join(", ", new[] { location.Name, location.City, state }.Where(p => !string.IsNullOrWhiteSpace(p)));
     }

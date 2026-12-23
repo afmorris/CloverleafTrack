@@ -572,7 +572,7 @@ A 0-100 quality score per meet, **computed on read** (no stored column) by the p
 
 ## Meet Schedule Calendar File
 
-`/meets/schedule.ics` (`MeetsController.Schedule` + `Services/MeetCalendarBuilder.cs`): upcoming meets as all-day events, to import once. It is a snapshot on purpose, so no `webcal:` link and no refresh hints. Meets are picked by date, not by current season. With no upcoming meets the route is 404 and `/meets` hides the link. Practices are not included: the site has no practice schedule.
+`/meets/schedule.ics` (`MeetsController.Schedule` + `Services/MeetCalendarBuilder.cs`): upcoming meets as all-day events, to import once. It is a snapshot on purpose, so no `webcal:` link and no refresh hints. A place that is still "Unknown Location" is left out. A two-day meet is on the schedule as two meets, the first named "… Day 1"; its results go on the last day. Schedules are loaded with a script like `docs/imports/2027-schedule.sql`. Meets are picked by date, not by current season. With no upcoming meets the route is 404 and `/meets` hides the link. Practices are not included: the site has no practice schedule.
 
 ---
 

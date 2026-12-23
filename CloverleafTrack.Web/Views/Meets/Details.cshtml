@@ -5,9 +5,10 @@
     var meet = Model.Details;
     ViewData["Title"] = meet.Name;
     ViewData["Redesigned"] = true;
-    var meetLocationPart = string.IsNullOrWhiteSpace(meet.LocationName) ? "" : $", {meet.LocationName}";
+    var placeKnown = !string.IsNullOrWhiteSpace(meet.LocationName) && !meet.LocationName.StartsWith("Unknown", StringComparison.OrdinalIgnoreCase);
+    var meetLocationPart = !placeKnown ? "" : $", {meet.LocationName}";
     var meetDescription = CloverleafTrack.Web.Utilities.SeoHelper.Truncate(
-        $"{meet.Name} — {meet.Date:MMM d, yyyy}{meetLocationPart}. {meet.TotalPerformances} performance{(meet.TotalPerformances == 1 ? "" : "s")}, {meet.TotalPRs} PR{(meet.TotalPRs == 1 ? "" : "s")}, {meet.TotalSchoolRecords} school record{(meet.TotalSchoolRecords == 1 ? "" : "s")}.");
+        $"{meet.Name} — {meet.Date:MMM d, yyyy}{meetLocationPart}.{(meet.TotalPerformances == 0 ? "" : $" {meet.TotalPerformances} performance{(meet.TotalPerformances == 1 ? "" : "s")}, {meet.TotalPRs} PR{(meet.TotalPRs == 1 ? "" : "s")}, {meet.TotalSchoolRecords} school record{(meet.TotalSchoolRecords == 1 ? "" : "s")}.")}");
 
     if (!string.IsNullOrWhiteSpace(meet.SummaryText))
     {
@@ -30,7 +31,7 @@
         JsonLdBlocks = new List<string>
         {
             CloverleafTrack.Web.Utilities.SeoHelper.BuildSportsEventJsonLd(
-                meet.Name, meet.Date, SeoUrls.PageUrl(meetPath), meet.LocationName, meet.LocationCity, meet.LocationState)
+                meet.Name, meet.Date, SeoUrls.PageUrl(meetPath), placeKnown ? meet.LocationName : "", placeKnown ? meet.LocationCity : "", placeKnown ? meet.LocationState : "")
         }
     };
 }

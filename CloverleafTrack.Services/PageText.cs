@@ -28,8 +28,10 @@ internal static partial class PageText
     internal static string ShortMeetLabel(string name)
     {
         var label = MeetLabel(name).Trim();
+        // The first day of a two-day meet is on the schedule as its own meet.
+        if (label.EndsWith(" Day 1", StringComparison.Ordinal)) return $"{ShortMeetLabel(label[..^6])}, day 1";
         if (StateMeet().IsMatch(label)) return label.Contains("Seated", StringComparison.OrdinalIgnoreCase) ? "State Championships, seated division" : "State Championships";
-        return label.Replace(" Track Meet", "").Replace(" Athletic Conference ", " Conference ");
+        return label.Replace("District Track Meet", "District").Replace("Regional Track Meet", "Regional").Replace(" Athletic Conference ", " Conference ");
     }
 
     /// <summary>"2025-2026" to "2025–26".</summary>

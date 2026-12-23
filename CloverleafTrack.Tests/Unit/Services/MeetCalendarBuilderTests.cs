@@ -54,4 +54,8 @@ public class MeetCalendarBuilderTests
     [Fact]
     public void Build_MissingCityAndState_LeavesNoStrayCommas() =>
         Build(Meet(1, "A", new DateTime(2027, 4, 1), new Location { Name = "Home" })).Should().Contain("LOCATION:Home\r\n");
+
+    [Fact]
+    public void APlaceNotKnownYet_IsLeftOut() =>
+        Build(Meet(1, "A", new DateTime(2027, 4, 1), new Location { Name = "Unknown Location", City = "Unknown", State = "OH" })).Should().NotContain("LOCATION");
 }

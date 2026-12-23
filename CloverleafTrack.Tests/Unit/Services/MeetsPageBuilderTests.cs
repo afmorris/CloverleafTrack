@@ -114,6 +114,9 @@ public class MeetsPageBuilderTests
     [InlineData("2021 Division I District Track Meet\t", "Division I District")]
     [InlineData("2026 Metro Athletic Conference Championships", "Metro Conference Championships")]
     [InlineData("2026 Ohio State High School Qualifier #4", "Ohio State High School Qualifier #4")]
+    [InlineData("2026 District Track Meet Day 1", "District, day 1")]
+    [InlineData("2026 OHSAA State Track and Field Championships Day 1", "State Championships, day 1")]
+    [InlineData("2026 Cloverleaf Youth Track Meet", "Cloverleaf Youth Track Meet")]
     public void ShortMeetLabel_DropsWhatTheListAlreadySays(string name, string expected) => Page("2025-2026", Meet(name, new DateTime(2026, 5, 5))).Seasons[0].Months[0].Meets[0].Name.Should().Be(expected);
 
     [Fact]
