@@ -43,8 +43,13 @@ public class SeasonWrapService(
 
         var vm = SeasonWrapCalculator.Build(season, marks, priors, teamResults, meetScores, scoring);
         // The meets index knows about meets where nobody has a mark, so the poster and share card say the same number as the page.
-        var meets = (await meetService.GetMeetsIndexAsync()).Seasons.FirstOrDefault(s => s.SeasonName == season.Name)?.Meets;
-        if (meets != null) vm.Meets = meets.Count(m => !MeetsPageBuilder.IsUpcoming(m, DateTime.Today));
+        // The current season stays "current" until the next one is set up, so whether it is over comes from the meets too.
+        if ((await meetService.GetMeetsIndexAsync()).Seasons.FirstOrDefault(s => s.SeasonName == season.Name) is { } listed)
+        {
+            vm.Meets = listed.Meets.Count(m => !MeetsPageBuilder.IsUpcoming(m, DateTime.Today));
+            vm.InProgress = vm.InProgress && !HomePageBuilder.IsOver(listed, DateTime.Today);
+        }
+
         vm.PreviousSeasonName = previous;
         vm.NextSeasonName = next;
         vm.SummaryText = await summaryRepository.GetApprovedTextAsync(season.Id);

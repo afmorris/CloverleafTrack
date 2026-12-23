@@ -34,12 +34,18 @@ public class SeasonWrapServiceTests
     }
 
     [Fact]
-    public async Task A_meet_without_marks_still_counts()
+    public async Task A_meet_without_marks_still_counts_and_a_finished_season_is_over()
     {
         var index = new MeetsIndexViewModel { Seasons = [new() { SeasonName = "2022-2023", Meets = [new() { Date = new DateTime(2023, 4, 1), PerformanceCount = 1 }, new() { Date = new DateTime(2023, 4, 2) }] }] };
         var marks = new List<SeasonWrapMarkDto> { new() { AthleteId = 1, AthleteFirstName = "A", AthleteLastName = "B", TimeSeconds = 12, MeetId = 1, MeetDate = new DateTime(2023, 4, 1) } };
 
-        (await Service([S(1, "2022-2023", 2022)], index, marks, [1]).GetSeasonWrapAsync("2022-2023"))!.Meets.Should().Be(2);
+        index.Seasons[0].EndDate = new DateTime(2023, 6, 30);
+        var season = S(1, "2022-2023", 2022);
+        season.IsCurrentSeason = true;
+
+        var wrap = (await Service([season], index, marks, [1]).GetSeasonWrapAsync("2022-2023"))!;
+        wrap.Meets.Should().Be(2);
+        wrap.InProgress.Should().BeFalse("it ended, even if no newer season has been set up");
     }
 
     [Fact]
