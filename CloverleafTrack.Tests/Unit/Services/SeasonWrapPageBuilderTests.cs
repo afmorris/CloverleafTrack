@@ -49,6 +49,14 @@ public class SeasonWrapPageBuilderTests
     public void ARecordBrokenTwice_IsDatedByTheFirstBreak() =>
         Build(Wrap(), [Break(1, 1986), Break(1, 2026)]).Lede.Should().StartWith("A boys 3200M record from 1986 broken and 75 athletes");
 
+    [Fact]
+    public void AMixedRelay_IsNotCalledMixedTwice()
+    {
+        var record = Break(1, 1986, "Mixed 4x400M Relay");
+        record.Gender = Gender.Mixed;
+        Build(Wrap(), [record]).Lede.Should().StartWith("A mixed 4x400M relay record from 1986 broken");
+    }
+
     [Theory]
     [InlineData(new[] { 1 }, "A State title in the girls 4x400M relay, ")]
     [InlineData(new[] { 1, 1, 2 }, "Two State titles, ")]

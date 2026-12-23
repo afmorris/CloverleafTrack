@@ -93,8 +93,12 @@ internal static partial class PageText
     };
 
     /// <summary>"Girls indoor high jump".</summary>
-    internal static string TeamEventLabel(Gender gender, string name, Environment environment) =>
-        $"{(gender == Gender.Male ? "Boys" : gender == Gender.Female ? "Girls" : "Mixed")} {LowerFirst(EventLabel(name, environment))}";
+    internal static string TeamEventLabel(Gender gender, string name, Environment environment)
+    {
+        // Some mixed relays already have "Mixed" in their name.
+        var plain = gender == Gender.Mixed && name.StartsWith("Mixed ", StringComparison.OrdinalIgnoreCase) ? name[6..] : name;
+        return $"{(gender == Gender.Male ? "Boys" : gender == Gender.Female ? "Girls" : "Mixed")} {LowerFirst(EventLabel(plain, environment))}";
+    }
 
     /// <summary>A gap between two times, read like a clock: "0:02.69".</summary>
     internal static string Clock(double seconds) => string.Create(CultureInfo.InvariantCulture, $"{(int)(seconds / 60)}:{seconds % 60:00.00}");

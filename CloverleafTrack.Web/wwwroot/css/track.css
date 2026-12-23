@@ -346,7 +346,7 @@ body.ct-body { background: var(--ct-page); }
     .ct-years p b { display: inline; font-size: 22px; letter-spacing: -.02em; }
     .ct-duals { font-size: 14px; }
     .ct-duals th, .ct-duals td { padding-right: 12px; }
-    .ct-duals th:first-child { width: 36%; }
+    .ct-duals th:first-child { width: 32%; padding-right: 8px; }
     .ct-first-three li:nth-child(n + 4), .ct-first-list ul + ul { display: none; }   /* phones get the short version; the button has the rest */
     .ct-title.ct-sub { flex-wrap: nowrap; padding: 0; }
     .ct-title.ct-sub > div { flex: 1 1 0; min-width: 0; }
