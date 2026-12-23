@@ -545,6 +545,7 @@ A 0-100 quality score per meet, **computed on read** (no stored column) by the p
 
 `/meets` (`Views/Meets/Index.cshtml` + `Services/MeetsPageBuilder.cs`) and `/meets/{slug}` (`Views/Meets/Details.cshtml` + `Services/MeetPageBuilder.cs`). Both builders are pure and tested; `MeetService` supplies the data.
 
+- **Indoor and outdoor are kept apart** in every season that has both (`MeetsPageBuilder.Half`): indoor first while any indoor meet is still to come, otherwise outdoor first.
 - **Everything is in the HTML.** `views.js` shows one season (or team) at a time and keeps the choice in the URL hash (`/meets#2024-2025`, `/meets/{slug}#boys`), so Back works and the static export needs no query strings.
 - **`Meet.MeetType` is not reliable**: `Dual` is the default, so older invitationals have it. A team result is read by what the row holds (`IsDualStyle`: an opponent or an opponent score), not by the type.
 - **Personal record counts are hidden before the 2020-21 season** (`MeetScoreCalculator.IsCompleteEra`): the older data is patchy and inflates them.

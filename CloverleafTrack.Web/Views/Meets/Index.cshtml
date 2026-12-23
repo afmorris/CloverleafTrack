@@ -49,13 +49,14 @@
             @if (season.Months.Count > 1)
             {
                 <nav class="ct-chips ct-phone ct-jump" aria-label="Jump to a month">
-                    @foreach (var month in season.Months) { <a href="#@month.Id">@month.Title</a> }
+                    @foreach (var month in season.Months) { <a href="#@month.Id">@month.Jump</a> }
                 </nav>
             }
             @foreach (var month in season.Months)
             {
                 <section class="ct-section ct-month" id="@month.Id">
-                    <div class="ct-head"><h2>@month.Title</h2></div>
+                    @if (month.Group != null) { <div class="ct-title ct-half"><h2>@month.Group</h2><span>@month.GroupNote</span></div> }
+                    @if (!month.HideTitle) { <div class="ct-head"><h2>@month.Title</h2></div> }
                     <ul class="ct-card ct-rows ct-dates @(month.Meets[0].Day == null ? "ct-undated" : "")" aria-label="@month.Title, @season.Label season">
                         @foreach (var meet in month.Meets)
                         {

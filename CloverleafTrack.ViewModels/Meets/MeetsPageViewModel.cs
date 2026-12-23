@@ -24,6 +24,16 @@ public class MeetsMonthViewModel
 {
     public string Id { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
+
+    /// <summary>"Indoor" or "Outdoor", on the first list of each. Null on the rest, and in a season without indoor meets.</summary>
+    public string? Group { get; set; }
+    public string? GroupNote { get; set; }
+
+    /// <summary>The heading above already says it: nothing in this half of the season has been held yet.</summary>
+    public bool HideTitle { get; set; }
+
+    /// <summary>The phone jump link: the month, or which half of the season it is.</summary>
+    public string Jump { get; set; } = string.Empty;
     public List<MeetRowViewModel> Meets { get; set; } = new();
 }
 

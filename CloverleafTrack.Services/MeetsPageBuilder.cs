@@ -44,23 +44,17 @@ public static class MeetsPageBuilder
 
     private static MeetsSeasonViewModel Season(SeasonMeetsViewModel season, DateTime today)
     {
-        var upcoming = season.Meets.Where(m => IsUpcoming(m, today)).ToList();
-        var done = season.Meets.Where(m => !IsUpcoming(m, today)).ToList();
         var countPrs = MeetScoreCalculator.IsCompleteEra(season.StartDate);
+        var unknown = season.Meets.Where(m => !IsUpcoming(m, today) && IsUnknownMeet(m.Name)).ToList();
+        var known = season.Meets.Except(unknown).ToList();
+        var indoor = known.Where(m => m.Indoor).ToList();
+        var outdoor = known.Where(m => !m.Indoor).ToList();
 
-        var months = done.Where(m => !IsUnknownMeet(m.Name))
-            .GroupBy(m => (m.Date.Year, m.Date.Month))
-            .OrderByDescending(g => g.Key)
-            .Select(g => new MeetsMonthViewModel
-            {
-                Id = $"m{g.Key.Year}-{g.Key.Month:00}",
-                Title = Month(g.First().Date),
-                Meets = g.OrderByDescending(m => m.Date).Select(m => Row(m, countPrs)).ToList()
-            }).ToList();
-        if (upcoming.Count > 0)
-            months.Insert(0, new MeetsMonthViewModel { Id = $"next-{season.SeasonName}", Title = "Coming up", Meets = upcoming.Select(Upcoming).ToList() });
-        if (done.Where(m => IsUnknownMeet(m.Name)).ToList() is { Count: > 0 } unknown)
-            months.Add(new MeetsMonthViewModel { Id = $"unknown-{season.SeasonName}", Title = "Date not on file", Meets = unknown.Select(m => Row(m, countPrs)).ToList() });
+        // Newest first puts outdoor on top, until then the indoor meets still to come are the ones people are looking for.
+        var halves = indoor.Any(m => IsUpcoming(m, today)) ? new[] { indoor, outdoor } : [outdoor, indoor];
+        var months = halves.SelectMany(half => Half(season, half, indoor.Count > 0, countPrs, today)).ToList();
+        if (unknown.Count > 0)
+            months.Add(new MeetsMonthViewModel { Id = $"unknown-{season.SeasonName}", Title = "Date not on file", Jump = "Date not on file", Meets = unknown.Select(m => Row(m, countPrs)).ToList() });
 
         return new MeetsSeasonViewModel
         {
@@ -71,6 +65,36 @@ public static class MeetsPageBuilder
             SchoolRecords = season.SchoolRecordEvents > 0 ? Count(season.SchoolRecordEvents, "school record") : null,
             Months = months
         };
+    }
+
+    /// <summary>The indoor or outdoor half of a season: what is coming up, then month by month.</summary>
+    private static List<MeetsMonthViewModel> Half(SeasonMeetsViewModel season, List<MeetListItemViewModel> meets, bool labelled, bool countPrs, DateTime today)
+    {
+        if (meets.Count == 0) return [];
+
+        var name = meets[0].Indoor ? "Indoor" : "Outdoor";
+        var suffix = meets[0].Indoor ? "-indoor" : "";
+        var upcoming = meets.Where(m => IsUpcoming(m, today)).ToList();
+        var months = meets.Except(upcoming)
+            .GroupBy(m => (m.Date.Year, m.Date.Month))
+            .OrderByDescending(g => g.Key)
+            .Select(g => new MeetsMonthViewModel
+            {
+                Id = $"m{g.Key.Year}-{g.Key.Month:00}{suffix}",
+                Title = Month(g.First().Date),
+                Jump = Month(g.First().Date) + (meets[0].Indoor && season.Meets.Any(m => !m.Indoor && (m.Date.Year, m.Date.Month) == g.Key) ? ", indoor" : ""),
+                Meets = g.OrderByDescending(m => m.Date).Select(m => Row(m, countPrs)).ToList()
+            }).ToList();
+        if (upcoming.Count > 0)
+            months.Insert(0, new MeetsMonthViewModel { Id = $"next-{season.SeasonName}{suffix}", Title = "Coming up", Jump = labelled ? $"{name}, coming up" : "Coming up", Meets = upcoming.Select(Upcoming).ToList() });
+        if (!labelled) return months;
+
+        var allToCome = upcoming.Count == meets.Count;
+        months[0].Group = name;
+        months[0].GroupNote = $"{Count(CountMeets(meets), "meet")}{(allToCome ? " coming up" : "")}";
+        months[0].HideTitle = allToCome;
+        if (allToCome) months[0].Jump = name;
+        return months;
     }
 
     /// <summary>
