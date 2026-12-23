@@ -3,7 +3,7 @@ using CloverleafTrack.ViewModels.Athletes;
 
 namespace CloverleafTrack.Services;
 
-public record ProgressMark(DateTime Date, double Value, string Formatted, string YearLabel);
+public record ProgressMark(string When, double Value, string Formatted, string YearLabel);
 
 /// <summary>
 /// The athlete page chart. The axis is the real one for both kinds of event: a bigger number is always higher, so a longer throw
@@ -42,7 +42,7 @@ public static class ProgressChartBuilder
         {
             X = X(i),
             Y = Y(m.Value),
-            Label = $"{m.Formatted}, {m.Date.ToString("MMM d, yyyy", CultureInfo.InvariantCulture)}",
+            Label = $"{m.Formatted}, {m.When}",
             IsBest = i == bestIndex
         }).ToList();
 

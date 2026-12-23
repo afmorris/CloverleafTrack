@@ -107,9 +107,9 @@ else
                             @foreach (var r in ev.Results)
                             {
                                 <tr>
-                                    <td>@r.Date.ToString("MMM d, yyyy")</td>
+                                    <td>@r.When</td>
                                     <td>
-                                        <a href="/meets/@r.MeetSlug">@r.MeetName</a>
+                                        @if (r.MeetName != null) {<a href="/meets/@r.MeetSlug">@r.MeetName</a>} else {<text>Meet not on file</text>}
                                         @if (r.Teammates.Count > 0)
                                         {
                                             <small>With @for (var t = 0; t < r.Teammates.Count; t++) {<text>@(t == 0 ? "" : t == r.Teammates.Count - 1 ? " and " : ", ")</text><a href="/roster/@r.Teammates[t].Slug">@r.Teammates[t].Name</a>}</small>
@@ -167,7 +167,7 @@ else
             {
                 <li><a href="/meets/@meet.Slug">
                     <span class="ct-meet">
-                        <span class="ct-meet-name"><b>@meet.Name</b><small>@meet.Date.ToString("MMMM d")@(meet.IsIndoor ? ", indoor" : "")</small></span>
+                        <span class="ct-meet-name"><b>@meet.Name</b><small>@meet.When@(meet.IsIndoor ? ", indoor" : "")</small></span>
                         <span class="ct-marks">
                             @foreach (var r in meet.Marks)
                             {

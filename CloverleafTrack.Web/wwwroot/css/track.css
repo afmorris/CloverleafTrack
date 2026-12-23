@@ -251,7 +251,7 @@ body.ct-body { background: var(--ct-page); }
 .ct-members strong { margin-top: auto; padding-top: 18px; font-size: 24px; line-height: 1.1; font-weight: 700; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
 .ct-rows a > .ct-rank:first-child { flex: none; width: 22px; color: var(--ct-mute); font-weight: 500; font-variant-numeric: tabular-nums; }
 .ct-rows a > .ct-who { flex: 1; min-width: 0; }
-.ct-rows i { white-space: nowrap; margin-left: 4px; font-style: normal; font-weight: 500; color: var(--ct-mute); }
+.ct-who i { white-space: nowrap; margin-left: 4px; font-style: normal; font-weight: 500; color: var(--ct-mute); }
 .ct-filters { padding: 4px 20px 20px; }
 .ct-filters .ct-select { background-color: var(--ct-field); }
 .ct-all > p { margin: 0; padding: 0 20px 24px; color: var(--ct-mute); }

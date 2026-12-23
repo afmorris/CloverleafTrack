@@ -58,6 +58,9 @@ internal static partial class PageText
     internal static string DateLabel(DateTime date, string meetName) =>
         date.ToString(IsUnknownMeet(meetName) ? "yyyy" : "MMMM d, yyyy", CultureInfo.InvariantCulture);
 
+    internal static string ShortDateLabel(DateTime date, string meetName) =>
+        date.ToString(IsUnknownMeet(meetName) ? "yyyy" : "MMM d, yyyy", CultureInfo.InvariantCulture);
+
     /// <summary>"May 23, 2026, Division III District Track Meet", or just "1986".</summary>
     internal static string DateAndMeet(DateTime date, string meetName) =>
         DateLabel(date, meetName) + (IsUnknownMeet(meetName) ? "" : $", {MeetLabel(meetName)}");

@@ -51,8 +51,11 @@ public class AthleteResultViewModel
     public string? NoMarkReason { get; set; }
     public bool IsBest { get; set; }
     public bool IsSchoolRecord { get; set; }
-    public DateTime Date { get; set; }
-    public string MeetName { get; set; } = string.Empty;
+    /// <summary>"May 23, 2026", or just "1986" when the meet isn't known.</summary>
+    public string When { get; set; } = string.Empty;
+
+    /// <summary>Null when the meet isn't known.</summary>
+    public string? MeetName { get; set; }
     public string MeetSlug { get; set; } = string.Empty;
     public List<AthleteTeammateViewModel> Teammates { get; set; } = new();
     public List<SeriesItemViewModel> Series { get; set; } = new();
@@ -99,7 +102,7 @@ public class AthleteMeetViewModel
 {
     public string Name { get; set; } = string.Empty;
     public string Slug { get; set; } = string.Empty;
-    public DateTime Date { get; set; }
+    public string When { get; set; } = string.Empty;
     public bool IsIndoor { get; set; }
     public List<AthleteResultViewModel> Marks { get; set; } = new();
 }

@@ -149,7 +149,7 @@ public class AthletePageBuilderTests
     [Fact]
     public void Chart_FasterIsLower_FartherIsHigher()
     {
-        List<ProgressMark> marks = [new(Day1, 12, "a", "Junior"), new(Day1.AddDays(1), 13, "b", "Junior")];
+        List<ProgressMark> marks = [new("x", 12, "a", "Junior"), new("x", 13, "b", "Junior")];
 
         var time = ProgressChartBuilder.Build(marks, isField: false, null, 884, 154);
         var field = ProgressChartBuilder.Build(marks, isField: true, null, 884, 154);
@@ -167,7 +167,7 @@ public class AthletePageBuilderTests
     {
         foreach (var (a, b) in new[] { (12.80, 12.81), (12.8, 12.8), (46.4, 49.98), (600.0, 905.5), (24.0, 1800.0) })
         {
-            List<ProgressMark> marks = [new(Day1, a, "a", "Freshman"), new(Day1.AddYears(1), b, "b", "Sophomore")];
+            List<ProgressMark> marks = [new("x", a, "a", "Freshman"), new("x", b, "b", "Sophomore")];
             var chart = ProgressChartBuilder.Build(marks, field, (a + b) / 2, 326, 162);
 
             chart.Points.Should().OnlyContain(p => p.X >= 60 && p.X <= 304 && p.Y >= 24 && p.Y <= 130);
@@ -176,10 +176,23 @@ public class AthletePageBuilderTests
     }
 
     [Fact]
+    public void UnknownMeet_ShowsOnlyTheYear_InTheTable_TheChartAndMeetByMeet()
+    {
+        var page = AthletePageBuilder.Build(Athlete(Group(1, "3200M", false,
+            Perf(572.6, "9:32.60", new DateTime(1986, 5, 1), "1986 Unknown Meet"), Perf(580, "9:40.00", Day1))));
+
+        var result = page.Events.Single().Results.Single(r => r.Mark == "9:32.60");
+        result.When.Should().Be("1986");
+        result.MeetName.Should().BeNull();
+        page.Events[0].WideChart!.Points.Select(p => p.Label).Should().Equal("9:32.60, 1986", "9:40.00, Apr 10, 2026");
+        page.SeasonMeets.Select(m => (m.Name, m.When)).Should().Equal(("Bay Rocket Invitational", "April 10"), ("Meet not on file", "1986"));
+    }
+
+    [Fact]
     public void Chart_CrowdedYears_ShortenToAbbreviations()
     {
         var marks = new[] { "Freshman", "Sophomore", "Junior", "Senior" }
-            .Select((y, i) => new ProgressMark(Day1.AddYears(i), 12 + i, "x", y)).ToList();
+            .Select((y, i) => new ProgressMark("x", 12 + i, "x", y)).ToList();
 
         ProgressChartBuilder.Build(marks, false, null, 200, 162).Years.Select(y => y.Label).Should().Equal("Fr", "So", "Jr", "Sr");
         ProgressChartBuilder.Build(marks, false, null, 884, 154).Years.Select(y => y.Label).Should().Equal("Freshman", "Sophomore", "Junior", "Senior");

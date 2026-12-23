@@ -316,7 +316,7 @@ public static partial class EventPageBuilder
         Slug = ctx.IsRelay ? null : m.AthleteSlug,
         Class = m.Class,
         Season = m.Dto.SeasonName,
-        When = IsUnknownMeet(m.Dto.MeetName) ? $"{m.Year}" : m.Dto.MeetDate.ToString("MMM d, yyyy", CultureInfo.InvariantCulture),
+        When = ShortDateLabel(m.Dto.MeetDate, m.Dto.MeetName),
         MeetName = IsUnknownMeet(m.Dto.MeetName) ? null : MeetLabel(m.Dto.MeetName),
         MeetSlug = m.MeetSlug,
         Mark = m.Mark

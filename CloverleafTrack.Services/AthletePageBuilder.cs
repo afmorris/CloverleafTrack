@@ -85,7 +85,7 @@ public static class AthletePageBuilder
         var marks = history.Meets
             .Where(m => m.Top.RawValue.HasValue)
             .OrderBy(m => m.Top.Date)
-            .Select(m => new ProgressMark(m.Top.Date, m.Top.RawValue!.Value, Primes(m.Top.Performance), YearLabel(details.GraduationYear, m.Top.Date)))
+            .Select(m => new ProgressMark(ShortDateLabel(m.Top.Date, m.Top.MeetName), m.Top.RawValue!.Value, Primes(m.Top.Performance), YearLabel(details.GraduationYear, m.Top.Date)))
             .ToList();
         var median = !group.IsRelay && group.EventMarkCount >= MedianNeedsMarks ? group.MedianValue : null;
 
@@ -113,8 +113,8 @@ public static class AthletePageBuilder
             NoMarkReason = top.HasMark ? null : top.ResultDescription,
             IsBest = best.HasValue && top.RawValue.Equals(best) && meet.IsFirstBest,
             IsSchoolRecord = top.IsSchoolRecord,
-            Date = top.Date,
-            MeetName = MeetLabel(top.MeetName),
+            When = ShortDateLabel(top.Date, top.MeetName),
+            MeetName = IsUnknownMeet(top.MeetName) ? null : MeetLabel(top.MeetName),
             MeetSlug = new SlugHelper().GenerateSlug(top.MeetName),
             Teammates = top.RelayMembers.Select(n => n.Trim())
                 .Where(n => !n.Equals(details.FullName, StringComparison.OrdinalIgnoreCase))
@@ -205,9 +205,9 @@ public static class AthletePageBuilder
             .OrderByDescending(m => m.Key.Date)
             .Select(m => new AthleteMeetViewModel
             {
-                Name = MeetLabel(m.Key.MeetName),
+                Name = IsUnknownMeet(m.Key.MeetName) ? "Meet not on file" : MeetLabel(m.Key.MeetName),
                 Slug = new SlugHelper().GenerateSlug(m.Key.MeetName),
-                Date = m.Key.Date,
+                When = m.Key.Date.ToString(IsUnknownMeet(m.Key.MeetName) ? "yyyy" : "MMMM d", CultureInfo.InvariantCulture),
                 IsIndoor = m.First().Group.Environment == Environment.Indoor,
                 Marks = m.OrderBy(x => x.Group.IsRelay).ThenBy(x => x.Group.EventSortOrder)
                     .Select(x =>
