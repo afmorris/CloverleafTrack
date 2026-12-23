@@ -23,6 +23,20 @@ internal static partial class PageText
     /// <summary>The page always shows the date, so the year in front of a meet's name says nothing. Links still use the full name.</summary>
     internal static string MeetLabel(string name) => LeadingYear().Replace(name, "");
 
+    /// <summary>Shorter still, for a list where the season and its other meets are in view: "State Championships", "Division III District".</summary>
+    internal static string ShortMeetLabel(string name)
+    {
+        var label = MeetLabel(name).Trim();
+        if (StateMeet().IsMatch(label)) return label.Contains("Seated", StringComparison.OrdinalIgnoreCase) ? "State Championships, seated division" : "State Championships";
+        return label.Replace(" Track Meet", "").Replace(" Athletic Conference ", " Conference ");
+    }
+
+    /// <summary>"2025-2026" to "2025–26".</summary>
+    internal static string SeasonLabel(string name) =>
+        name.Length == 9 && name[4] == '-' ? $"{name[..4]}–{name[7..]}" : name;
+
+    internal static string Count(int n, string noun) => $"{n.ToString("N0", CultureInfo.InvariantCulture)} {noun}{(n == 1 ? "" : "s")}";
+
     internal static string Primes(string mark) => mark.Replace('\'', '′').Replace('"', '″');
 
     internal static string JoinNames(IReadOnlyList<string> names) =>
@@ -42,6 +56,9 @@ internal static partial class PageText
 
     [GeneratedRegex(@"^(19|20)\d\d\s+")]
     private static partial Regex LeadingYear();
+
+    [GeneratedRegex(@"^OHSAA\b.*\bState\b.*\bChampionships?$", RegexOptions.IgnoreCase)]
+    private static partial Regex StateMeet();
 
     [GeneratedRegex("(?!Swedish)[A-Z](?=[a-z])")]
     private static partial Regex CapitalisedWord();

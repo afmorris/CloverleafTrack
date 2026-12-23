@@ -1,16 +1,14 @@
 namespace CloverleafTrack.ViewModels.Meets;
 
+/// <summary>Every meet by season. The Meets page (through MeetsPageBuilder) and the search index are built from it.</summary>
 public class MeetsIndexViewModel
 {
-    // Overall stats
     public int TotalMeets { get; set; }
-    public int TotalPRs { get; set; }
-    public int TotalSchoolRecords { get; set; }
     public int TotalSeasons { get; set; }
 
     /// <summary>Meets today or later. The calendar link only shows when there are some.</summary>
     public int UpcomingMeets { get; set; }
-    
-    // Meets grouped by season
+
+    /// <summary>Newest season first.</summary>
     public List<SeasonMeetsViewModel> Seasons { get; set; } = new();
 }

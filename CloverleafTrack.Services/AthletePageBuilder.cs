@@ -124,19 +124,21 @@ public static class AthletePageBuilder
         };
     }
 
-    private static List<SeriesItemViewModel> Series(IndividualPerformanceViewModel p)
+    private static List<SeriesItemViewModel> Series(IndividualPerformanceViewModel p) => Series(p.AttemptSeries, p.BarSeries, p.RoundSeries);
+
+    internal static List<SeriesItemViewModel> Series(PerformanceAttemptSeriesViewModel attempts, PerformanceBarSeriesViewModel bars, PerformanceRoundSeriesViewModel rounds)
     {
-        if (p.AttemptSeries.HasAttempts)
-            return p.AttemptSeries.Attempts.Select(a => new SeriesItemViewModel
+        if (attempts.HasAttempts)
+            return attempts.Attempts.Select(a => new SeriesItemViewModel
             {
                 Text = a.IsFoul ? "Foul" : a.IsValid ? Inches(a.DistanceInches!.Value) : "–",
                 IsBest = a.IsBest,
                 IsUnrecorded = !a.IsFoul && !a.IsValid
             }).ToList();
-        if (p.BarSeries.HasBars)
-            return p.BarSeries.Bars.Select(b => new SeriesItemViewModel { Text = $"{Inches(b.HeightInches)} {b.Outcome}", IsBest = b.IsBest }).ToList();
-        if (p.RoundSeries.HasRounds)
-            return p.RoundSeries.Rounds.Select(r => new SeriesItemViewModel { Text = $"{r.Label} {Time(r.TimeSeconds)}", IsBest = r.IsBest }).ToList();
+        if (bars.HasBars)
+            return bars.Bars.Select(b => new SeriesItemViewModel { Text = $"{Inches(b.HeightInches)} {b.Outcome}", IsBest = b.IsBest }).ToList();
+        if (rounds.HasRounds)
+            return rounds.Rounds.Select(r => new SeriesItemViewModel { Text = $"{r.Label} {Time(r.TimeSeconds)}", IsBest = r.IsBest }).ToList();
         return [];
     }
 

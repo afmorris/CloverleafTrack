@@ -195,7 +195,7 @@ using Environment = CloverleafTrack.Models.Enums.Environment;
 | `Performance` | Id, AthleteId (null for relay), EventId, MeetId, PRAtTime / PreviousBest / SRAtTime (PR / school record **at the time it was set**, permanent — see below), TimeSeconds, DistanceInches, ResultStatus (Mark/NM/NH/DNF/DQ — non-Mark rows have **no** mark, see below), SortedAthleteHash, SchoolRecord, SeasonBest, PersonalBest, AllTimeRank (nullable int, not a DB column — populated by queries that join Leaderboards), Percentile (nullable byte, not a DB column — populated by queries that join PerformancePercentiles) |
 | `PerformanceAthlete` | Id, PerformanceId, AthleteId — relay junction table |
 | `PerformanceRound` | Id, PerformanceId, Round (1 Prelim / 2 Semi / 3 Final), TimeSeconds — optional display-only child rows for running/relay performances that ran rounds; `Performance.TimeSeconds` is the best (min). Chain shows only with ≥2 rounds. Field-event rounds are just attempts in `PerformanceAttempts`. See BRAIN.md [C55] |
-| `PerformanceBar` | Id, PerformanceId, HeightInches, Outcome (`O`/`XO`/`XXO`/`XXX`/`P`/`XP`/`XXP`; X miss, O clear, P pass) — optional display-only bar ladder for individual high jump / pole vault; `Performance.DistanceInches` is the best cleared bar. Shown by `_BarLadder.cshtml`. See BRAIN.md [C60] |
+| `PerformanceBar` | Id, PerformanceId, HeightInches, Outcome (`O`/`XO`/`XXO`/`XXX`/`P`/`XP`/`XXP`; X miss, O clear, P pass) — optional display-only bar ladder for individual high jump / pole vault; `Performance.DistanceInches` is the best cleared bar. Shown as height chips on the meet and athlete pages. See BRAIN.md [C60] |
 
 **Relay performances** set `AthleteId = null` on `Performance` and link athletes via `PerformanceAthletes` table. `SortedAthleteHash` is a nullable string on `Performance` (no NOT NULL constraint enforced at app layer).
 
@@ -294,7 +294,7 @@ Dtos are used for complex query results that span multiple tables and don't map 
 | `LeaderboardService` | `GetRecordsPageAsync`, `GetEventPageAsync`, `GetLeaderboardAsync` (search index) |
 | `HomeService` | Homepage aggregated data |
 
-`MeetService.GetMeetsIndexAsync` groups all meets by season (seasons ordered descending by start date), then orders meets within each season **ascending by date**.
+`MeetService.GetMeetsIndexAsync` groups all meets by season (seasons ordered descending by start date), then orders meets within each season **ascending by date**; `MeetsPageBuilder` turns that into months, newest first.
 
 `MeetService.BuildOrderedEventGroups` orders meet results: Sprints → Distance → Hurdles → Running Relays → Jumps → Jump Relays → Throws → Throw Relays. Mixed-gender relay performances (`EventGender == Gender.Mixed`) are split into `MixedEvents` on `MeetDetailsViewModel`.
 
@@ -323,7 +323,7 @@ Dtos are used for complex query results that span multiple tables and don't map 
 Mixed relays (both boys and girls athletes on the same team) use `Gender.Mixed` (= 3) on the `Event` row.
 
 **Display surfaces:**
-- **Meet Details**: full-width "Mixed Relays" section below the Boys/Girls two-column grid, only rendered when `Model.MixedEvents.Any()`
+- **Meet page**: a mixed relay is in both the girls and the boys results, and counted once
 - **Records page**: a mixed relay is in both the boys and the girls relay list, and counted once
 - **Roster Details**: mixed relay appearances show in the athlete's season performance section and personal records table like any other relay
 
@@ -444,7 +444,7 @@ It also rebuilds `PerformancePercentiles` (percentile per performance, 1-100, sc
 - Header, phone tabs and search markup are in `_MainNavigation.cshtml`; behaviour is in `search.js`. The nav has Athletes, Records (`/events`) and Meets. Seasons highlights Meets and is reached from the "All seasons" link on `/meets`; keep that link, the static export depends on it.
 - Dark mode toggled by `_DarkModeToggle.cshtml` partial, in the footer.
 - **Tab UI pattern (Outdoor/Indoor):** OUTDOOR tab is always first (leftmost) and active by default. INDOOR is second. This applies to: Season Details (`all-time-outdoor`/`all-time-indoor`), Home Page highlights, and Home Page season leaders. Active tab class: `bg-gradient-to-r from-amber-600 to-yellow-500` (outdoor) or `from-blue-600 to-blue-500` (indoor). Default is triggered by `.click()` on the outdoor tab in `DOMContentLoaded`.
-- Meets are displayed **oldest-first (ascending by date)** on both the Season Details page and the Meets index page.
+- Meets are displayed **oldest-first (ascending by date)** on the Season Details page, and by month with the newest first on `/meets`.
 - Relay athlete names are displayed separated by ` / ` (with spaces) in inline lists — not bullet points.
 
 ---
@@ -477,14 +477,14 @@ SQL Server's NULL != NULL behavior in unique indexes means these two filtered in
 - `ScoringService` iterates `ScoringDataDto` rows (one per athlete per placing, relay expanded per member). Accumulates separate Full/Split totals for Running/Field, Individual/Relay, and per-`EventCategory`. Result is two sorted lists: `Boys` and `Girls`.
 - View: `Views/Seasons/Scoring.cshtml` + `Views/Seasons/_ScoringGenderPanel.cshtml` partial. 4 sub-tabs per gender: Total, Running vs Field, Individual vs Relay, By Category. Full/Split toggle uses `data-full` / `data-split` attributes driven by JavaScript.
 
-### Meet details page badges
-`Views/Meets/Details.cshtml` Notes column now shows placing badges (🥇🥈🥉 or ordinal "4th", "5th", etc.) when `perf.HasPlacing` is true. One badge per `PerformancePlacingViewModel` in `perf.Placings`. Badge includes opponent school name for Dual/DoubleDual (`vs. School`), bare emoji for Invitational.
+### Placings on the meet page
+See "Meets List and Meet Pages". A placing with an `OpponentSchoolName` is a place against that school only, so it is worded "2nd against Norton" and never counts as a win on its own.
 
 ---
 
 ## MeetScore
 
-A 0-100 quality score per meet, **computed on read** (no stored column) by the pure static `CloverleafTrack.Services/MeetScoreCalculator.cs`. `MeetService.GetMeetScoresAsync` calls `IMeetRepository.GetMeetScoreMarksAsync()` (one query: every performance + meet date/level, season start, percentile, `EventStatistics.EventMarkCount`) and scores **all** meets together — PR detection needs full history — then looks up the requested meet(s). Surfaced as `MeetScoreViewModel` on `MeetDetailsViewModel.MeetScore` (hero card on `Views/Meets/Details.cshtml` with Peak/Depth/Improvement sub-scores) and `MeetListItemViewModel.MeetScore` (badge in `_MeetListItem.cshtml`). No new pages.
+A 0-100 quality score per meet, **computed on read** (no stored column) by the pure static `CloverleafTrack.Services/MeetScoreCalculator.cs`. `MeetService.GetMeetScoresAsync` calls `IMeetRepository.GetMeetScoreMarksAsync()` (one query: every performance + meet date/level, season start, percentile, `EventStatistics.EventMarkCount`) and scores **all** meets together — PR detection needs full history — then looks up the requested meet(s). Surfaced as `MeetScoreViewModel` on `MeetDetailsViewModel.MeetScore` ("How strong a meet was it?" on the meet page). `/meets` does not show it.
 
 - **Peak** (45%) = mean of the top 5 `PerformancePercentiles` in the meet. **Depth** (25%) = mean of the top 40 athlete-event bests (relay perf counts once). Both ignore marks with no percentile or whose event has `EventMarkCount < 10`.
 - **Improvement** (30%) = `50 + 100*(PRs - Expected)/(Eligible + 10)`, clamped 0-100. Individuals only. PR = meet's best beats best from strictly earlier-dated meets (complete-era marks only). Expected uses the empirical PR rate per prior-meet count (buckets 1..6+), derived from the data each call. Never uses `PersonalBest`/`SeasonBest` flags.
@@ -528,6 +528,20 @@ A 0-100 quality score per meet, **computed on read** (no stored column) by the p
 - A relay team is its set of athletes, whatever order they were entered in.
 - "On the team now" needs `IsActive` and a graduation year in the current season or later: some graduates are still flagged active.
 - Meets named "Unknown Meet" have a made-up date, so only the year is shown (`PageText.DateLabel`). `PageText` holds the wording shared by redesigned pages: event names, marks, dates, last names.
+
+---
+
+## Meets List and Meet Pages
+
+`/meets` (`Views/Meets/Index.cshtml` + `Services/MeetsPageBuilder.cs`) and `/meets/{slug}` (`Views/Meets/Details.cshtml` + `Services/MeetPageBuilder.cs`). Both builders are pure and tested; `MeetService` supplies the data.
+
+- **Everything is in the HTML.** `views.js` shows one season (or team) at a time and keeps the choice in the URL hash (`/meets#2024-2025`, `/meets/{slug}#boys`), so Back works and the static export needs no query strings.
+- **`Meet.MeetType` is not reliable**: `Dual` is the default, so older invitationals have it. A team result is read by what the row holds (`IsDualStyle`: an opponent or an opponent score), not by the type.
+- **Personal record counts are hidden before the 2020-21 season** (`MeetScoreCalculator.IsCompleteEra`): the older data is patchy and inflates them.
+- **School records**: a season counts events whose record fell, as the season wrap does. A meet counts marks, so a season's meets can add up to more. "School record then" means it has been broken since.
+- **Relay all-time places** come from `GetRelayRanksForMeetAsync` (best mark per set of athletes, as on the event page), because `Leaderboards` only holds rank 1 for relays.
+- "Best of the day" never cuts a school record. It is left out for a single result and for an "Unknown Meet", which also shows no date.
+- **Times are rounded, never cut** (`PageText.Time`). 104.73 can be stored as 104.72999999999999, and `TimeSpan` formatting printed 1:44.72.
 
 ---
 
@@ -590,8 +604,6 @@ CloverleafTrack.Tests/Unit/
     │   └── IndividualPerformanceViewModelTests.cs   — IsRelay, RelayMembers parsing (also covers PersonalRecordViewModel)
     ├── Leaderboard/
     │   └── LeaderboardEventViewModelTests.cs        — RelayMembers (IsNullOrEmpty guard), AthleteFullName
-    ├── Meets/
-    │   └── MeetListItemViewModelTests.cs            — IsUpcoming date comparison
     └── Seasons/
         └── SeasonCardViewModelTests.cs              — Indoor/OutdoorSchoolRecordCount null coalescing, StatusBadge
 ```
@@ -667,8 +679,7 @@ Curated traps that still apply. A `[C#]` citation points to the full story in `B
 - Razor: don't nest `@{ }` inside an open code block (RZ1010); don't put tag helpers inside a local `void` function (CS4033) — use an outer `@foreach`. [C22, C38]
 - Chart.js in hidden panels: lazy-initialize on first open (0×0 canvas otherwise). `RawValue` goes to the chart as-is; the axis uses `reverse: !isField`, don't negate. [C15, C24]
 - Tailwind: new classes only exist after rebuilding `wwwroot/css/site.css` (`pnpm run dev` / build). Stale `site.css` silently drops new classes. [C16, C24, C29]
-- Don't hand-author sort buttons/carets — `sortable-tables.js` generates them from `data-sort-col`. [C29]
-- Never put a server-rendered URL (`@Url.Action`) inside inline JS (`onclick="window.location='...'"`): the static export's link conversion rewrites `href`s to `.html` but not strings inside scripts, so the click 404s on the live site. Read the row's own `<a>` `href` instead (see `_MeetListItem.cshtml`). [C87]
+- Never put a server-rendered URL (`@Url.Action`) inside inline JS (`onclick="window.location='...'"`): the static export's link conversion rewrites `href`s to `.html` but not strings inside scripts, so the click 404s on the live site. Make the row a real `<a>`, or read its own `<a>` `href`. [C87]
 - Mobile table→card layouts use flexbox on `<tr>`, never CSS Grid. For layout verification trust CDP-measured `getBoundingClientRect()` over `chrome --headless --screenshot`. [C42]
 - Explicit abbreviation maps, not `[..2]` slicing (`Junior`→`Ju` bug). Unit tests don't catch visual/label bugs on charts. [C40, C41]
 

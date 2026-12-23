@@ -368,8 +368,6 @@ public class MeetServiceTests
         };
 
         _mockRepo.Setup(r => r.GetAllMeetsWithStatsAsync()).ReturnsAsync(meets);
-        _mockRepo.Setup(r => r.GetUniqueAthleteCountForMeetAsync(It.IsAny<int>())).ReturnsAsync(10);
-        _mockRepo.Setup(r => r.GetPerformanceCountForMeetAsync(It.IsAny<int>())).ReturnsAsync(50);
 
         var result = await _service.GetMeetsIndexAsync();
 
@@ -390,8 +388,6 @@ public class MeetServiceTests
         };
 
         _mockRepo.Setup(r => r.GetAllMeetsWithStatsAsync()).ReturnsAsync(meets);
-        _mockRepo.Setup(r => r.GetUniqueAthleteCountForMeetAsync(It.IsAny<int>())).ReturnsAsync(5);
-        _mockRepo.Setup(r => r.GetPerformanceCountForMeetAsync(It.IsAny<int>())).ReturnsAsync(20);
 
         var result = await _service.GetMeetsIndexAsync();
 
@@ -412,8 +408,6 @@ public class MeetServiceTests
         };
 
         _mockRepo.Setup(r => r.GetAllMeetsWithStatsAsync()).ReturnsAsync(meets);
-        _mockRepo.Setup(r => r.GetUniqueAthleteCountForMeetAsync(It.IsAny<int>())).ReturnsAsync(5);
-        _mockRepo.Setup(r => r.GetPerformanceCountForMeetAsync(It.IsAny<int>())).ReturnsAsync(20);
 
         var result = await _service.GetMeetsIndexAsync();
 
@@ -433,14 +427,54 @@ public class MeetServiceTests
         };
 
         _mockRepo.Setup(r => r.GetAllMeetsWithStatsAsync()).ReturnsAsync(meets);
-        _mockRepo.Setup(r => r.GetUniqueAthleteCountForMeetAsync(It.IsAny<int>())).ReturnsAsync(5);
-        _mockRepo.Setup(r => r.GetPerformanceCountForMeetAsync(It.IsAny<int>())).ReturnsAsync(20);
 
         var result = await _service.GetMeetsIndexAsync();
 
         var meetNames = result.Seasons[0].Meets.Select(m => m.Name).ToList();
         meetNames[0].Should().Be("Earlier Meet");
         meetNames[1].Should().Be("Later Meet");
+    }
+
+    [Fact]
+    public async Task GetMeetsIndexAsync_ReadsATeamResultByWhatItHolds_NotByMeetType()
+    {
+        // Dual is the default meet type, so older invitationals have it: 167 points and 1st of 9 is not a loss.
+        var season = new Season { Id = 1, Name = "2023-2024", StartDate = new DateTime(2023, 12, 1), EndDate = new DateTime(2024, 6, 30) };
+        var meet = new Meet { Id = 1, Name = "Twilight Invitational", Date = new DateTime(2024, 5, 3), SeasonId = 1, Season = season, Location = new Location { Name = "Stadium" }, MeetType = MeetType.Dual };
+        _mockRepo.Setup(r => r.GetAllMeetsWithStatsAsync()).ReturnsAsync(new List<Meet> { meet });
+        _mockRepo.Setup(r => r.GetRecordEventCountsBySeasonAsync()).ReturnsAsync(new Dictionary<int, int> { [1] = 3 });
+        _mockRepo.Setup(r => r.GetTeamResultsForMeetsAsync(It.IsAny<List<int>>()))
+            .ReturnsAsync(new List<MeetTeamResult> { new() { MeetId = 1, Gender = Gender.Male, OurScore = 167, Place = 1, FieldSize = 9 } });
+
+        var result = await _service.GetMeetsIndexAsync();
+
+        result.Seasons[0].Meets[0].TeamResult!.Entries[0].Label.Should().Be("Boys 1st of 9");
+        result.Seasons[0].SchoolRecordEvents.Should().Be(3);
+    }
+
+    [Theory]
+    [InlineData(104.72999999999999, "1:44.73")]
+    [InlineData(53.58, "53.58")]
+    [InlineData(103.59999999999999, "1:43.60")]
+    public async Task GetMeetDetailsAsync_RoundsTimes_InsteadOfCuttingThem(double stored, string shown)
+    {
+        SetupMeetDetails(BuildMeet(), new List<MeetPerformanceDto> { BuildPerf(6, "800M", Gender.Female, timeSeconds: stored) });
+
+        var result = await _service.GetMeetDetailsAsync("spring-invitational");
+
+        result!.GirlsEvents[0].Performances[0].Performance.Should().Be(shown);
+    }
+
+    [Fact]
+    public async Task GetMeetDetailsAsync_AddsAllTimePlacesToRelays()
+    {
+        var meet = BuildMeet();
+        SetupMeetDetails(meet, new List<MeetPerformanceDto> { BuildPerf(5, "4x100M Relay", Gender.Female, EventCategory.Relays, EventType.RunningRelay, athleteName: "A A|~|B B"), BuildPerf(6, "200M", Gender.Female) });
+        _mockRepo.Setup(r => r.GetRelayRanksForMeetAsync(meet.Id)).ReturnsAsync(new Dictionary<int, int> { [5] = 4 });
+
+        var result = await _service.GetMeetDetailsAsync("spring-invitational");
+
+        result!.GirlsEvents.SelectMany(e => e.Performances).ToDictionary(p => p.PerformanceId, p => p.RelayRank).Should().Equal(new Dictionary<int, int?> { [6] = null, [5] = 4 });
     }
 
     // -------------------------------------------------------------------------

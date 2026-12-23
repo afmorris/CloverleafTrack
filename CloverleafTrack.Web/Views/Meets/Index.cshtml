@@ -1,8 +1,9 @@
 @using CloverleafTrack.ViewModels.Shared
-@model MeetsIndexViewModel
+@model MeetsPageViewModel
 
 @{
     ViewData["Title"] = "Meets";
+    ViewData["Redesigned"] = true;
 
     ViewData["Seo"] = new SeoMetadataViewModel
     {
@@ -17,34 +18,59 @@
     };
 }
 
-<div class="max-w-7xl mx-auto px-6">
+<header>
+    <h1>Meets</h1>
+    <p class="ct-lede">@Model.Lede</p>
+</header>
 
-    <div class="mb-8">
-        <h1 class="text-4xl font-bold text-gray-900 dark:text-white">Meets</h1>
-        <p class="text-lg text-gray-600 dark:text-gray-400 mt-2">Complete meet history across all seasons</p>
-        @* The nav no longer has Seasons, so this is how people (and the static export) reach /seasons. *@
-        <p class="mt-2"><a href="/seasons" class="font-semibold underline">All seasons</a></p>
+@if (Model.UpcomingMeets > 0)
+{
+    <a class="ct-row ct-calendar" href="/meets/schedule.ics">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 2.500V6M16 2.500V6M12 12.500v5M9.500 15h5"/></svg>
+        <span><b>Add the schedule to your calendar</b><small>@(Model.UpcomingMeets == 1 ? "1 upcoming meet" : $"{Model.UpcomingMeets} upcoming meets"), as of today. Later changes won’t update by themselves.</small></span>
+    </a>
+}
+
+<div class="ct-section ct-gap" data-views>
+    <div class="ct-title ct-flush">
+        @* Shown by views.js: without it every season is on the page, one after another. *@
+        <select class="ct-select" aria-label="Season" data-controls data-show-select hidden>
+            @foreach (var season in Model.Seasons) { <option value="@season.Key">@season.Label</option> }
+        </select>
+        @* The nav has no Seasons, so this is how people (and the static export) reach /seasons. *@
+        <a class="ct-button" href="/seasons">All seasons<span class="ct-wide-only">@(Model.FirstYear == null ? "" : $"\u00a0since {Model.FirstYear}")</span></a>
     </div>
 
-    @if (Model.UpcomingMeets > 0)
+    @foreach (var season in Model.Seasons)
     {
-        <a class="ct-row ct-calendar" href="/meets/schedule.ics">
-            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 2.500V6M16 2.500V6M12 12.500v5M9.500 15h5"/></svg>
-            <span><b>Add the schedule to your calendar</b><small>@(Model.UpcomingMeets == 1 ? "1 upcoming meet" : $"{Model.UpcomingMeets} upcoming meets"), as of today. Later changes won’t update by themselves.</small></span>
-        </a>
+        <div class="ct-season" id="@season.Key" data-view>
+            <a class="ct-row" href="/seasons/@season.Key"><span><b>The @season.Label season</b><small>@if (season.PersonalRecords != null || season.SchoolRecords != null) {<text>@season.PersonalRecords@(season.PersonalRecords != null && season.SchoolRecords != null ? " and " : "")</text>@if (season.SchoolRecords != null) {<span class="ct-good">@season.SchoolRecords</span>}} else {@season.MeetCount}</small></span><svg class="ct-chevron" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9.500 6 6 6-6 6"/></svg></a>
+            @if (season.Months.Count > 1)
+            {
+                <nav class="ct-chips ct-phone ct-jump" aria-label="Jump to a month">
+                    @foreach (var month in season.Months) { <a href="#@month.Id">@month.Title</a> }
+                </nav>
+            }
+            @foreach (var month in season.Months)
+            {
+                <section class="ct-section ct-month" id="@month.Id">
+                    <div class="ct-head"><h2>@month.Title</h2></div>
+                    <ul class="ct-card ct-rows ct-dates @(month.Meets[0].Day == null ? "ct-undated" : "")" aria-label="@month.Title, @season.Label season">
+                        @foreach (var meet in month.Meets)
+                        {
+                            <li><a href="/meets/@meet.Slug">
+                                @if (meet.Day != null) { <span class="ct-day">@meet.Day</span> }
+                                <span class="ct-who"><b>@meet.Name</b>@if (meet.Detail != null) { <small>@Html.Raw(Html.Encode(meet.Detail).Replace("&#x2013;", "&#x2060;&#x2013;&#x2060;"))</small> }</span>
+                                <span class="ct-counts">@if (meet.SchoolRecords != null) { <span class="ct-good">@meet.SchoolRecords</span> }@if (meet.PersonalRecords != null) { <span>@meet.PersonalRecords</span> }</span>
+                                <svg class="ct-chevron" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9.500 6 6 6-6 6"/></svg>
+                            </a></li>
+                        }
+                    </ul>
+                </section>
+            }
+        </div>
     }
-
-    @await Html.PartialAsync("_MeetsOverallStats", Model)
-
-    <!-- Filter chips -->
-    <div class="flex flex-wrap gap-x-6 gap-y-3 mb-6 p-4 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
-        @await Html.PartialAsync("_FilterChipGroup", null, new ViewDataDictionary(ViewData) {
-            ["Label"] = "Environment",
-            ["FilterKey"] = "env",
-            ["Options"] = new List<(string, string)> { ("outdoor", "Outdoor"), ("indoor", "Indoor") }
-        })
-    </div>
-
-    @await Html.PartialAsync("_MeetsSeasonsList", Model.Seasons)
-
 </div>
+
+@* Not deferred: it runs before the first paint of the lists, so the other seasons don't flash. *@
+<script src="~/js/views.js" asp-append-version="true"></script>

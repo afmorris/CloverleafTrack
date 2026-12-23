@@ -175,11 +175,5 @@ public class SeasonService(ISeasonRepository seasonRepository, IPerformanceRepos
         return $"{feet:0}' {remaining:0.##}\"";
     }
 
-    private static string FormatTime(double seconds)
-    {
-        var timeSpan = TimeSpan.FromSeconds(seconds);
-        return timeSpan.TotalMinutes >= 1
-            ? timeSpan.ToString(@"m\:ss\.ff")
-            : timeSpan.ToString(@"s\.ff");
-    }
+    private static string FormatTime(double seconds) => PageText.Time(seconds);
 }

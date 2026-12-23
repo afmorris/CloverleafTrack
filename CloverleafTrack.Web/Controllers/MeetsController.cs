@@ -15,9 +15,9 @@ public class MeetsController(ILogger<MeetsController> logger, IMeetService meetS
     public async Task<IActionResult> Index()
     {
         var vm = await meetService.GetMeetsIndexAsync();
-        return View(vm);
+        return View(MeetsPageBuilder.Build(vm, DateTime.Today));
     }
-    
+
     /// <summary>
     /// The upcoming meets as a calendar file to import once. A literal route, so it wins over /meets/{slug}. Sent inline, without a
     /// download name: that is what lets an iPhone offer to add every meet instead of saving a file.
@@ -40,7 +40,7 @@ public class MeetsController(ILogger<MeetsController> logger, IMeetService meetS
             return NotFound();
         }
 
-        return View(vm);
+        return View(MeetPageBuilder.Build(vm, DateTime.Today));
     }
 
     /// <summary>Social share card (og:image) for the meet page (issue #46).</summary>
