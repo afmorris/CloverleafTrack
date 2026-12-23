@@ -91,7 +91,7 @@ public static class MeetsPageBuilder
         };
     }
 
-    private static MeetRowViewModel Upcoming(MeetListItemViewModel meet) => new()
+    internal static MeetRowViewModel Upcoming(MeetListItemViewModel meet) => new()
     {
         Slug = meet.Slug,
         Name = ShortMeetLabel(meet.Name),
@@ -99,7 +99,7 @@ public static class MeetsPageBuilder
     };
 
     /// <summary>By date and results, not time of day: most meets are stored at midnight, so today's would already look finished.</summary>
-    private static bool IsUpcoming(MeetListItemViewModel meet, DateTime today) => meet.Date.Date >= today && meet.PerformanceCount == 0;
+    internal static bool IsUpcoming(MeetListItemViewModel meet, DateTime today) => meet.Date.Date >= today && meet.PerformanceCount == 0;
 
     private static string? Place(MeetListItemViewModel meet) =>
         IsKnownPlace(meet.LocationCity) ? meet.LocationCity : IsKnownPlace(meet.LocationName) ? meet.LocationName : null;

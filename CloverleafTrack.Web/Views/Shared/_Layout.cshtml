@@ -34,7 +34,7 @@
 
 @RenderSection("Hero", required: false)
 
-<main id="main-content" class="@(redesigned ? "ct-content ct-main" : "ct-content flex-grow container mx-auto px-4 py-8 font-body text-base text-gray-800 dark:text-gray-200")" tabindex="-1">
+<main id="main-content" class="@(redesigned ? $"ct-content ct-main {ViewData["MainClass"]}".TrimEnd() : "ct-content flex-grow container mx-auto px-4 py-8 font-body text-base text-gray-800 dark:text-gray-200")" tabindex="-1">
     @RenderBody()
 </main>
 

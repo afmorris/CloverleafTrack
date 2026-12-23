@@ -40,6 +40,10 @@ public static class MeetPageBuilder
             Details = meet,
             Heading = unknown ? $"Meet not on file, {meet.Date.Year}" : MeetLabel(meet.Name).Trim(),
             Lede = Lede(meet, all, unknown, today),
+            SchoolRecords = all.Count(IsRecord),
+            TopTens = all.Count(e => e.TopTen.HasValue),
+            PersonalRecords = PersonalRecords(meet, all),
+            Marks = all.Count(e => e.Result.HasMark),
             WhenAndWhere = unknown ? null : WhenAndWhere(meet),
             ResultsHost = Uri.TryCreate(meet.OfficialResultsUrl, UriKind.Absolute, out var url) ? url.Host.Replace("www.", "") : null,
             // Pointless for a single result, and marks from a meet that isn’t on file may not share a day.
@@ -63,6 +67,12 @@ public static class MeetPageBuilder
     private static List<Entry> Entries(List<MeetEventGroupViewModel> events, string team) =>
         events.SelectMany(e => e.Performances.Select(p => new Entry(team, e, p))).ToList();
 
+    private static bool IsRecord(Entry e) => e.Result.IsSchoolRecord || e.Result.WasSchoolRecord;
+
+    /// <summary>Older seasons only have scoring results, so most marks would count as a PR. The share cards leave those counts out too.</summary>
+    private static int PersonalRecords(MeetDetailsViewModel meet, List<Entry> all) =>
+        MeetScoreCalculator.IsCompleteEra(meet.Date) ? all.Count(e => e.Result.IsPersonalBest) : 0;
+
     private static string Lede(MeetDetailsViewModel meet, List<Entry> all, bool unknown, DateTime today)
     {
         var marks = all.Count(e => e.Result.HasMark);
@@ -72,10 +82,9 @@ public static class MeetPageBuilder
         if (all.Count == 0)
             return team != null ? $"{team}." : meet.Date.Date >= today.Date ? "Results will be here after the meet." : "No results on file yet.";
 
-        var records = all.Count(e => e.Result.IsSchoolRecord || e.Result.WasSchoolRecord);
+        var records = all.Count(IsRecord);
         var topTen = all.Count(e => e.TopTen.HasValue);
-        // Older seasons only have scoring results, so most marks would count as a PR. The share cards leave those counts out too.
-        var prs = MeetScoreCalculator.IsCompleteEra(meet.Date) ? all.Count(e => e.Result.IsPersonalBest) : 0;
+        var prs = PersonalRecords(meet, all);
 
         var lead = records > 0 ? $"{UpperFirst(NumberWord(records))} school record{(records == 1 ? "" : "s")} fell"
             : topTen > 0 ? $"{UpperFirst(NumberWord(topTen))} {(topTen == 1 ? "mark is" : "marks are")} in the all-time top 10"
@@ -104,7 +113,7 @@ public static class MeetPageBuilder
     /// </summary>
     private static List<MeetResultViewModel> Best(List<Entry> all)
     {
-        var records = all.Where(e => e.Result.IsSchoolRecord || e.Result.WasSchoolRecord).OrderByDescending(e => e.Result.IsSchoolRecord).ToList();
+        var records = all.Where(IsRecord).OrderByDescending(e => e.Result.IsSchoolRecord).ToList();
         var ranked = all.Except(records).Where(e => e.TopTen.HasValue).OrderBy(e => e.TopTen).ToList();
         var wins = all.Except(records).Except(ranked).Where(e => e is { Place: 1, Result.HasMark: true }).ToList();
         var chosen = records.Concat(ranked.Take(RankedFirst)).Concat(wins).Concat(ranked.Skip(RankedFirst)).Take(Math.Max(BestCount, records.Count)).ToList();
@@ -173,6 +182,9 @@ public static class MeetPageBuilder
 
     private static MeetResultViewModel Row(Entry e, string eventName) => new()
     {
+        PerformanceId = e.Result.PerformanceId,
+        IsRecord = IsRecord(e),
+        IsPersonalRecord = e.Result.IsPersonalBest,
         People = People(e),
         Event = eventName,
         EventHref = EventHref(e.Event.EventKey),

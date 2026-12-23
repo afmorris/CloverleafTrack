@@ -276,7 +276,7 @@ Each entity has **two** repository interfaces/implementations:
 - `AthleteRepository.GetAllPerformancesForAthleteAsync` uses a **UNION ALL** to combine individual performances (`WHERE p.AthleteId = @AthleteId`) with relay performances (`INNER JOIN PerformanceAthletes pa ON pa.PerformanceId = p.Id WHERE pa.AthleteId = @AthleteId AND p.AthleteId IS NULL`). The relay branch includes `STRING_AGG` of team members as `RelayAthletes`.
 
 ### DTOs (DataAccess/Dtos/)
-Dtos are used for complex query results that span multiple tables and don't map directly to a model. Examples: `MeetPerformanceDto`, `TopPerformanceDto`, `LeaderboardDto`, `HomePageStatsDto`, `AthletePerformanceDto`.
+Dtos are used for complex query results that span multiple tables and don't map directly to a model. Examples: `MeetPerformanceDto`, `TopPerformanceDto`, `LeaderboardDto`, `RecordBreakDto`, `AthletePerformanceDto`.
 
 `AthletePerformanceDto` includes:
 - `RelayAthletes` (nullable string, `|~|`-separated) — null for individual performances, populated for relay performances
@@ -292,7 +292,7 @@ Dtos are used for complex query results that span multiple tables and don't map 
 | `MeetService` | `GetMeetsIndexAsync`, `GetMeetDetailsAsync` |
 | `AthleteService` | `GetAthleteDetailsAsync` — athlete career/roster detail page |
 | `LeaderboardService` | `GetRecordsPageAsync`, `GetEventPageAsync`, `GetLeaderboardAsync` (search index) |
-| `HomeService` | Homepage aggregated data |
+| `HomeService` | Home page data; `HomePageBuilder` (pure, tested) decides what the page is about and words it |
 
 `MeetService.GetMeetsIndexAsync` groups all meets by season (seasons ordered descending by start date), then orders meets within each season **ascending by date**; `MeetsPageBuilder` turns that into months, newest first.
 
@@ -530,6 +530,15 @@ A 0-100 quality score per meet, **computed on read** (no stored column) by the p
 - Meets named "Unknown Meet" have a made-up date, so only the year is shown (`PageText.DateLabel`). `PageText` holds the wording shared by redesigned pages: event names, marks, dates, last names.
 
 ---
+
+## Home page
+
+`/` (`Views/Home/Index.cshtml` + `Services/HomePageBuilder.cs`). One layout, two moods:
+
+- **After a meet:** the newest meet with `EntryStatus` 3 and results is the news for 14 days, or 28 while its season has meets to come. The headline is a school record, else top 10 marks, else personal records. Counts and rows come from `MeetPageBuilder`, so they match the meet page.
+- **Otherwise:** the headline is the first practice or the next meet, whichever is sooner, over the latest season with results. "Records that fell" is one row per event, longest-standing old record first. "Back this year" (only once the season is over) skips places in events fewer than 10 people have tried, except records, and includes relay records whose whole lineup is back.
+- **First practice** is `Season:FirstPractice` (`yyyy-MM-dd`) in `appsettings.json`. **Change it every year.** A past or missing date is not mentioned.
+- Never write "today" or "yesterday": the live site is a copy made overnight and read the next day.
 
 ## Meets List and Meet Pages
 

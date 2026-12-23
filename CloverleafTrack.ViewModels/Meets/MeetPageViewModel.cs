@@ -14,6 +14,12 @@ public class MeetPageViewModel
     /// <summary>"athletic.net", for the official results link.</summary>
     public string? ResultsHost { get; set; }
 
+    /// <summary>Records since broken count too.</summary>
+    public int SchoolRecords { get; set; }
+    public int TopTens { get; set; }
+    /// <summary>Zero for older meets, where the data would inflate it.</summary>
+    public int PersonalRecords { get; set; }
+    public int Marks { get; set; }
     public List<MeetResultViewModel> Best { get; set; } = new();
     public string? SeriesNote { get; set; }
     public List<MeetTeamViewModel> Teams { get; set; } = new();
@@ -37,6 +43,10 @@ public class MeetGroupViewModel
 
 public class MeetResultViewModel
 {
+    public int PerformanceId { get; set; }
+    /// <summary>A school record, even if it has been broken since.</summary>
+    public bool IsRecord { get; set; }
+    public bool IsPersonalRecord { get; set; }
     public List<MeetPersonViewModel> People { get; set; } = new();
     public string Event { get; set; } = string.Empty;
     public string EventHref { get; set; } = string.Empty;

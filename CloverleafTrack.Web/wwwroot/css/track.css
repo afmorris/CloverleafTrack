@@ -292,11 +292,30 @@ body.ct-body { background: var(--ct-page); }
 .ct-results .ct-mark .ct-none { font-size: 15px; font-weight: 590; color: var(--ct-mute); }
 .ct-results .ct-attempts { max-width: none; }
 .ct-all > p + p { margin-top: -14px; }
+
+/* ── Home page ──────────────────────────────────────────────────────────── */
+.ct-home { gap: 48px; }
+.ct-main.ct-home h1 { max-width: 17em; font-size: 60px; text-wrap: balance; }
+.ct-home .ct-lede { max-width: 36em; }
+.ct-go { margin-top: 22px; padding: 0 20px; background: var(--ct-pressed); color: #fff; }
+.ct-go:hover { background: var(--ct-pressed); text-decoration: underline; }
+.ct-banner { background: var(--ct-green); }
+.ct-hero.ct-banner b { color: #fff; }
+.ct-hero.ct-banner .ct-record { color: #a8e08a; }
+.ct-hero.ct-banner span { color: #d3e0d7; }
+.ct-title.ct-sub h2 { font-size: 20px; letter-spacing: -.015em; font-weight: 650; }
+.ct-title.ct-sub > div { flex: 1 1 260px; }
+.ct-title.ct-sub p { margin: 2px 0 0; }
+.ct-home .ct-rows a { min-height: 60px; }
 @media (min-width: 760px) { .ct-phone { display: none; } }
 
 @media (max-width: 759px) {
     .ct-main { padding: 32px 20px 40px; gap: 28px; }
-    .ct-main h1 { font-size: 38px; }
+    .ct-main h1, .ct-main.ct-home h1 { font-size: 38px; }
+    .ct-home { gap: 36px; }
+    .ct-title.ct-sub { flex-wrap: nowrap; padding: 0; }
+    .ct-title.ct-sub > div { flex: 1 1 0; min-width: 0; }
+    .ct-title.ct-sub .ct-button { flex: none; }
     .ct-lede { font-size: 18px; }
     .ct-wide-only { display: none; }
     .ct-flush .ct-select { flex: 1; min-width: 0; }
