@@ -26,6 +26,14 @@
         <p class="mt-2"><a href="/seasons" class="font-semibold underline">All seasons</a></p>
     </div>
 
+    @if (Model.UpcomingMeets > 0)
+    {
+        <a class="ct-row ct-calendar" href="/meets/schedule.ics">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 2.500V6M16 2.500V6M12 12.500v5M9.500 15h5"/></svg>
+            <span><b>Add the schedule to your calendar</b><small>@(Model.UpcomingMeets == 1 ? "1 upcoming meet" : $"{Model.UpcomingMeets} upcoming meets"), as of today. Later changes won’t update by themselves.</small></span>
+        </a>
+    }
+
     @await Html.PartialAsync("_MeetsOverallStats", Model)
 
     <!-- Filter chips -->

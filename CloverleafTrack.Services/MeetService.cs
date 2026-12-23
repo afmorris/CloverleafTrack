@@ -90,9 +90,13 @@ public class MeetService(
             TotalPRs = allMeets.Sum(m => m.PRCount),
             TotalSchoolRecords = allMeets.Sum(m => m.SchoolRecordCount),
             TotalSeasons = seasonGroups.Count,
+            UpcomingMeets = MeetCalendarBuilder.Upcoming(allMeets, DateTime.Today).Count,
             Seasons = seasons
         };
     }
+
+    public async Task<List<Meet>> GetUpcomingMeetsAsync(DateTime today) =>
+        MeetCalendarBuilder.Upcoming(await meetRepository.GetAllMeetsWithStatsAsync(), today);
 
     public async Task<MeetDetailsViewModel?> GetMeetDetailsAsync(string slug)
     {
