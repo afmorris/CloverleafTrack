@@ -5,7 +5,7 @@ namespace CloverleafTrack.Services;
 
 /// <summary>
 /// Builds the athlete career wrap from the athlete detail view model, so the wrap and the athlete page can never disagree.
-/// Pure: no I/O. PR counts use the at-the-time flag and only count genuine improvements (BRAIN.md [C118], [C126]).
+/// Pure: no I/O. PR counts use the at-the-time flag and are the same number as on the athlete page.
 /// </summary>
 public static class AthleteWrapCalculator
 {
@@ -26,8 +26,7 @@ public static class AthleteWrapCalculator
             Gender = d.Gender,
             Class = d.Class,
             SummaryText = d.SummaryText,
-            SummaryHtml = d.SummaryHtml,
-            CareerCharts = d.CareerCharts
+            SummaryHtml = d.SummaryHtml
         };
 
         var chronological = d.Seasons.OrderBy(s => SeasonSortKey(s.SeasonName)).ToList();
@@ -39,7 +38,7 @@ public static class AthleteWrapCalculator
         var all = chronological.SelectMany(s => s.EventGroups.SelectMany(g => g.Performances.Select(p => (Season: s, Group: g, Perf: p)))).ToList();
         vm.Meets = all.Select(x => (x.Perf.MeetName, x.Perf.Date.Date)).Distinct().Count();
         vm.Results = all.Count(x => x.Perf.HasMark);
-        vm.PRs = all.Count(x => x.Perf.IsPersonalBest && x.Perf.PreviousBest != null);
+        vm.PRs = d.TotalPRs;
         vm.SchoolRecords = d.TotalSchoolRecords;
         vm.TopTenEvents = d.PersonalRecords.Count(r => r.AllTimeRank is <= 10);
 
@@ -48,9 +47,11 @@ public static class AthleteWrapCalculator
             Name = s.SeasonName,
             Class = ClassForSeason(d.GraduationYear, s.SeasonName),
             Events = s.EventGroups.Count,
+            Meets = s.EventGroups.SelectMany(g => g.Performances).Select(p => (p.MeetName, p.Date.Date)).Distinct().Count(),
+            IsPartial = IsPartial(s.SeasonName),
             Results = s.EventGroups.Sum(g => g.Performances.Count(p => p.HasMark)),
-            PRs = s.EventGroups.Sum(g => g.Performances.Count(p => p.IsPersonalBest && p.PreviousBest != null)),
-            SchoolRecords = s.SchoolRecordCount
+            PRs = IsPartial(s.SeasonName) ? 0 : s.EventGroups.Sum(g => g.Performances.Count(p => p.IsPersonalBest && !p.IsRelay)),
+            SchoolRecords = s.EventGroups.Count(g => g.Performances.Any(p => p.IsSchoolRecord || p.WasSchoolRecord))
         }).ToList();
 
         vm.Bests = d.PersonalRecords
@@ -87,11 +88,18 @@ public static class AthleteWrapCalculator
                 .Where(x => !x.Perf.IsRelay && x.Perf.HasMark && x.Perf.RawValue.HasValue)
                 .OrderBy(x => x.Perf.Date)
                 .ToList();
-            if (marks.Count < 2) continue;
 
             var isField = byEvent.First().IsFieldEvent;
+            var count = marks.Count;
+            // One mark per meet, the best: a final faster than its prelim is not an improvement over a career.
+            marks = marks.GroupBy(x => (x.Perf.Date.Date, x.Perf.MeetName))
+                .Select(m => isField ? m.MaxBy(x => x.Perf.RawValue) : m.MinBy(x => x.Perf.RawValue)).ToList();
+            if (marks.Count < 2) continue;
+
             var first = marks.First();
             var best = isField ? marks.OrderByDescending(x => x.Perf.RawValue).First() : marks.OrderBy(x => x.Perf.RawValue).First();
+            // An unknown meet's date is made up within its year, so nobody knows which of the two came first.
+            if (first.Perf.Date.Year == best.Perf.Date.Year && (PageText.IsUnknownMeet(first.Perf.MeetName) || PageText.IsUnknownMeet(best.Perf.MeetName))) continue;
             var gain = isField ? best.Perf.RawValue!.Value - first.Perf.RawValue!.Value : first.Perf.RawValue!.Value - best.Perf.RawValue!.Value;
             if (gain <= 0 || first.Perf.RawValue.Value <= 0) continue;
 
@@ -102,7 +110,12 @@ public static class AthleteWrapCalculator
                 Best = best.Perf.Performance,
                 Change = FormatChange(gain, isField),
                 Percent = gain / first.Perf.RawValue.Value * 100,
-                Performances = marks.Count
+                Performances = count,
+                EventName = byEvent.First().EventName,
+                EventKey = byEvent.First().EventKey,
+                Environment = byEvent.Key.Environment,
+                IsField = isField,
+                Gain = gain
             });
         }
 
@@ -129,6 +142,8 @@ public static class AthleteWrapCalculator
 
     /// <summary>Outdoor is the default; indoor events are marked so "800M" never means two things.</summary>
     public static string Label(string eventName, Environment environment) => environment == Environment.Indoor ? $"{eventName} (indoor)" : eventName;
+
+    internal static bool IsPartial(string seasonName) => SeasonEndYear(seasonName) is <= LastPartialSeasonEndYear;
 
     private static int? SeasonEndYear(string seasonName)
     {

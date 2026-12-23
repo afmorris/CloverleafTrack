@@ -1,22 +1,24 @@
 @using Slugify
 @using CloverleafTrack.ViewModels.Shared
-@model AthleteDetailsViewModel
+@using CloverleafTrack.ViewModels.Athletes
+@model AthletePageViewModel
 
 @{
-    ViewBag.Title = Model.FullName;
-    var individualRecords = Model.PersonalRecords.Where(pr => !pr.IsRelay).ToList();
-    var relayRecords = Model.PersonalRecords.Where(pr => pr.IsRelay).ToList();
+    var athlete = Model.Details;
+    ViewData["Redesigned"] = true;
+    ViewBag.Title = athlete.FullName;
+    var individualRecords = athlete.PersonalRecords.Where(pr => !pr.IsRelay).ToList();
 
-    var athleteTopEvent = Model.TopSprintEvent ?? Model.TopFieldEvent;
+    var athleteTopEvent = athlete.TopSprintEvent ?? athlete.TopFieldEvent;
     var athleteRankPart = athleteTopEvent?.AllTimeRank.HasValue == true ? $" (#{athleteTopEvent.AllTimeRank} all-time)" : "";
     var athleteEventPart = athleteTopEvent != null ? $" {athleteTopEvent.EventName} PR {athleteTopEvent.Performance}{athleteRankPart}," : "";
-    var athleteGenderLabel = Model.Gender == Gender.Male ? "Boys" : "Girls";
+    var athleteGenderLabel = athlete.Gender == Gender.Male ? "Boys" : "Girls";
     var athleteDescription = CloverleafTrack.Web.Utilities.SeoHelper.Truncate(
-        $"{Model.FullName}, Class of {Model.GraduationYear} — Cloverleaf Track & Field.{athleteEventPart} {Model.TotalPRs} personal record{(Model.TotalPRs == 1 ? "" : "s")}, {Model.TotalSchoolRecords} school record{(Model.TotalSchoolRecords == 1 ? "" : "s")}.");
+        $"{athlete.FullName}, Class of {athlete.GraduationYear} — Cloverleaf Track & Field.{athleteEventPart} {(athlete.TotalPRs == 0 ? "" : $"{athlete.TotalPRs} personal record{(athlete.TotalPRs == 1 ? "" : "s")}, ")}{athlete.TotalSchoolRecords} school record{(athlete.TotalSchoolRecords == 1 ? "" : "s")}.");
 
-    if (!string.IsNullOrWhiteSpace(Model.SummaryText))
+    if (!string.IsNullOrWhiteSpace(athlete.SummaryText))
     {
-        athleteDescription = CloverleafTrack.Web.Utilities.SeoHelper.Truncate(Model.SummaryText);
+        athleteDescription = CloverleafTrack.Web.Utilities.SeoHelper.Truncate(athlete.SummaryText);
     }
 
     var athletePath = Context.Request.Path.Value ?? "/roster";
@@ -33,399 +35,168 @@
         Breadcrumbs = new List<SeoBreadcrumbViewModel>
         {
             new() { Name = "Home", Path = "/" },
-            new() { Name = "Roster", Path = "/roster" },
-            new() { Name = Model.FullName, Path = athletePath }
+            new() { Name = "Athletes", Path = "/roster" },
+            new() { Name = athlete.FullName, Path = athletePath }
         },
         JsonLdBlocks = new List<string>
         {
             CloverleafTrack.Web.Utilities.SeoHelper.BuildPersonJsonLd(
-                Model.FullName, SeoUrls.PageUrl(athletePath), athleteDescription, athleteGenderLabel, athleteAwards)
+                athlete.FullName, SeoUrls.PageUrl(athletePath), athleteDescription, athleteGenderLabel, athleteAwards)
         }
     };
 }
 
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<header>
+    <a class="ct-back" href="@(athlete.Class.EndsWith("Graduate") ? "/roster/former" : "/roster")"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 6-6 6 6 6"/></svg>@(athlete.Class.EndsWith("Graduate") ? "Former athletes" : "Athletes")</a>
+    <h1>@athlete.FullName</h1>
+    <p class="ct-lede">@Model.Lede</p>
+</header>
 
-    <!-- Hero -->
-    <div class="mb-8">
-        <div class="mb-3">
-            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">@Model.FullName</h1>
-            <p class="text-gray-500 dark:text-gray-400 mt-1 text-sm">@Model.Class · @(Model.Gender == Gender.Male ? "Boys" : "Girls")@if (Model.Seasons.Any())
-            {
-                <text> · <a href="/roster/@(new SlugHelper().GenerateSlug($"{Model.FirstName}-{Model.LastName}"))/wrap" class="text-blue-600 dark:text-blue-400 hover:underline">Career wrap</a></text>
-            }</p>
-        </div>
-        @if (!string.IsNullOrWhiteSpace(Model.SummaryHtml))
+@if (Model.Events.Count == 0)
+{
+    <div class="ct-card ct-pad">No results yet. They show up here after the first meet.</div>
+}
+else
+{
+    <div class="ct-card ct-pad ct-hero">
+        @foreach (var stat in Model.Hero)
         {
-            <div class="mb-5 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 px-5 py-4">
-                <p class="text-base leading-relaxed text-gray-700 dark:text-gray-300">@Html.Raw(Model.SummaryHtml)</p>
-            </div>
+            <div><b class="@(stat.IsSchoolRecord ? "ct-good" : null)">@stat.Value</b><span>@stat.Label</span></div>
         }
-        <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
-            @* metric-strip is a fixed 4-column grid; an athlete with one top event has 3 cells, so size the grid to the cells (site.css can't be rebuilt here, hence inline). BRAIN.md [C127] *@
-            <div class="metric-strip" style="grid-template-columns:repeat(@(2 + (Model.TopSprintEvent != null ? 1 : 0) + (Model.TopFieldEvent != null ? 1 : 0)),minmax(0,1fr))">
-                @if (Model.TopSprintEvent != null)
-                {
-                    <div class="metric-cell">
-                        <span class="metric-value mark" style="white-space:nowrap;font-size:clamp(1.05rem,5.2vw,1.5rem)">@Model.TopSprintEvent.Performance</span>
-                        <span class="metric-label">@Model.TopSprintEvent.EventName</span>
-                        @if (Model.TopSprintEvent.AllTimeRank == 1)
-                        {
-                            <span class="chip-sr mt-1">SR</span>
-                        }
-                        else if (Model.TopSprintEvent.AllTimeRank.HasValue)
-                        {
-                            <span class="chip-rank mt-1">#@Model.TopSprintEvent.AllTimeRank</span>
-                        }
-                    </div>
-                }
-                @if (Model.TopFieldEvent != null)
-                {
-                    <div class="metric-cell">
-                        <span class="metric-value mark" style="white-space:nowrap;font-size:clamp(1.05rem,5.2vw,1.5rem)">@Model.TopFieldEvent.Performance</span>
-                        <span class="metric-label">@Model.TopFieldEvent.EventName</span>
-                        @if (Model.TopFieldEvent.AllTimeRank == 1)
-                        {
-                            <span class="chip-sr mt-1">SR</span>
-                        }
-                        else if (Model.TopFieldEvent.AllTimeRank.HasValue)
-                        {
-                            <span class="chip-rank mt-1">#@Model.TopFieldEvent.AllTimeRank</span>
-                        }
-                    </div>
-                }
-                <div class="metric-cell">
-                    <span class="metric-value text-pr" style="font-size:clamp(1.05rem,5.2vw,1.5rem)">@Model.TotalPRs</span>
-                    <span class="metric-label">PRs</span>
-                </div>
-                <div class="metric-cell">
-                    <span class="metric-value text-sr" style="font-size:clamp(1.05rem,5.2vw,1.5rem)">@Model.TotalSchoolRecords</span>
-                    <span class="metric-label">Records</span>
-                </div>
-            </div>
-        </div>
     </div>
 
-    <!-- Personal Bests -->
-    @if (Model.PersonalRecords.Any())
+    @if (!string.IsNullOrWhiteSpace(athlete.SummaryHtml))
     {
-        <section class="mb-8">
-            <h2 class="text-xl font-bold mb-3 text-gray-900 dark:text-white">Personal Bests</h2>
-            <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
-                @foreach (var env in new[] { CloverleafTrack.Models.Enums.Environment.Outdoor, CloverleafTrack.Models.Enums.Environment.Indoor })
+        <section class="ct-card ct-pad ct-recap">
+            <h2>Career so far</h2>
+            <p>@Html.Raw(athlete.SummaryHtml)</p>
+        </section>
+    }
+
+    <section class="ct-section" data-progress>
+        <div class="ct-head">
+            <h2>Event by event</h2>
+            <p>@(Model.Events.All(e => e.IsFieldEvent) ? "Marks climb as they go farther or higher." : Model.Events.Any(e => e.IsFieldEvent) ? "Marks climb as they go farther or higher, times drop as they get faster." : "Lower is faster.") One dot per meet, at the best mark that day.</p>
+        </div>
+        @if (Model.Events.Count > 1)
+        {
+            <div class="ct-chips ct-wrap" role="group" aria-label="Event">
+                @for (var i = 0; i < Model.Events.Count; i++)
                 {
-                    var indivRecs = individualRecords.Where(x => x.Environment == env).ToList();
-                    var relRecs   = relayRecords.Where(x => x.Environment == env).ToList();
-                    if (!indivRecs.Any() && !relRecs.Any()) continue;
-
-                    var isOutdoor = env == CloverleafTrack.Models.Enums.Environment.Outdoor;
-                    var hdrClass   = isOutdoor
-                        ? "bg-amber-50 dark:bg-amber-900/20 border-b border-amber-200 dark:border-amber-700/30"
-                        : "bg-blue-50 dark:bg-blue-900/20 border-b border-blue-200 dark:border-blue-700/30";
-                    var hdrText    = isOutdoor
-                        ? "text-amber-800 dark:text-amber-400"
-                        : "text-blue-700 dark:text-blue-400";
-
-                    <div class="@hdrClass px-4 py-2.5 border-t border-gray-100 dark:border-gray-700 first:border-t-0">
-                        <h3 class="text-xs font-semibold uppercase tracking-wide @hdrText">@(isOutdoor ? "Outdoor" : "Indoor")</h3>
+                    <button type="button" data-event="@i" aria-pressed="@(i == 0 ? "true" : "false")">@Model.Events[i].Label</button>
+                }
+            </div>
+        }
+        @for (var i = 0; i < Model.Events.Count; i++)
+        {
+            var ev = Model.Events[i];
+            <div class="ct-section" data-event-panel="@i" hidden="@(i > 0)">
+                @if (ev.WideChart != null && ev.NarrowChart != null)
+                {
+                    <div class="ct-card ct-chart">
+                        <p role="status" data-read="Best: @ev.Best">Best: @ev.Best</p>
+                        <partial name="_ProgressChart" model="ev.WideChart" view-data='new ViewDataDictionary(ViewData) { ["Label"] = $"{ev.Label}, every meet on file. Best: {ev.Best}.", ["Class"] = "ct-wide" }'/>
+                        <partial name="_ProgressChart" model="ev.NarrowChart" view-data='new ViewDataDictionary(ViewData) { ["Label"] = $"{ev.Label}, every meet on file. Best: {ev.Best}.", ["Class"] = "ct-narrow" }'/>
                     </div>
-
-                    @if (indivRecs.Any())
-                    {
-                        <table class="w-full text-sm">
-                            <thead>
-                                <tr class="bg-gray-50 dark:bg-gray-700/50 text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                                    <th class="px-4 py-2 text-left font-medium">Event</th>
-                                    <th class="px-4 py-2 text-left font-medium">Best</th>
-                                    <th class="px-4 py-2 text-left font-medium hidden sm:table-cell">Date</th>
-                                    <th class="px-4 py-2 text-left font-medium hidden md:table-cell">Meet</th>
-                                    <th class="px-4 py-2 text-left font-medium">Pct</th>
-                                    <th class="px-4 py-2 text-left font-medium">All-time rank</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
-                                @foreach (var pr in indivRecs)
-                                {
-                                    var rowClass = pr.IsSchoolRecord ? "row-sr" : "";
-                                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50 @rowClass">
-                                        <td class="px-4 py-2.5 font-medium text-gray-900 dark:text-gray-100">@pr.EventName</td>
-                                        <td class="px-4 py-2.5">
-                                            <span class="mark font-bold text-gray-900 dark:text-gray-100">@pr.Performance</span>
-                                            @if (pr.IsSchoolRecord) { <span class="chip-sr ml-1">SR</span> }
-                                        </td>
-                                        <td class="px-4 py-2.5 text-gray-500 dark:text-gray-400 hidden sm:table-cell">@pr.Date.ToString("MMM d, yyyy")</td>
-                                        <td class="px-4 py-2.5 text-gray-700 dark:text-gray-300 hidden md:table-cell">
-                                            @{ var helper = new SlugHelper(); var meetSlug = helper.GenerateSlug(pr.MeetName); }
-                                            <a asp-controller="Meets" asp-action="Details" asp-route-slug="@meetSlug" class="underline hover:text-ctf-darkaccent dark:hover:text-ctf-accent">@pr.MeetName</a>
-                                        </td>
-                                        @await Html.PartialAsync("_PercentileRankCells", new PercentileRankViewModel { Percentile = pr.Percentile, AllTimeRank = pr.AllTimeRank, EventMarkCount = pr.EventMarkCount })
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    }
-
-                    @if (relRecs.Any())
-                    {
-                        <div class="px-4 py-2 bg-gray-50 dark:bg-gray-700/30 border-t border-gray-100 dark:border-gray-700 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Relays</div>
-                        <table class="w-full text-sm">
-                            <thead>
-                                <tr class="bg-gray-50 dark:bg-gray-700/50 text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                                    <th class="px-4 py-2 text-left font-medium">Event</th>
-                                    <th class="px-4 py-2 text-left font-medium">Best</th>
-                                    <th class="px-4 py-2 text-left font-medium hidden sm:table-cell">Date</th>
-                                    <th class="px-4 py-2 text-left font-medium hidden md:table-cell">Meet</th>
-                                    <th class="px-4 py-2 text-left font-medium">Pct</th>
-                                    <th class="px-4 py-2 text-left font-medium">All-time rank</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
-                                @foreach (var pr in relRecs)
-                                {
-                                    var rowClass = pr.IsSchoolRecord ? "row-sr" : "";
-                                    <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50 @rowClass">
-                                        <td class="px-4 py-2.5">
-                                            <div class="font-medium text-gray-900 dark:text-gray-100">@pr.EventName</div>
-                                            <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                                                @for (int mi = 0; mi < pr.RelayMembers.Length; mi++)
-                                                {
-                                                    var member = pr.RelayMembers[mi];
-                                                    var parts = member.Trim().Split(' ');
-                                                    var mSlug = parts.Length >= 2
-                                                        ? new SlugHelper().GenerateSlug($"{parts[0]}-{parts[1]}")
-                                                        : new SlugHelper().GenerateSlug(member);
-                                                    <a asp-controller="Roster" asp-action="Details" asp-route-slug="@mSlug" class="underline hover:text-gray-700 dark:hover:text-gray-200">@member</a>@if (mi < pr.RelayMembers.Length - 1) { <span> / </span> }
-                                                }
-                                            </div>
-                                        </td>
-                                        <td class="px-4 py-2.5">
-                                            <span class="mark font-bold text-gray-900 dark:text-gray-100">@pr.Performance</span>
-                                            @if (pr.IsSchoolRecord) { <span class="chip-sr ml-1">SR</span> }
-                                        </td>
-                                        <td class="px-4 py-2.5 text-gray-500 dark:text-gray-400 hidden sm:table-cell">@pr.Date.ToString("MMM d, yyyy")</td>
-                                        <td class="px-4 py-2.5 text-gray-700 dark:text-gray-300 hidden md:table-cell">
-                                            @{ var helper2 = new SlugHelper(); var mSlug2 = helper2.GenerateSlug(pr.MeetName); }
-                                            <a asp-controller="Meets" asp-action="Details" asp-route-slug="@mSlug2" class="underline hover:text-ctf-darkaccent dark:hover:text-ctf-accent">@pr.MeetName</a>
-                                        </td>
-                                        @await Html.PartialAsync("_PercentileRankCells", new PercentileRankViewModel { Percentile = pr.Percentile, AllTimeRank = pr.AllTimeRank, EventMarkCount = pr.EventMarkCount })
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    }
                 }
+                <details class="ct-card ct-all" open="@(ev.WideChart == null)">
+                    <summary>@(ev.Results.Count == 1 ? $"{ev.Label}, 1 meet" : $"{ev.Label}, all {ev.Results.Count} meets")<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.500 6 6 6-6"/></svg></summary>
+                    <table>
+                        <thead><tr><th scope="col">Date</th><th scope="col">Meet</th><th scope="col">Mark</th></tr></thead>
+                        <tbody>
+                            @foreach (var r in ev.Results)
+                            {
+                                <tr>
+                                    <td>@r.When</td>
+                                    <td>
+                                        @if (r.MeetName != null) {<a href="/meets/@r.MeetSlug">@r.MeetName</a>} else {<text>Meet not on file</text>}
+                                        @if (r.Teammates.Count > 0)
+                                        {
+                                            <small>With @for (var t = 0; t < r.Teammates.Count; t++) {<text>@(t == 0 ? "" : t == r.Teammates.Count - 1 ? " and " : ", ")</text><a href="/roster/@r.Teammates[t].Slug">@r.Teammates[t].Name</a>}</small>
+                                        }
+                                        @if (r.Series.Count > 0)
+                                        {
+                                            <small>@string.Join(", ", r.Series.Select(s => s.IsUnrecorded ? "not recorded" : s.Text))</small>
+                                        }
+                                    </td>
+                                    <td>
+                                        <b title="@r.NoMarkReason">@r.Mark</b>
+                                        @if (r.IsSchoolRecord) { <small class="ct-good">School record</small> } else if (r.IsBest) { <small class="ct-good">Best</small> }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </details>
             </div>
-        </section>
-    }
-    else
+        }
+    </section>
+
+    @if (Model.Bests.Count > 0)
     {
-        <section class="mb-8">
-            <h2 class="text-xl font-bold mb-3 text-gray-900 dark:text-white">Personal Bests</h2>
-            <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-12 text-center">
-                <svg class="w-16 h-16 mx-auto mb-4 text-gray-300 dark:text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-                </svg>
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">No Performances Yet</h3>
-                <p class="text-sm text-gray-600 dark:text-gray-400">Check back after this athlete competes in their first meet.</p>
-            </div>
-        </section>
+    <div class="ct-pair">
+        @foreach (var list in Model.Bests)
+        {
+            <section class="ct-section">
+                <div class="ct-head"><h2>@list.Title</h2><p>@list.Subtitle</p></div>
+                <ul class="ct-card ct-rows" aria-label="@list.Title">
+                    @foreach (var row in list.Rows)
+                    {
+                        <li><a href="/events/@row.EventKey.ToLowerInvariant()">
+                            <span><b>@row.Name</b><small>@row.Detail</small></span>
+                            <span class="ct-mark"><b>@row.Mark</b>@if (row.Note != null) { <small class="@(row.NoteIsAchievement ? "ct-good" : null)">@row.Note</small> }</span>
+                            <svg class="ct-chevron" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9.500 6 6 6-6 6"/></svg>
+                        </a></li>
+                    }
+                </ul>
+            </section>
+        }
+    </div>
     }
 
-    @await Html.PartialAsync("_CareerProgressionSection", Model.CareerCharts)
-
-    <!-- Performance by Season -->
-    @if (Model.Seasons.Any())
-    {
-        <section class="mb-8">
-            <h2 class="text-xl font-bold mb-3 text-gray-900 dark:text-white">Performance by Season</h2>
-
-            <!-- Season pill tabs -->
-            <div class="flex flex-wrap gap-2 mb-4" role="tablist" aria-label="Season selector">
-                @for (int si = 0; si < Model.Seasons.Count; si++)
-                {
-                    var s = Model.Seasons[si];
-                    <button type="button"
-                            class="pill-tab @(si == 0 ? "pill-tab-active" : "")"
-                            role="tab"
-                            aria-selected="@(si == 0 ? "true" : "false")"
-                            aria-controls="season-panel-@si"
-                            data-season-target="season-panel-@si">
-                        @s.SeasonName
-                        @if (s.PRCount > 0)
-                        {
-                            <span class="ml-1 opacity-70">@s.PRCount PR@(s.PRCount != 1 ? "s" : "")</span>
-                        }
-                    </button>
-                }
-            </div>
-
-            <!-- Season panels -->
-            @{ bool firstEventRendered = false; }
-            @for (int si = 0; si < Model.Seasons.Count; si++)
+    <section class="ct-section">
+        <div class="ct-head">
+            <h2>@Model.SeasonName, meet by meet</h2>
+            @if (Model.SeasonMeets.Any(m => m.Marks.Any(r => r.Series.Count > 0)))
             {
-                var season = Model.Seasons[si];
-                <div id="season-panel-@si" class="season-panel @(si == 0 ? "" : "hidden")" role="tabpanel" aria-labelledby="">
-                    @foreach (var env in new[] { CloverleafTrack.Models.Enums.Environment.Outdoor, CloverleafTrack.Models.Enums.Environment.Indoor })
-                    {
-                        var envGroups = season.EventGroups.Where(x => x.Environment == env).ToList();
-                        if (!envGroups.Any()) continue;
-
-                        var isOutdoor = env == CloverleafTrack.Models.Enums.Environment.Outdoor;
-                        var envLabel = isOutdoor ? "Outdoor" : "Indoor";
-                        var envHeadClass = isOutdoor
-                            ? "text-amber-700 dark:text-amber-400"
-                            : "text-blue-700 dark:text-blue-400";
-                        var summaryBg = isOutdoor
-                            ? "bg-amber-50 dark:bg-amber-900/10 border-b border-amber-100 dark:border-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-900/20"
-                            : "bg-blue-50 dark:bg-blue-900/10 border-b border-blue-100 dark:border-blue-900/20 hover:bg-blue-100 dark:hover:bg-blue-900/20";
-                        var summaryText = isOutdoor
-                            ? "text-amber-900 dark:text-amber-300"
-                            : "text-blue-900 dark:text-blue-300";
-                        var arrowColor = isOutdoor
-                            ? "text-amber-400 dark:text-amber-600"
-                            : "text-blue-400 dark:text-blue-600";
-
-                        <h3 class="text-xs font-semibold uppercase tracking-wide mb-2 mt-4 first:mt-0 @envHeadClass">@envLabel</h3>
-
-                        @foreach (var eg in envGroups)
-                        {
-                            var openAttr = !firstEventRendered ? "open" : "";
-                            firstEventRendered = true;
-                            <details @openAttr class="mb-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
-                                <summary class="px-4 py-2.5 @summaryBg cursor-pointer list-none flex items-center justify-between select-none transition-colors">
-                                    <div class="flex items-center gap-2 flex-wrap">
-                                        <span class="font-medium @summaryText text-sm">@eg.EventName</span>
-                                        @if (!string.IsNullOrEmpty(eg.PersonalRecordPerformance))
-                                        {
-                                            <span class="mark text-sm @summaryText">@eg.PersonalRecordPerformance</span>
-                                            @if (eg.Performances.Any(p => p.IsPersonalBest))
-                                            {
-                                                <span class="chip-pr" @(eg.Performances.Any(p => p.IsCurrentPersonalBest) ? "" : Html.Raw("style=\"opacity:0.55\""))>PR</span>
-                                            }
-                                            @if (eg.Performances.Any(p => p.IsSchoolRecord || p.WasSchoolRecord))
-                                            {
-                                                <span class="chip-sr">SR</span>
-                                            }
-                                        }
-                                    </div>
-                                    <svg class="details-arrow w-4 h-4 @arrowColor flex-shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                                    </svg>
-                                </summary>
-
-                                <table class="w-full text-sm">
-                                    <thead>
-                                        <tr class="bg-gray-50 dark:bg-gray-700/50 text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                                            <th class="px-4 py-2 text-left font-medium">Mark</th>
-                                            <th class="px-4 py-2 text-left font-medium hidden sm:table-cell">Date</th>
-                                            <th class="px-4 py-2 text-left font-medium">Meet</th>
-                                            <th class="px-4 py-2 text-right font-medium">Δ</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
-                                        @foreach (var perf in eg.Performances)
-                                        {
-                                            double? gap = null;
-                                            if (eg.PersonalRecordRawValue.HasValue && perf.RawValue.HasValue)
-                                            {
-                                                gap = eg.IsFieldEvent
-                                                    ? eg.PersonalRecordRawValue.Value - perf.RawValue.Value
-                                                    : perf.RawValue.Value - eg.PersonalRecordRawValue.Value;
-                                            }
-                                            var tRowClass = perf.IsSchoolRecord ? "row-sr" : (perf.IsCurrentPersonalBest ? "row-pr" : "");
-
-                                            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50 @tRowClass">
-                                                <td class="px-4 py-2.5">
-                                                    <div class="flex items-center gap-1.5 flex-wrap">
-                                                        @if (perf.HasMark) { <span class="mark font-bold text-gray-900 dark:text-gray-100">@perf.Performance</span> } else { <span class="chip-nomark" title="@perf.ResultDescription">@perf.Performance</span> }
-                                                        @if (perf.IsSchoolRecord) { <span class="chip-sr">SR</span> }
-                                                        else if (perf.WasSchoolRecord) { <span class="chip-sr" style="opacity:0.55" title="Broke the school record when it was set">SR</span> }
-                                                        @if (perf.IsPersonalBest) { <span class="chip-pr" @(perf.IsCurrentPersonalBest ? "" : Html.Raw("style=\"opacity:0.55\"")) title="@(perf.PreviousBest != null ? $"Personal best when set (previous best {perf.PreviousBest})" : "First recorded mark in this event")">PR</span> }
-                                                        @if (perf.AllTimeRank.HasValue && perf.AllTimeRank <= 10)
-                                                        {
-                                                            <span class="chip-rank">#@perf.AllTimeRank</span>
-                                                        }
-                                                    </div>
-                                                    @if (perf.IsRelay)
-                                                    {
-                                                        <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
-                                                            @for (int mi = 0; mi < perf.RelayMembers.Length; mi++)
-                                                            {
-                                                                var member = perf.RelayMembers[mi];
-                                                                var parts = member.Trim().Split(' ');
-                                                                var rmSlug = parts.Length >= 2
-                                                                    ? new SlugHelper().GenerateSlug($"{parts[0]}-{parts[1]}")
-                                                                    : new SlugHelper().GenerateSlug(member);
-                                                                <a asp-controller="Roster" asp-action="Details" asp-route-slug="@rmSlug" class="underline hover:text-gray-700 dark:hover:text-gray-200">@member</a>@if (mi < perf.RelayMembers.Length - 1) { <span> / </span> }
-                                                            }
-                                                        </div>
-                                                    }
-                                                    @await Html.PartialAsync("_BarLadder", perf.BarSeries)
-@await Html.PartialAsync("_AttemptSeriesExpanded", perf.AttemptSeries)
-@await Html.PartialAsync("_RoundStrip", perf.RoundSeries, new ViewDataDictionary(ViewData) { { "Compact", true } })
-                                                </td>
-                                                <td class="px-4 py-2.5 text-gray-500 dark:text-gray-400 hidden sm:table-cell">@perf.Date.ToString("MMM d")</td>
-                                                <td class="px-4 py-2.5 text-gray-700 dark:text-gray-300">
-                                                    @{ var h = new SlugHelper(); var ms = h.GenerateSlug(perf.MeetName); }
-                                                    <a asp-controller="Meets" asp-action="Details" asp-route-slug="@ms" class="underline hover:text-ctf-darkaccent dark:hover:text-ctf-accent block truncate max-w-[200px]">@perf.MeetName</a>
-                                                </td>
-                                                <td class="px-4 py-2.5 text-right tabular-nums">
-                                                    @if (gap.HasValue && gap.Value > 0.001)
-                                                    {
-                                                        <span class="text-xs text-gray-400 dark:text-gray-500">@(eg.IsFieldEvent ? "-" : "+")@FormatImprovement(gap.Value, eg.IsFieldEvent)</span>
-                                                    }
-                                                </td>
-                                            </tr>
-                                        }
-                                    </tbody>
-                                </table>
-                            </details>
-                        }
-                    }
-                </div>
+                <p>Series, heights and rounds are shown where they’re on file.@(Model.SeasonHasUnrecordedAttempts ? " A dash is an attempt whose mark wasn’t recorded." : "")</p>
             }
-        </section>
-    }
+        </div>
+        <ul class="ct-card ct-rows ct-meets" aria-label="@Model.SeasonName, meet by meet">
+            @foreach (var meet in Model.SeasonMeets)
+            {
+                <li><a href="/meets/@meet.Slug">
+                    <span class="ct-meet">
+                        <span class="ct-meet-name"><b>@meet.Name</b><small>@meet.When@(meet.IsIndoor ? ", indoor" : "")</small></span>
+                        <span class="ct-marks">
+                            @foreach (var r in meet.Marks)
+                            {
+                                <span><small class="@(r.IsBest || r.IsSchoolRecord ? "ct-good" : null)">@r.EventLabel@(r.IsSchoolRecord ? ", record" : r.IsBest ? ", best" : "")</small><b title="@r.NoMarkReason">@r.Mark</b></span>
+                            }
+                        </span>
+                        @foreach (var r in meet.Marks.Where(r => r.Series.Count > 0))
+                        {
+                            <span class="ct-series">
+                                <small>@r.EventLabel</small>
+                                <span class="@(r.SeriesIsAttempts ? "ct-attempts" : "ct-rounds")">
+                                    @foreach (var item in r.Series)
+                                    {
+                                        <i class="@(item.IsBest ? "ct-hi" : item.IsUnrecorded ? "ct-nr" : null)">@if (item.IsUnrecorded) { <span aria-hidden="true">–</span><span class="sr-only">Mark not recorded</span> } else { @item.Text }</i>
+                                    }
+                                </span>
+                            </span>
+                        }
+                    </span>
+                    <svg class="ct-chevron" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9.500 6 6 6-6 6"/></svg>
+                </a></li>
+            }
+        </ul>
+    </section>
 
-</div>
-
-@functions {
-    static string FormatImprovement(double delta, bool isField)
-    {
-        if (isField)
-        {
-            int totalInches = (int)Math.Round(delta);
-            int feet = totalInches / 12;
-            int inches = totalInches % 12;
-            return feet > 0 ? $"{feet}' {inches}\"" : $"{inches}\"";
-        }
-        if (delta >= 60)
-        {
-            int mins = (int)(delta / 60);
-            double secs = delta % 60;
-            return $"{mins}:{secs:00.00}";
-        }
-        return delta.ToString("0.00") + "s";
-    }
+    @* The static export only finds the wrap page and its PDF through this link. *@
+    <a class="ct-row" href="@(athletePath)/wrap"><span><b>Career wrap</b><small>Highlights and biggest improvements, season by season</small></span><svg class="ct-chevron" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9.500 6 6 6-6 6"/></svg></a>
 }
 
 @section Scripts {
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        document.querySelectorAll('[data-season-target]').forEach(btn => {
-            btn.addEventListener('click', function () {
-                const targetId = this.dataset.seasonTarget;
-                document.querySelectorAll('[data-season-target]').forEach(b => {
-                    b.classList.remove('pill-tab-active');
-                    b.setAttribute('aria-selected', 'false');
-                });
-                this.classList.add('pill-tab-active');
-                this.setAttribute('aria-selected', 'true');
-                document.querySelectorAll('.season-panel').forEach(p => p.classList.add('hidden'));
-                const panel = document.getElementById(targetId);
-                if (panel) panel.classList.remove('hidden');
-            });
-        });
-    });
-</script>
+    <script src="~/js/progress.js" asp-append-version="true" defer></script>
 }

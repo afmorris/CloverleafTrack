@@ -13,7 +13,9 @@ public class SeasonWrapServiceTests
 {
     private static Season S(int id, string name, int year) => new() { Id = id, Name = name, StartDate = new DateTime(year, 12, 1), EndDate = new DateTime(year + 1, 6, 30) };
 
-    private static SeasonWrapService Service(List<Season> seasons, params int[] seasonsWithMarks)
+    private static SeasonWrapService Service(List<Season> seasons, params int[] seasonsWithMarks) => Service(seasons, null, null, seasonsWithMarks);
+
+    private static SeasonWrapService Service(List<Season> seasons, MeetsIndexViewModel? index, List<SeasonWrapMarkDto>? marks, int[] seasonsWithMarks)
     {
         var seasonRepo = new Mock<ISeasonRepository>();
         seasonRepo.Setup(r => r.GetAllAsync()).ReturnsAsync(seasons);
@@ -21,13 +23,29 @@ public class SeasonWrapServiceTests
 
         var wrapRepo = new Mock<ISeasonWrapRepository>();
         wrapRepo.Setup(r => r.GetSeasonIdsWithMarksAsync()).ReturnsAsync(seasonsWithMarks.ToList());
-        wrapRepo.Setup(r => r.GetMarksAsync(It.IsAny<int>())).ReturnsAsync(new List<SeasonWrapMarkDto>());
+        wrapRepo.Setup(r => r.GetMarksAsync(It.IsAny<int>())).ReturnsAsync(marks ?? new List<SeasonWrapMarkDto>());
         wrapRepo.Setup(r => r.GetPriorBestsAsync(It.IsAny<int>(), It.IsAny<DateTime>())).ReturnsAsync(new List<SeasonWrapPriorBestDto>());
         wrapRepo.Setup(r => r.GetTeamResultsAsync(It.IsAny<int>())).ReturnsAsync(new List<SeasonWrapTeamResultDto>());
 
         var meets = new Mock<IMeetService>();
         meets.Setup(m => m.GetMeetScoresAsync()).ReturnsAsync(new Dictionary<int, MeetScoreViewModel>());
-        return new SeasonWrapService(seasonRepo.Object, wrapRepo.Object, meets.Object, Mock.Of<IScoringService>(), Mock.Of<ISeasonSummaryRepository>());
+        meets.Setup(m => m.GetMeetsIndexAsync()).ReturnsAsync(index ?? new MeetsIndexViewModel());
+        return new SeasonWrapService(seasonRepo.Object, wrapRepo.Object, meets.Object, Mock.Of<IScoringService>(), Mock.Of<ISeasonSummaryRepository>(), Mock.Of<IHomeRepository>());
+    }
+
+    [Fact]
+    public async Task A_meet_without_marks_still_counts_and_a_finished_season_is_over()
+    {
+        var index = new MeetsIndexViewModel { Seasons = [new() { SeasonName = "2022-2023", Meets = [new() { Date = new DateTime(2023, 4, 1), PerformanceCount = 1 }, new() { Date = new DateTime(2023, 4, 2) }] }] };
+        var marks = new List<SeasonWrapMarkDto> { new() { AthleteId = 1, AthleteFirstName = "A", AthleteLastName = "B", TimeSeconds = 12, MeetId = 1, MeetDate = new DateTime(2023, 4, 1) } };
+
+        index.Seasons[0].EndDate = new DateTime(2023, 6, 30);
+        var season = S(1, "2022-2023", 2022);
+        season.IsCurrentSeason = true;
+
+        var wrap = (await Service([season], index, marks, [1]).GetSeasonWrapAsync("2022-2023"))!;
+        wrap.Meets.Should().Be(2);
+        wrap.InProgress.Should().BeFalse("it ended, even if no newer season has been set up");
     }
 
     [Fact]

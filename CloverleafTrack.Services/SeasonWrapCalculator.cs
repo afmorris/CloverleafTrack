@@ -45,10 +45,11 @@ public static class SeasonWrapCalculator
 
         vm.Meets = marks.Select(m => m.MeetId).Distinct().Count();
         vm.Results = marks.Count;
-        vm.AthletesCompeted = individual.Select(m => m.AthleteId!.Value).Distinct().Count();
+        // By name, so someone who only ran relays counts too: the relay lineups come as names.
+        vm.AthletesCompeted = individual.Select(Name).Concat(marks.SelectMany(Lineup)).Distinct().Count();
         vm.PRs = individual.Count(m => m.PRAtTime);
         vm.AthletesWithPRs = individual.Where(m => m.PRAtTime).Select(m => m.AthleteId!.Value).Distinct().Count();
-        vm.SchoolRecordBreaks = marks.Count(m => m.SRAtTime);
+        vm.SchoolRecordBreaks = marks.Count(m => m.BrokeRecord);
         vm.TopTenMarks = marks.Count(m => m.AllTimeRank is <= 10);
 
         vm.SchoolRecords = SchoolRecords(marks);
@@ -89,6 +90,8 @@ public static class SeasonWrapCalculator
 
     private static string Name(SeasonWrapMarkDto m) => $"{m.AthleteFirstName} {m.AthleteLastName}".Trim();
 
+    private static string[] Lineup(SeasonWrapMarkDto m) => (m.RelayAthletes ?? "").Split("|~|", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
     private static WrapPerson Person(string name) => new() { Name = name, Slug = Slugs.GenerateSlug(name) };
 
     private static WrapPerson Person(SeasonWrapMarkDto m) => Person(Name(m));
@@ -105,10 +108,13 @@ public static class SeasonWrapCalculator
                 var best = g.OrderByDescending(Score).ThenBy(m => m.MeetDate).First();
                 var holders = best.AthleteId.HasValue
                     ? new List<WrapPerson> { Person(best) }
-                    : (best.RelayAthletes ?? "").Split("|~|", StringSplitOptions.RemoveEmptyEntries).Select(Person).ToList();
+                    : Lineup(best).Select(Person).ToList();
                 return new WrapSchoolRecord
                 {
                     EventLabel = EventLabel(best),
+                    EventKey = best.EventKey,
+                    EventName = best.EventName,
+                    IsRelay = !best.AthleteId.HasValue,
                     Gender = best.EventGender,
                     Environment = best.Environment,
                     Holders = holders,
@@ -116,7 +122,7 @@ public static class SeasonWrapCalculator
                     MeetName = best.MeetName,
                     MeetSlug = MeetSlug(best.MeetName),
                     Date = best.MeetDate,
-                    TimesBroken = g.Count(),
+                    TimesBroken = g.Count(m => m.BrokeRecord),
                     StillRecord = best.AllTimeRank == 1
                 };
             })
@@ -210,6 +216,11 @@ public static class SeasonWrapCalculator
                 Before = Format(field ? null : before, field ? before : null),
                 After = Mark(best),
                 Change = field ? $"+{Format(null, diff)}" : $"-{diff:0.00}s",
+                EventName = best.EventName,
+                Gender = best.EventGender,
+                Environment = best.Environment,
+                IsField = field,
+                Difference = diff,
                 Percent = Math.Round(percent, 1)
             }));
         }

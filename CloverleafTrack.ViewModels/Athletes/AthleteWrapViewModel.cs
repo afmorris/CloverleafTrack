@@ -1,4 +1,5 @@
 using CloverleafTrack.Models.Enums;
+using Environment = CloverleafTrack.Models.Enums.Environment;
 
 namespace CloverleafTrack.ViewModels.Athletes;
 
@@ -22,7 +23,7 @@ public class AthleteWrapViewModel
     public int Meets { get; set; }
     /// <summary>Marks only (no NM / NH / DNF / DQ rows).</summary>
     public int Results { get; set; }
-    /// <summary>Genuine improvements: a mark that beat an earlier mark by the athlete. A first-ever mark in an event is not counted here.</summary>
+    /// <summary>Individual marks that were the athlete's best when set, a first mark in an event included: the athlete page's number.</summary>
     public int PRs { get; set; }
     /// <summary>Events in which the athlete holds the school record today (all-time rank 1; relays count).</summary>
     public int SchoolRecords { get; set; }
@@ -32,13 +33,15 @@ public class AthleteWrapViewModel
     /// <summary>Seasons that predate full results (scoring-only data), so earlier marks and PR counts can be incomplete.</summary>
     public bool HasPartialSeasons { get; set; }
 
+    /// <summary>False when the whole career predates full results: nearly every mark would look like a personal record.</summary>
+    public bool CountsPersonalRecords => SeasonRows.Any(s => !s.IsPartial);
+
     public string? SummaryText { get; set; }
     public string? SummaryHtml { get; set; }
 
     public List<AthleteWrapImprovement> Improvements { get; set; } = new();
     public List<AthleteWrapBest> Bests { get; set; } = new();
     public List<AthleteWrapSeason> SeasonRows { get; set; } = new();
-    public List<CareerChartViewModel> CareerCharts { get; set; } = new();
 
     public string Url => $"/roster/{Slug}/wrap";
     public string PdfUrl => $"/roster/{Slug}/wrap.pdf";
@@ -47,6 +50,12 @@ public class AthleteWrapViewModel
 /// <summary>First recorded mark to best mark in one individual event.</summary>
 public class AthleteWrapImprovement
 {
+    public string EventName { get; set; } = string.Empty;
+    public string EventKey { get; set; } = string.Empty;
+    public Environment Environment { get; set; }
+    public bool IsField { get; set; }
+    /// <summary>Seconds or inches, always positive.</summary>
+    public double Gain { get; set; }
     public string EventLabel { get; set; } = string.Empty;
     public string First { get; set; } = string.Empty;
     public string Best { get; set; } = string.Empty;
@@ -74,7 +83,11 @@ public class AthleteWrapSeason
     public string Name { get; set; } = string.Empty;
     public string? Class { get; set; }
     public int Events { get; set; }
+    public int Meets { get; set; }
+    /// <summary>Before 2020-21, when only some results were kept.</summary>
+    public bool IsPartial { get; set; }
     public int Results { get; set; }
     public int PRs { get; set; }
+    /// <summary>Events in which the school record was set that season, even if it has been broken since.</summary>
     public int SchoolRecords { get; set; }
 }

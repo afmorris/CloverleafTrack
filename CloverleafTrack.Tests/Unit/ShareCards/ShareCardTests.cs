@@ -115,14 +115,10 @@ public class ShareCardTests
     [Fact]
     public void Event_shows_the_current_record_with_relay_members_joined()
     {
-        var card = ShareCardFactory.ForEvent(new LeaderboardDetailsViewModel
+        var card = ShareCardFactory.ForEvent(new EventPageViewModel
         {
             EventName = "4x100", Gender = Gender.Female, Environment = Environment.Outdoor,
-            SchoolRecordProgression =
-            [
-                new() { AthleteName = "A B|~|C D", Performance = "49.10", MeetDate = new DateTime(2024, 5, 1), IsCurrentRecord = true },
-                new() { AthleteName = "E F", Performance = "50.00", MeetDate = new DateTime(2020, 5, 1) }
-            ]
+            Record = new() { Holders = ["A B", "C D"], Mark = "49.10", Year = 2024 }
         });
 
         card.Subtitle.Should().Be("Girls  ·  Outdoor");

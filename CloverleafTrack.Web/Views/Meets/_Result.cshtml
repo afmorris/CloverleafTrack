@@ -1,0 +1,26 @@
+@model MeetResultViewModel
+<li>
+    <span class="ct-who">
+        <b>@if (Model.People.Count == 0) { <text>Names not on file</text> }
+        @for (var i = 0; i < Model.People.Count; i++) {<text>@(i == 0 ? "" : ", ")</text><a href="/roster/@Model.People[i].Slug">@Model.People[i].Name</a>}</b>
+        <small><a href="@Model.EventHref">@Model.Event</a>@(Model.Detail == null ? "" : $", {Model.Detail}")</small>
+    </span>
+    <span class="ct-mark">
+        <b class="@(Model.HasMark ? null : "ct-none")">@Model.Mark</b>
+        @if (Model.Achievement != null || Model.Place != null)
+        {
+            <small>@if (Model.Achievement != null) {<span class="ct-good">@Model.Achievement</span>}@(Model.Achievement != null && Model.Place != null ? ", " : "")@Model.Place</small>
+        }
+    </span>
+    @if (Model.Series.Count > 0)
+    {
+        <span class="ct-series">
+            <span class="@(Model.SeriesIsAttempts ? "ct-attempts" : "ct-rounds")">
+                @foreach (var item in Model.Series)
+                {
+                    <i class="@(item.IsBest ? "ct-hi" : item.IsUnrecorded ? "ct-nr" : null)">@if (item.IsUnrecorded) { <span aria-hidden="true">–</span><span class="sr-only">Mark not recorded</span> } else { @item.Text }</i>
+                }
+            </span>
+        </span>
+    }
+</li>

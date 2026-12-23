@@ -15,6 +15,7 @@ public class SeasonWrapMarkDto
     public string? RelayAthletes { get; set; }
     public int EventId { get; set; }
     public string EventName { get; set; } = string.Empty;
+    public string EventKey { get; set; } = string.Empty;
     public Gender EventGender { get; set; }
     public Environment Environment { get; set; }
     public EventType EventType { get; set; }
@@ -23,6 +24,8 @@ public class SeasonWrapMarkDto
     public bool PRAtTime { get; set; }
     public double? PreviousBest { get; set; }
     public bool SRAtTime { get; set; }
+    /// <summary>A school record that beat an earlier one. False for an event's first mark on file, which is a record too.</summary>
+    public bool BrokeRecord { get; set; }
     /// <summary>Current all-time rank (Leaderboards), not rank at the time.</summary>
     public int? AllTimeRank { get; set; }
     public byte? Percentile { get; set; }
@@ -39,6 +42,16 @@ public class SeasonWrapPriorBestDto
     public int EventId { get; set; }
     public double? BestTime { get; set; }
     public double? BestDistance { get; set; }
+}
+
+/// <summary>A place in a whole meet.</summary>
+public class SeasonPlaceDto
+{
+    public string MeetName { get; set; } = string.Empty;
+    public string EventName { get; set; } = string.Empty;
+    public Gender Gender { get; set; }
+    public Environment Environment { get; set; }
+    public int Place { get; set; }
 }
 
 public class SeasonWrapTeamResultDto

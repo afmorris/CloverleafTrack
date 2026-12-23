@@ -29,6 +29,7 @@ public class Meet
     public List<MeetParticipant> Participants { get; set; } = new();
     public ScoringTemplate? ScoringTemplate { get; set; }
 
+    public int PerformanceCount { get; set; }
     public int PRCount { get; set; }
     public int SchoolRecordCount { get; set; }
     public string? EntryNotes { get; set; } = string.Empty;

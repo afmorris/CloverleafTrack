@@ -3,14 +3,13 @@
 
 @{
     ViewData["Title"] = "Cloverleaf Track & Field";
-
-        var homeDescription = CloverleafTrack.Web.Utilities.SeoHelper.Truncate(
-        $"Cloverleaf Colts track & field — {Model.ActiveAthletes} active athletes, {Model.TotalPRsThisSeason} PRs and {Model.SchoolRecordsBroken} school records this season. All-time leaderboards, meet results, and career pages.");
+    ViewData["Redesigned"] = true;
+    ViewData["MainClass"] = "ct-home";
 
     ViewData["Seo"] = new SeoMetadataViewModel
     {
         ImagePath = "/cards/home.png",
-        Description = homeDescription,
+        Description = Model.Description,
         CanonicalPath = "/",
         OgType = "website",
         Breadcrumbs = new List<SeoBreadcrumbViewModel>
@@ -22,23 +21,105 @@
             CloverleafTrack.Web.Utilities.SeoHelper.BuildOrganizationJsonLd(SeoUrls.BaseUrl)
         }
     };
+
+    // Two lists side by side on a wide screen, one after the other on a phone.
+    IEnumerable<List<T>> Halves<T>(List<T> rows) => rows.Chunk(Math.Max(1, (rows.Count + 1) / 2)).Select(c => c.ToList());
 }
 
-<div class="max-w-4xl mx-auto px-4 sm:px-6">
+<header>
+    <h1>@Model.Heading</h1>
+    @if (Model.Lede != null) { <p class="ct-lede">@Model.Lede</p> }
+    @if (Model.ActionHref != null) { <a class="ct-button ct-go" href="@Model.ActionHref">@Model.ActionText</a> }
+</header>
 
-    @* 1. Latest meet header + impact strip *@
-    @await Html.PartialAsync("_HomePageLatestMeetImpactCard", Model)
+@if (Model.Counts.Count > 0)
+{
+    <section aria-label="@(Model.CountsTitle ?? "The meet in numbers")">
+        <div class="ct-card ct-pad ct-hero ct-banner">
+            @foreach (var count in Model.Counts) { <div><b class="@(count.IsRecord ? "ct-record" : null)">@count.Number</b><span>@count.Label</span></div> }
+        </div>
+    </section>
+}
 
-    @* 2. Highlights digest *@
-    @await Html.PartialAsync("_HomePageHighlightsDigest", Model)
+@if (Model.Best.Count > 0)
+{
+    <section class="ct-section">
+        <div class="ct-title ct-sub"><h2>Best of the day</h2></div>
+        <ul class="ct-card ct-results" aria-label="Best of the day">
+            @foreach (var row in Model.Best) { @await Html.PartialAsync("~/Views/Meets/_Result.cshtml", row) }
+        </ul>
+    </section>
+}
 
-    @* 3. On This Day (slim line) *@
-    @await Html.PartialAsync("_HomePageOnThisDayCard", Model)
+@if (Model.PersonalRecords.Count > 0)
+{
+    <section class="ct-section">
+        <div class="ct-title ct-sub">
+            <div>
+                <h2>@(Model.Best.Count > 0 ? "More new personal records" : "New personal records")</h2>
+                @if (Model.PersonalRecordsNote != null) { <p>@Model.PersonalRecordsNote</p> }
+            </div>
+        </div>
+        <div class="ct-pair">
+            @foreach (var half in Halves(Model.PersonalRecords))
+            {
+                <ul class="ct-card ct-results" aria-label="New personal records">
+                    @foreach (var row in half) { @await Html.PartialAsync("~/Views/Meets/_Result.cshtml", row) }
+                </ul>
+            }
+        </div>
+    </section>
+}
 
-    @* 4. Season strip *@
-    @await Html.PartialAsync("_HomePageSeasonAtAGlanceCard", Model)
+@if (Model.Upcoming.Count > 0)
+{
+    <section class="ct-section">
+        <div class="ct-title ct-sub">
+            <div><h2>@(Model.Upcoming.Count == 1 ? "Next meet" : "Next meets")</h2></div>
+            <a class="ct-button" href="/meets">All meets</a>
+        </div>
+        <ul class="ct-card ct-rows" aria-label="Next meets">
+            @foreach (var meet in Model.Upcoming)
+            {
+                <li><a href="/meets/@meet.Slug"><span class="ct-who"><b>@meet.Name</b><small>@meet.Detail</small></span><svg class="ct-chevron" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9.500 6 6 6-6 6"/></svg></a></li>
+            }
+        </ul>
+    </section>
+}
 
-    @* 5. Upcoming meets *@
-    @await Html.PartialAsync("_HomePageUpcomingMeets", Model)
+@if (Model.Records.Count > 0)
+{
+    <section class="ct-section">
+        <div class="ct-title ct-sub">
+            <div>
+                <h2>@Model.RecordsTitle</h2>
+                @if (Model.RecordsNote != null) { <p>@Model.RecordsNote</p> }
+            </div>
+            <a class="ct-button" href="/events">All records</a>
+        </div>
+        <ul class="ct-card ct-rows ct-first-three" aria-label="@Model.RecordsTitle">
+            @foreach (var row in Model.Records) { @await Html.PartialAsync("_Row", row) }
+        </ul>
+    </section>
+}
 
-</div>
+@if (Model.Returning.Count > 0)
+{
+    <section class="ct-section">
+        <div class="ct-title ct-sub">
+            <div>
+                <h2>Back this year</h2>
+                <p>Returning athletes in the all-time top 10, and record relay teams with everyone back.</p>
+            </div>
+            <a class="ct-button" href="/roster">All athletes</a>
+        </div>
+        <div class="ct-pair ct-first-list">
+            @foreach (var half in Halves(Model.Returning))
+            {
+                <ul class="ct-card ct-rows" aria-label="Back this year">
+                    @foreach (var row in half) { @await Html.PartialAsync("_Row", row) }
+                </ul>
+            }
+        </div>
+    </section>
+}

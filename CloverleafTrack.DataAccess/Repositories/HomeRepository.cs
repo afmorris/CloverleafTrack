@@ -1,339 +1,131 @@
 using CloverleafTrack.DataAccess.Dtos;
 using CloverleafTrack.DataAccess.Interfaces;
-using CloverleafTrack.Models.Enums;
 using Dapper;
-using Environment = CloverleafTrack.Models.Enums.Environment;
 
 namespace CloverleafTrack.DataAccess.Repositories;
 
 public class HomeRepository(IDbConnectionFactory connectionFactory) : IHomeRepository
 {
-    public async Task<HomePageStatsDto> GetHomePageStatsAsync(int currentSeasonId)
+    public async Task<List<LatestMeetDto>> GetLatestMeetsAsync(DateTime today)
     {
         using var connection = connectionFactory.CreateConnection();
-
+        // EntryStatus 3 is "complete": a meet that is still being typed in would headline with half its results.
         const string sql = """
-                           SELECT 
-                               (SELECT COUNT(*) FROM Performances p
-                                INNER JOIN Meets m ON m.Id = p.MeetId
-                                WHERE m.SeasonId = @SeasonId AND p.PRAtTime = 1) AS TotalPRsThisSeason,
-                               
-                               (SELECT COUNT(*) FROM Performances p
-                                INNER JOIN Meets m ON m.Id = p.MeetId
-                                WHERE m.SeasonId = @SeasonId AND p.SRAtTime = 1) AS SchoolRecordsBroken,
-                               
-                               (SELECT COUNT(*) FROM Athletes WHERE IsActive = 1) AS ActiveAthletes,
-                               
-                               (SELECT COUNT(*) FROM Meets WHERE SeasonId = @SeasonId AND EntryStatus = 3) AS MeetsCompleted,
-                               
-                               (SELECT COUNT(*) FROM Meets WHERE SeasonId = @SeasonId) AS TotalMeetsThisSeason
-                           """;
-
-        return await connection.QueryFirstAsync<HomePageStatsDto>(sql, new { SeasonId = currentSeasonId });
-    }
-
-    public async Task<LatestMeetImpactDto?> GetLatestCompletedMeetImpactAsync(int currentSeasonId)
-    {
-        using var connection = connectionFactory.CreateConnection();
-
-        const string sql = """
-                           WITH LatestMeet AS (
-                               SELECT TOP 1
-                                   m.Id,
-                                   m.Name,
-                                   m.Date,
-                                   m.Environment,
-                                   m.LocationId
-                               FROM Meets m
-                               WHERE m.SeasonId = @SeasonId
-                                 AND m.EntryStatus = 3
-                               ORDER BY m.Date DESC, m.Id DESC
-                           )
-                           SELECT
-                               lm.Name AS MeetName,
-                               lm.Date,
-                               lm.Environment,
-                               COALESCE(l.Name, '') AS LocationName,
-                               COALESCE(l.City, '') AS LocationCity,
-                               COALESCE(l.State, '') AS LocationState,
-                               (SELECT COUNT(*)
-                                FROM Performances p
-                                WHERE p.MeetId = lm.Id AND p.ResultStatus = 0) AS TotalPerformances,
-                               (SELECT COUNT(*)
-                                FROM Performances p
-                                WHERE p.MeetId = lm.Id
-                                  AND p.PRAtTime = 1) AS TotalPRs,
-                               (SELECT COUNT(*)
-                                FROM Performances p
-                                WHERE p.MeetId = lm.Id AND p.SRAtTime = 1) AS TotalSchoolRecords,
-                               (SELECT COUNT(DISTINCT p.Id)
-                                FROM Performances p
-                                INNER JOIN Leaderboards lb ON lb.PerformanceId = p.Id AND lb.Rank <= 10
-                                WHERE p.MeetId = lm.Id) AS TopTenAllTimeMarks,
+                           SELECT TOP 5
+                               m.Id,
+                               m.Name,
+                               m.Date,
+                               s.Name AS SeasonName,
                                (SELECT COUNT(*)
                                 FROM (
                                     SELECT p.AthleteId
                                     FROM Performances p
-                                    WHERE p.MeetId = lm.Id
-                                      AND p.AthleteId IS NOT NULL
+                                    INNER JOIN Meets sm ON sm.Id = p.MeetId
+                                    WHERE sm.SeasonId = m.SeasonId AND p.AthleteId IS NOT NULL
                                     UNION
                                     SELECT pa.AthleteId
                                     FROM Performances p
+                                    INNER JOIN Meets sm ON sm.Id = p.MeetId
                                     INNER JOIN PerformanceAthletes pa ON pa.PerformanceId = p.Id
-                                    WHERE p.MeetId = lm.Id
-                                ) athletes) AS UniqueAthletes
-                           FROM LatestMeet lm
-                           LEFT JOIN Locations l ON l.Id = lm.LocationId
+                                    WHERE sm.SeasonId = m.SeasonId
+                                ) athletes) AS SeasonAthletes,
+                               CAST(CASE WHEN EXISTS (SELECT 1 FROM Performances p WHERE p.MeetId = m.Id AND p.SRAtTime = 1) THEN 1 ELSE 0 END AS bit) AS HasRecord,
+                               CAST(CASE WHEN EXISTS (SELECT 1 FROM Performances p INNER JOIN Leaderboards lb ON lb.PerformanceId = p.Id WHERE p.MeetId = m.Id AND lb.Rank <= 10) THEN 1 ELSE 0 END AS bit) AS HasTopTen,
+                               CAST(CASE WHEN EXISTS (SELECT 1 FROM Performances p WHERE p.MeetId = m.Id AND p.PersonalBest = 1) THEN 1 ELSE 0 END AS bit) AS HasPersonalRecord
+                           FROM Meets m
+                           INNER JOIN Seasons s ON s.Id = m.SeasonId
+                           WHERE m.EntryStatus = 3
+                             AND m.Date < DATEADD(day, 1, @Today)
+                             AND EXISTS (SELECT 1 FROM Performances p WHERE p.MeetId = m.Id)
+                           ORDER BY m.Date DESC, m.Id DESC
                            """;
-
-        return await connection.QueryFirstOrDefaultAsync<LatestMeetImpactDto>(sql, new { SeasonId = currentSeasonId });
+        return (await connection.QueryAsync<LatestMeetDto>(sql, new { Today = today.Date })).ToList();
     }
 
-    public async Task<OnThisDayDto?> GetPerformanceOnThisDayAsync(int month, int day)
+    public async Task<List<RecordBreakDto>> GetRecordBreaksAsync(string seasonName)
     {
         using var connection = connectionFactory.CreateConnection();
-
         const string sql = """
-                           SELECT TOP 1
+                           SELECT
+                               m.Id AS MeetId,
+                               m.Name AS MeetName,
+                               m.Date AS MeetDate,
+                               e.Id AS EventId,
                                e.Name AS EventName,
+                               e.EventKey,
+                               e.EventType,
+                               e.EventCategory,
+                               e.Environment,
+                               e.Gender,
                                p.TimeSeconds,
                                p.DistanceInches,
-                               a.FirstName AS AthleteFirstName,
-                               a.LastName AS AthleteLastName,
-                               m.Name AS MeetName,
-                               m.Environment AS MeetEnvironment,
-                               m.Date,
-                               CASE WHEN (SELECT MIN(lb.Rank) FROM Leaderboards lb WHERE lb.PerformanceId = p.Id) = 1 THEN CAST(1 AS BIT) ELSE CAST(0 AS BIT) END AS IsSchoolRecord,
-                               (SELECT MIN(lb.Rank) FROM Leaderboards lb WHERE lb.PerformanceId = p.Id) AS AllTimeRank
+                               a.FirstName + ' ' + a.LastName AS AthleteName,
+                               (SELECT STRING_AGG(ra.FirstName + ' ' + ra.LastName, '|~|') WITHIN GROUP (ORDER BY pa.Id)
+                                FROM PerformanceAthletes pa
+                                INNER JOIN Athletes ra ON ra.Id = pa.AthleteId
+                                WHERE pa.PerformanceId = p.Id) AS RelayNames,
+                               (SELECT MAX(pl.Place)
+                                FROM MeetPlacings pl
+                                WHERE pl.PerformanceId = p.Id
+                                HAVING COUNT(*) = 1 AND MAX(pl.MeetParticipantId) IS NULL) AS Place,
+                               old.TimeSeconds AS OldTimeSeconds,
+                               old.DistanceInches AS OldDistanceInches,
+                               old.Date AS OldDate
                            FROM Performances p
-                           INNER JOIN Events e ON e.Id = p.EventId
-                           INNER JOIN Athletes a ON a.Id = p.AthleteId
                            INNER JOIN Meets m ON m.Id = p.MeetId
-                           WHERE MONTH(m.Date) = @Month AND DAY(m.Date) = @Day
-                             AND p.ResultStatus = 0
-                           ORDER BY
-                               CASE WHEN (SELECT MIN(lb.Rank) FROM Leaderboards lb WHERE lb.PerformanceId = p.Id) = 1 THEN 0 ELSE 1 END,
-                               CASE WHEN (SELECT MIN(lb.Rank) FROM Leaderboards lb WHERE lb.PerformanceId = p.Id) <= 3 THEN 0 ELSE 1 END,
-                               m.Date DESC
+                           INNER JOIN Seasons s ON s.Id = m.SeasonId
+                           INNER JOIN Events e ON e.Id = p.EventId
+                           LEFT JOIN Athletes a ON a.Id = p.AthleteId
+                           OUTER APPLY (
+                               SELECT TOP 1 q.TimeSeconds, q.DistanceInches, qm.Date
+                               FROM Performances q
+                               INNER JOIN Meets qm ON qm.Id = q.MeetId
+                               WHERE q.EventId = p.EventId AND q.ResultStatus = 0 AND qm.Date < m.Date
+                               ORDER BY COALESCE(q.TimeSeconds, -q.DistanceInches), qm.Date
+                           ) old
+                           WHERE s.Name = @SeasonName AND p.SRAtTime = 1
+                           ORDER BY m.Date, p.Id
                            """;
-
-        return await connection.QueryFirstOrDefaultAsync<OnThisDayDto>(sql, new { Month = month, Day = day });
+        return (await connection.QueryAsync<RecordBreakDto>(sql, new { SeasonName = seasonName })).ToList();
     }
 
-    public async Task<RecentHighlightDto?> GetRecentTopPerformanceAsync(int currentSeasonId, Environment environment)
+    public async Task<List<ReturningMarkDto>> GetReturningTopTenAsync(int graduatingYear)
     {
         using var connection = connectionFactory.CreateConnection();
-
-        // Try to get a performance from the last 7 days first
-        const string recentSql = """
-                                 SELECT TOP 1
-                                     e.Name AS EventName,
-                                     e.Environment,
-                                     p.TimeSeconds,
-                                     p.DistanceInches,
-                                     a.FirstName AS AthleteFirstName,
-                                     a.LastName AS AthleteLastName,
-                                     m.Name AS MeetName,
-                                     m.Date,
-                                     p.PRAtTime AS IsPersonalBest,
-                                     CASE WHEN (SELECT MIN(lb.Rank) FROM Leaderboards lb WHERE lb.PerformanceId = p.Id) = 1 THEN CAST(1 AS BIT) ELSE CAST(0 AS BIT) END AS IsSchoolRecord
-                                 FROM Performances p
-                                 INNER JOIN Events e ON e.Id = p.EventId
-                                 INNER JOIN Athletes a ON a.Id = p.AthleteId
-                                 INNER JOIN Meets m ON m.Id = p.MeetId
-                                 WHERE m.SeasonId = @SeasonId
-                                   AND e.Environment = @Environment
-                                   AND m.Date >= DATEADD(day, -7, GETDATE())
-                                   AND p.ResultStatus = 0
-                                 ORDER BY
-                                     CASE WHEN (SELECT MIN(lb.Rank) FROM Leaderboards lb WHERE lb.PerformanceId = p.Id) = 1 THEN 0 ELSE 1 END,
-                                     p.PRAtTime DESC,
-                                     m.Date DESC
-                                 """;
-
-        var recent = await connection.QueryFirstOrDefaultAsync<RecentHighlightDto>(recentSql, new { SeasonId = currentSeasonId, Environment = environment });
-
-        if (recent != null)
-        {
-            return recent;
-        }
-
-        // Fall back to season best if no recent performances
-        const string seasonBestSql = """
-                                     SELECT TOP 1
-                                         e.Name AS EventName,
-                                         e.Environment,
-                                         p.TimeSeconds,
-                                         p.DistanceInches,
-                                         a.FirstName AS AthleteFirstName,
-                                         a.LastName AS AthleteLastName,
-                                         m.Name AS MeetName,
-                                         m.Date,
-                                         p.PRAtTime AS IsPersonalBest,
-                                         CAST(1 AS BIT) AS IsSchoolRecord
-                                     FROM Performances p
-                                     INNER JOIN Events e ON e.Id = p.EventId
-                                     INNER JOIN Athletes a ON a.Id = p.AthleteId
-                                     INNER JOIN Meets m ON m.Id = p.MeetId
-                                     INNER JOIN Leaderboards lb ON lb.PerformanceId = p.Id AND lb.Rank = 1
-                                     WHERE m.SeasonId = @SeasonId
-                                       AND e.Environment = @Environment
-                                     ORDER BY m.Date DESC
-                                     """;
-
-        return await connection.QueryFirstOrDefaultAsync<RecentHighlightDto>(seasonBestSql, new { SeasonId = currentSeasonId, Environment = environment });
-    }
-
-    public async Task<ImprovementDto?> GetBiggestImprovementThisSeasonAsync(int currentSeasonId, Environment environment)
-    {
-        using var connection = connectionFactory.CreateConnection();
-
         const string sql = """
-                           WITH CurrentSeasonBests AS (
-                               SELECT 
-                                   p.AthleteId,
-                                   p.EventId,
-                                   e.Name AS EventName,
-                                   e.EventType,
-                                   e.Environment,
-                                   a.FirstName AS AthleteFirstName,
-                                   a.LastName AS AthleteLastName,
-                                   MIN(p.TimeSeconds) AS BestTime,
-                                   MAX(p.DistanceInches) AS BestDistance
-                               FROM Performances p
-                               INNER JOIN Events e ON e.Id = p.EventId
-                               INNER JOIN Athletes a ON a.Id = p.AthleteId
-                               INNER JOIN Meets m ON m.Id = p.MeetId
-                               WHERE m.SeasonId = @SeasonId
-                                 AND e.Environment = @Environment
-                                 AND p.ResultStatus = 0
-                               GROUP BY p.AthleteId, p.EventId, e.Name, e.EventType, e.Environment, a.FirstName, a.LastName
-                           ),
-                           PreviousSeasonBests AS (
-                               SELECT 
-                                   p.AthleteId,
-                                   p.EventId,
-                                   MIN(p.TimeSeconds) AS BestTime,
-                                   MAX(p.DistanceInches) AS BestDistance
-                               FROM Performances p
-                               INNER JOIN Events e ON e.Id = p.EventId
-                               INNER JOIN Meets m ON m.Id = p.MeetId
-                               WHERE m.SeasonId < @SeasonId
-                                 AND e.Environment = @Environment
-                                 AND p.ResultStatus = 0
-                               GROUP BY p.AthleteId, p.EventId
-                           )
-                           SELECT TOP 1
-                               cs.EventName,
-                               cs.Environment,
-                               cs.AthleteFirstName,
-                               cs.AthleteLastName,
-                               CASE 
-                                   WHEN cs.EventType IN (0, 2) THEN ps.BestTime - cs.BestTime
-                                   ELSE cs.BestDistance - ps.BestDistance
-                               END AS ImprovementAmount,
-                               ps.BestTime AS PreviousTimeSeconds,
-                               ps.BestDistance AS PreviousDistanceInches,
-                               cs.BestTime AS CurrentTimeSeconds,
-                               cs.BestDistance AS CurrentDistanceInches
-                           FROM CurrentSeasonBests cs
-                           INNER JOIN PreviousSeasonBests ps ON ps.AthleteId = cs.AthleteId AND ps.EventId = cs.EventId
-                           WHERE 
-                               (cs.EventType IN (0, 2) AND ps.BestTime > cs.BestTime) OR
-                               (cs.EventType IN (1, 3) AND cs.BestDistance > ps.BestDistance)
-                           ORDER BY ImprovementAmount DESC
-                           """;
-
-        return await connection.QueryFirstOrDefaultAsync<ImprovementDto>(sql, new { SeasonId = currentSeasonId, Environment = environment });
-    }
-
-    public async Task<BreakoutAthleteDto?> GetBreakoutAthleteAsync(int currentSeasonId, Environment environment)
-    {
-        using var connection = connectionFactory.CreateConnection();
-
-        const string sql = """
-                           SELECT TOP 1
-                               a.FirstName,
-                               a.LastName,
+                           SELECT
+                               e.Name AS EventName,
+                               e.EventKey,
+                               e.EventType,
+                               e.Environment,
+                               e.Gender,
+                               p.TimeSeconds,
+                               p.DistanceInches,
+                               lb.Rank,
+                               (SELECT COUNT(*) FROM Performances q WHERE q.EventId = e.Id AND q.ResultStatus = 0) AS EventMarks,
+                               (SELECT COUNT(DISTINCT q.AthleteId) FROM Performances q WHERE q.EventId = e.Id AND q.ResultStatus = 0) AS EventAthletes,
+                               a.FirstName + ' ' + a.LastName AS AthleteName,
                                a.GraduationYear,
-                               COUNT(*) AS PRCount,
-                               @Environment AS Environment
-                           FROM Performances p
-                           INNER JOIN Athletes a ON a.Id = p.AthleteId
+                               (SELECT STRING_AGG(ra.FirstName + ' ' + ra.LastName, '|~|') WITHIN GROUP (ORDER BY pa.Id)
+                                FROM PerformanceAthletes pa
+                                INNER JOIN Athletes ra ON ra.Id = pa.AthleteId
+                                WHERE pa.PerformanceId = p.Id) AS RelayNames
+                           FROM Leaderboards lb
+                           INNER JOIN Performances p ON p.Id = lb.PerformanceId
                            INNER JOIN Events e ON e.Id = p.EventId
-                           INNER JOIN Meets m ON m.Id = p.MeetId
-                           WHERE m.SeasonId = @SeasonId 
-                             AND p.PRAtTime = 1
-                             AND e.Environment = @Environment
-                           GROUP BY a.Id, a.FirstName, a.LastName, a.GraduationYear
-                           ORDER BY PRCount DESC
+                           LEFT JOIN Athletes a ON a.Id = p.AthleteId
+                           WHERE lb.Rank <= 10
+                             AND (
+                                 (a.IsActive = 1 AND a.GraduationYear >= @GraduatingYear)
+                                 OR (p.AthleteId IS NULL
+                                     AND EXISTS (SELECT 1 FROM PerformanceAthletes pa WHERE pa.PerformanceId = p.Id)
+                                     AND NOT EXISTS (
+                                         SELECT 1
+                                         FROM PerformanceAthletes pa
+                                         INNER JOIN Athletes ra ON ra.Id = pa.AthleteId
+                                         WHERE pa.PerformanceId = p.Id AND (ra.IsActive = 0 OR ra.GraduationYear < @GraduatingYear)))
+                             )
                            """;
-
-        return await connection.QueryFirstOrDefaultAsync<BreakoutAthleteDto>(sql, new { SeasonId = currentSeasonId, Environment = environment });
-    }
-
-    public async Task<List<SeasonLeaderDto>> GetSeasonLeadersAsync(Gender gender, int currentSeasonId, Environment environment)
-    {
-        using var connection = connectionFactory.CreateConnection();
-
-        const string sql = """
-                           WITH RankedPerformances AS (
-                               SELECT 
-                                   e.Id AS EventId,
-                                   e.Name AS EventName,
-                                   e.EventCategorySortOrder,
-                                   e.SortOrder,
-                                   p.TimeSeconds,
-                                   p.DistanceInches,
-                                   a.FirstName AS AthleteFirstName,
-                                   a.LastName AS AthleteLastName,
-                                   lb.Rank AS AllTimeRank,
-                                   ROW_NUMBER() OVER (PARTITION BY e.Id ORDER BY lb.Rank ASC) AS EventRank
-                               FROM Performances p
-                               INNER JOIN Events e ON e.Id = p.EventId
-                               INNER JOIN Athletes a ON a.Id = p.AthleteId
-                               INNER JOIN Meets m ON m.Id = p.MeetId
-                               INNER JOIN Leaderboards lb ON lb.PerformanceId = p.Id
-                               WHERE e.Gender = @Gender
-                                 AND e.Environment = @Environment
-                                 AND m.SeasonId = @SeasonId
-                                 AND e.EventCategory IS NOT NULL
-                                 AND lb.Rank IS NOT NULL
-                           )
-                           SELECT TOP 3
-                               EventName,
-                               TimeSeconds,
-                               DistanceInches,
-                               AthleteFirstName,
-                               AthleteLastName,
-                               AllTimeRank
-                           FROM RankedPerformances
-                           WHERE EventRank = 1
-                           ORDER BY AllTimeRank ASC, EventCategorySortOrder, SortOrder
-                           """;
-
-        var results = await connection.QueryAsync<SeasonLeaderDto>(sql, new { Gender = gender, SeasonId = currentSeasonId, Environment = environment });
-        return results.ToList();
-    }
-
-    public async Task<List<UpcomingMeetDto>> GetUpcomingMeetsAsync(int count = 5)
-    {
-        using var connection = connectionFactory.CreateConnection();
-
-        const string sql = """
-                           SELECT TOP (@Count)
-                               m.Id,
-                               m.Name,
-                               m.Date,
-                               m.Environment,
-                               COALESCE(l.Name, '') AS Location
-                           FROM Meets m
-                           LEFT JOIN Locations l ON l.Id = m.LocationId
-                           WHERE m.Date > GETDATE()
-                           ORDER BY m.Date ASC
-                           """;
-
-        var results = await connection.QueryAsync<UpcomingMeetDto>(sql, new { Count = count });
-        return results.ToList();
+        return (await connection.QueryAsync<ReturningMarkDto>(sql, new { GraduatingYear = graduatingYear })).ToList();
     }
 }

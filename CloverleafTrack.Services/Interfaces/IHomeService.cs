@@ -4,5 +4,5 @@ namespace CloverleafTrack.Services.Interfaces;
 
 public interface IHomeService
 {
-    Task<HomePageViewModel> GetHomePageDataAsync();
+    Task<HomePageViewModel> GetHomePageAsync(DateTime today, DateTime? firstPractice);
 }

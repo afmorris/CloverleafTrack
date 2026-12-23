@@ -50,7 +50,7 @@ public class MeetServiceSummaryTests
 
         vm!.SummaryText.Should().Be("Grady Pamer won the boys 100M.");
         vm.SummaryHtml.Should().Contain("href=\"/roster/grady-pamer\"").And.Contain("href=\"/events/boys_outdoor_100m\"")
-            .And.Contain("hover:underline");
+            .And.Contain("class=\"ct-link\"");
     }
 
     [Fact]

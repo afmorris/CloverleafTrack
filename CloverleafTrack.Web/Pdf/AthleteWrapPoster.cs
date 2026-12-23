@@ -48,7 +48,8 @@ public static class AthleteWrapPoster
                     {
                         Tile(row, vm.Seasons == 1 ? "SEASON" : "SEASONS", vm.Seasons.ToString());
                         Tile(row, "MEETS", vm.Meets.ToString());
-                        Tile(row, "PRS", vm.PRs.ToString());
+                        if (vm.CountsPersonalRecords) Tile(row, "PRS", vm.PRs.ToString());
+                        else Tile(row, "MARKS", vm.Results.ToString());
                         Tile(row, "SCHOOL RECORDS", vm.SchoolRecords.ToString());
                     });
 
@@ -104,7 +105,7 @@ public static class AthleteWrapPoster
                                         c.Item().Row(rr =>
                                         {
                                             rr.RelativeItem().Text(s.Name).SemiBold();
-                                            rr.AutoItem().Text($"{s.PRs} PRs").Bold();
+                                            if (!s.IsPartial) rr.AutoItem().Text(s.PRs == 1 ? "1 PR" : $"{s.PRs} PRs").Bold();
                                         });
                                         c.Item().Text($"{s.Class}  ·  {s.Events} events  ·  {s.Results} marks" + (s.SchoolRecords > 0 ? $"  ·  {s.SchoolRecords} SR" : "")).FontSize(11).FontColor(Muted);
                                     });

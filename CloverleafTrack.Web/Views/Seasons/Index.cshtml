@@ -1,51 +1,65 @@
-﻿@using CloverleafTrack.ViewModels.Shared
-@model List<CloverleafTrack.ViewModels.Seasons.SeasonCardViewModel>
+@using CloverleafTrack.ViewModels.Shared
+@model SeasonsPageViewModel
 
 @{
-	ViewData["Title"] = "Seasons";
+    ViewData["Title"] = "Seasons";
+    ViewData["Redesigned"] = true;
+    ViewData["MainClass"] = "ct-home";
 
-	ViewData["Seo"] = new SeoMetadataViewModel
-	{
-		ImagePath = "/cards/seasons.png",
-		Description = "Cloverleaf Colts track & field seasons — meet schedules, results, and season records.",
-		CanonicalPath = "/seasons",
-		Breadcrumbs = new List<SeoBreadcrumbViewModel>
-		{
-			new() { Name = "Home", Path = "/" },
-			new() { Name = "Seasons", Path = "/seasons" }
-		}
-	};
+    ViewData["Seo"] = new SeoMetadataViewModel
+    {
+        ImagePath = "/cards/seasons.png",
+        Description = "Every Cloverleaf Colts track & field season: school records, personal records, dual meets and results.",
+        CanonicalPath = "/seasons",
+        Breadcrumbs = new List<SeoBreadcrumbViewModel>
+        {
+            new() { Name = "Home", Path = "/" },
+            new() { Name = "Seasons", Path = "/seasons" }
+        }
+    };
 }
 
-@functions {
-	string GetGenderIcon(CloverleafTrack.Models.Enums.Gender gender) => gender switch
-	{
-		CloverleafTrack.Models.Enums.Gender.Male => "♂",
-		CloverleafTrack.Models.Enums.Gender.Female => "♀",
-		CloverleafTrack.Models.Enums.Gender.Mixed => "⚥",
-		_ => ""
-	};
+<header>
+    <a class="ct-back" href="/meets"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 6-6 6 6 6"/></svg>Meets</a>
+    <h1 class="ct-plain">Seasons</h1>
+    <p class="ct-lede">@Model.Lede</p>
+</header>
 
-	string GetGenderClass(CloverleafTrack.Models.Enums.Gender gender) => gender switch
-	{
-		CloverleafTrack.Models.Enums.Gender.Male => "text-blue-600 dark:text-blue-400",
-		CloverleafTrack.Models.Enums.Gender.Female => "text-pink-600 dark:text-pink-400",
-		CloverleafTrack.Models.Enums.Gender.Mixed => "text-purple-600 dark:text-purple-400",
-		_ => "text-gray-600 dark:text-gray-400"
-	};
+@if (Model.Latest.Count > 0)
+{
+    <section class="ct-years" aria-label="Latest seasons">
+        @foreach (var season in Model.Latest)
+        {
+            <a class="ct-card" href="@season.Href">
+                <h2>@season.Label<svg class="ct-chevron" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9.500 6 6 6-6 6"/></svg></h2>
+                @if (season.Number != null)
+                {
+                    <p><b>@season.Number</b> <span>@season.NumberLabel</span></p>
+                    <i aria-hidden="true" style="width: @season.Share%"></i>
+                }
+                <small>@if (season.SchoolRecords != null) {<text><span class="ct-good">@season.SchoolRecords</span>, </text>}@season.Meets</small>
+            </a>
+        }
+    </section>
 }
 
-<!-- Main Content -->
-<div class="max-w-7xl mx-auto px-6">
-
-	<!-- Header -->
-	<div class="mb-8">
-		<h1 class="text-4xl font-bold text-gray-900 dark:text-white">Seasons</h1>
-		<p class="text-lg text-gray-600 dark:text-gray-400 mt-2">Track our journey through the years</p>
-	</div>
-
-	@await Html.PartialAsync("_OverallSeasonStats", Model)
-	@await Html.PartialAsync("_CurrentSeasonCard", Model)
-	@await Html.PartialAsync("_PreviousSeasonsList", Model)
-
-</div>
+@if (Model.Earlier.Count > 0)
+{
+    <section class="ct-section">
+        <div class="ct-title ct-sub"><h2>Earlier seasons</h2></div>
+        <div class="ct-card">
+            <ul class="ct-rows" aria-label="Earlier seasons">
+                @foreach (var season in Model.Earlier) { @await Html.PartialAsync("_SeasonRow", season) }
+            </ul>
+            @if (Model.Rest.Count > 0)
+            {
+                <details class="ct-more">
+                    <summary><span class="ct-button"><span class="ct-shut">Show @Model.Rest.Count more</span><span class="ct-open">Show fewer</span></span></summary>
+                    <ul class="ct-rows" aria-label="Oldest seasons">
+                        @foreach (var season in Model.Rest) { @await Html.PartialAsync("_SeasonRow", season) }
+                    </ul>
+                </details>
+            }
+        </div>
+    </section>
+}

@@ -21,12 +21,12 @@ public class SeasonWrapCalculatorTests
     private static int _id;
 
     private static SeasonWrapMarkDto Run(string first, string last, double seconds, string meet = "Meet A", int meetId = 1, string date = "2026-04-08",
-        bool pr = false, double? prev = null, bool sr = false, int? rank = null, byte? pct = null, int grad = 2027, int eventId = 10, string ev = "100M",
+        bool pr = false, double? prev = null, bool sr = false, bool firstEver = false, int? rank = null, byte? pct = null, int grad = 2027, int eventId = 10, string ev = "100M",
         Gender gender = Gender.Male, Environment env = Environment.Outdoor) => new()
     {
         PerformanceId = ++_id, AthleteId = Math.Abs((first + last).GetHashCode()) % 100000, AthleteFirstName = first, AthleteLastName = last,
         GraduationYear = grad, EventId = eventId, EventName = ev, EventGender = gender, Environment = env, EventType = EventType.Running,
-        TimeSeconds = seconds, PRAtTime = pr, PreviousBest = prev, SRAtTime = sr, AllTimeRank = rank, Percentile = pct,
+        TimeSeconds = seconds, PRAtTime = pr, PreviousBest = prev, SRAtTime = sr, BrokeRecord = sr && !firstEver, AllTimeRank = rank, Percentile = pct,
         MeetId = meetId, MeetName = meet, MeetDate = DateTime.Parse(date), MeetType = MeetType.Dual
     };
 
@@ -109,6 +109,24 @@ public class SeasonWrapCalculatorTests
     }
 
     [Fact]
+    public void The_first_mark_in_an_event_is_a_record_but_broke_nothing()
+    {
+        var vm = Build(new() { Run("Ann", "Lee", 12.5, sr: true, firstEver: true), Run("Cy", "Poe", 12.0, sr: true, date: "2026-04-15", meetId: 2) });
+
+        (vm.SchoolRecordsSet, vm.SchoolRecordBreaks, vm.SchoolRecords.Single().TimesBroken).Should().Be((1, 1, 1));
+    }
+
+    [Fact]
+    public void Someone_who_only_ran_relays_counts_as_an_athlete()
+    {
+        var relay = Run("x", "x", 50.0, ev: "4x100M Relay", eventId: 30);
+        relay.AthleteId = null;
+        relay.RelayAthletes = "Ann Lee|~|Bo Kim";
+
+        Build(new() { Run("Ann", "Lee", 12.5), relay }).AthletesCompeted.Should().Be(2);
+    }
+
+    [Fact]
     public void Breakouts_ignore_debuts_and_rank_by_number_of_real_pr()
     {
         var vm = Build(new()
@@ -140,6 +158,8 @@ public class SeasonWrapCalculatorTests
         vm.Improvements[0].Change.Should().Be("+5' 0\"");
         vm.Improvements[1].Change.Should().Be("-1.00s");
         vm.Improvements[1].Before.Should().Be("13.00");
+        vm.Improvements[1].Difference.Should().BeApproximately(1, 1e-9, "a faster time is a positive gap");
+        vm.Improvements.Select(i => i.IsField).Should().Equal(true, false);
     }
 
     [Fact]

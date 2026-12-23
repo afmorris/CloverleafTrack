@@ -70,6 +70,9 @@ public class WrapPerson
 
 public class WrapSchoolRecord
 {
+    public string EventKey { get; set; } = string.Empty;
+    public string EventName { get; set; } = string.Empty;
+    public bool IsRelay { get; set; }
     public string EventLabel { get; set; } = string.Empty;
     public Gender Gender { get; set; }
     public Environment Environment { get; set; }
@@ -118,6 +121,12 @@ public class WrapBreakout
 
 public class WrapImprovement
 {
+    public string EventName { get; set; } = string.Empty;
+    public Gender Gender { get; set; }
+    public Environment Environment { get; set; }
+    public bool IsField { get; set; }
+    /// <summary>Seconds or inches, always positive.</summary>
+    public double Difference { get; set; }
     public WrapPerson Athlete { get; set; } = new();
     public string EventLabel { get; set; } = string.Empty;
     public string Before { get; set; } = string.Empty;

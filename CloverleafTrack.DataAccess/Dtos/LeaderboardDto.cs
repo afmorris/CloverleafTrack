@@ -24,4 +24,5 @@ public class LeaderboardDto
     public string RelayName { get; set; } = string.Empty;
     public DateTime MeetDate { get; set; }
     public string MeetName { get; set; } = string.Empty;
+    public int? SeasonId { get; set; }
 }

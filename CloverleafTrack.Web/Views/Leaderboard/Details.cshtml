@@ -1,646 +1,136 @@
-@using Slugify
 @using CloverleafTrack.ViewModels.Shared
 @using CloverleafTrack.Web.Utilities
-@model LeaderboardDetailsViewModel
+@model EventPageViewModel
 
 @{
-    ViewBag.Title = $"{Model.EventName}";
-    var environmentLabel = Model.Environment == CloverleafTrack.Models.Enums.Environment.Outdoor ? "Outdoor" : "Indoor";
-    var currentYear  = DateTime.Now.Year;
-    var currentMonth = DateTime.Now.Month;
-    var adjustedCurrentYear = currentMonth >= 6 ? currentYear + 1 : currentYear;
-
-    var eventSrMoment = Model.SchoolRecordProgression.FirstOrDefault(p => p.IsCurrentRecord)
-        ?? Model.SchoolRecordProgression.FirstOrDefault();
-    var eventSrPart = eventSrMoment != null
-        ? $" School record {eventSrMoment.Performance} by {eventSrMoment.AthleteName} ({eventSrMoment.MeetDate.Year})."
-        : "";
-    var eventAthleteCount = Model.AllPerformances.Select(p => p.AthleteName).Distinct().Count();
-    var eventMarksCount = Model.AllPerformances.Count;
-    var eventEarliestYear = eventMarksCount > 0 ? Model.AllPerformances.Min(p => p.MeetDate).Year : (int?)null;
-    var eventSincePart = eventEarliestYear.HasValue ? $" since {eventEarliestYear}." : ".";
-    var eventDescription = CloverleafTrack.Web.Utilities.SeoHelper.Truncate(
-        $"{Model.GenderLabel} {Model.EventName} all-time leaderboard — Cloverleaf Track & Field.{eventSrPart} {eventAthleteCount} athlete{(eventAthleteCount == 1 ? "" : "s")}, {eventMarksCount:N0} mark{(eventMarksCount == 1 ? "" : "s")}{eventSincePart}");
+    ViewBag.Title = Model.Title;
+    ViewData["Redesigned"] = true;
+    var path = $"/events/{Model.EventKey.ToLowerInvariant()}";
+    var holders = string.Join(", ", Model.Record.Holders);
 
     ViewData["Seo"] = new SeoMetadataViewModel
     {
-        ImagePath = $"{Context.Request.Path.Value}/card.png",
-        Description = eventDescription,
+        ImagePath = $"{path}/card.png",
+        Description = SeoHelper.Truncate($"{Model.Title} school record and all-time list at Cloverleaf Track & Field. The record is {Model.Record.Mark} by {holders} ({Model.Record.Year})."),
         Breadcrumbs = new List<SeoBreadcrumbViewModel>
         {
             new() { Name = "Home", Path = "/" },
-            new() { Name = "Leaderboard", Path = "/events" },
-            new() { Name = $"{Model.GenderLabel} {Model.EventName}", Path = Context.Request.Path.Value ?? "/events" }
+            new() { Name = "Records", Path = "/events" },
+            new() { Name = Model.Title, Path = path }
         }
     };
 }
 
-@functions {
-    string GetClassYear(int? gradYear, int adjustedYear)
-    {
-        if (!gradYear.HasValue) return "";
-        return (gradYear.Value - adjustedYear) switch
-        {
-            >= 3 => "Freshman",
-            2    => "Sophomore",
-            1    => "Junior",
-            0    => "Senior",
-            _    => $"'{gradYear.Value.ToString().Substring(2)}"
-        };
-    }
+<header>
+    <a class="ct-back" href="/events#team=@(Model.Gender == Gender.Female ? "girls" : "boys")&amp;env=@Model.Environment.ToString().ToLowerInvariant()"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 6-6 6 6 6"/></svg>School records</a>
+    <h1>@Model.Title</h1>
+    <p class="ct-lede">@Model.Lede</p>
+</header>
 
-    string[] GetRelayAthletes(string athleteName) =>
-        athleteName?.Split("|~|") ?? Array.Empty<string>();
-}
-
-<style>
-    .sr-history-grid { display: grid; grid-template-columns: 2fr 3fr; }
-    .sr-history-left { border-right: 1px solid #e5e7eb; }
-    .dark .sr-history-left { border-right-color: #374151; }
-
-    .timeline-track { position: relative; padding-left: 1.5rem; }
-    .timeline-track::before { content: ''; position: absolute; left: 7px; top: 12px; bottom: 12px; width: 2px; background: #e5e7eb; }
-    .dark .timeline-track::before { background: #374151; }
-    .timeline-item { position: relative; padding-bottom: 0.75rem; }
-    .timeline-item:last-child { padding-bottom: 0; }
-    .timeline-dot { position: absolute; left: -1.5rem; top: 3px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid white; }
-    .dark .timeline-dot { border-color: #1f2937; }
-    .timeline-dot-current { background: #f59e0b; box-shadow: 0 0 8px rgba(245, 158, 11, 0.5); }
-    .timeline-dot-past { background: #9ca3af; }
-    .dark .timeline-dot-past { background: #4b5563; }
-</style>
-@* .pct-tint-td forced-colors handling now lives in input.css (shared with the Roster page, issue #23). *@
-
-<div class="max-w-7xl mx-auto px-6">
-
-    <!-- Header -->
-    <div class="mb-8">
-        <a asp-controller="Leaderboard" asp-action="Index" class="text-gray-600 dark:text-gray-400 text-sm mb-2 inline-block hover:underline">
-            ← Back to Leaderboard
-        </a>
-        <h1 class="text-4xl font-bold text-gray-900 dark:text-white">
-            @environmentLabel @Model.EventName
-        </h1>
-        <p class="text-gray-600 dark:text-gray-400 text-lg">
-            @Model.GenderLabel @environmentLabel All-Time Rankings
-        </p>
+<div class="ct-pair ct-records">
+    <div class="ct-card ct-pad">
+        <span class="ct-badge">School record</span>
+        <strong>@Model.Record.Mark</strong>
+        <p>@Model.Record.HolderLine<br>@Model.Record.When</p>
     </div>
-
-    <!-- School Record History -->
-    @if (Model.SchoolRecordProgression.Any())
+    @if (Model.Previous is { } before)
     {
-        var current = Model.SchoolRecordProgression.First();
-        var first = Model.SchoolRecordProgression.Last();
-        var timesBroken = Model.SchoolRecordProgression.Count - 1;
+        <div class="ct-card ct-pad ct-before">
+            <h2>Before that</h2>
+            <strong>@before.Mark</strong>
+            <p>@before.HolderLine<br>@before.When@if (before.Note != null) {<br>@before.Note}</p>
+        </div>
+    }
+</div>
 
-        <div class="mb-8 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden">
-            <details>
-                <summary class="cursor-pointer list-none w-full flex items-center justify-between px-6 py-4 text-left hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
-                    <div class="flex items-center gap-3">
-                        <div class="h-5 w-1 rounded-full bg-amber-500"></div>
-                        <span class="font-semibold text-gray-900 dark:text-white">School Record History</span>
-                        <span class="chip-sr">SR</span>
-                        <span class="text-sm text-gray-500 dark:text-gray-400">
-                            — broken @timesBroken time@(timesBroken == 1 ? "" : "s") since @first.MeetDate.Year
-                        </span>
-                    </div>
-                    <svg class="details-arrow w-5 h-5 text-gray-400 flex-shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                    </svg>
-                </summary>
-
-                <div class="border-t border-gray-200 dark:border-gray-700">
-                    <div class="sr-history-grid">
-                        <div class="sr-history-left px-6 py-5">
-                            <p class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-3">Record Holders</p>
-                            <div class="timeline-track">
-                                @foreach (var moment in Model.SchoolRecordProgression)
-                                {
-                                    var relayMembers2 = moment.AthleteName.Contains("|~|")
-                                        ? moment.AthleteName.Split("|~|") : null;
-                                    <div class="timeline-item">
-                                        <div class="timeline-dot @(moment.IsCurrentRecord ? "timeline-dot-current" : "timeline-dot-past")"></div>
-                                        <div>
-                                            <div class="flex items-baseline gap-2 flex-wrap">
-                                                @if (relayMembers2 != null)
-                                                {
-                                                    <span class="font-semibold text-gray-900 dark:text-gray-200 text-sm">@string.Join(" / ", relayMembers2)</span>
-                                                }
-                                                else
-                                                {
-                                                    <a asp-controller="Roster" asp-action="Details" asp-route-slug="@moment.AthleteSlug"
-                                                       class="@(moment.IsCurrentRecord ? "font-bold text-gray-900 dark:text-white" : "font-semibold text-gray-700 dark:text-gray-300") text-sm underline">
-                                                        @moment.AthleteName
-                                                    </a>
-                                                    @if (moment.GraduationYear.HasValue)
-                                                    {
-                                                        <span class="text-xs text-gray-500">'@(moment.GraduationYear.Value.ToString().Substring(2))</span>
-                                                    }
-                                                }
-                                                @if (moment.IsCurrentRecord) { <span class="chip-sr">Current SR</span> }
-                                            </div>
-                                            <div class="@(moment.IsCurrentRecord ? "text-amber-500 dark:text-amber-400" : "text-gray-700 dark:text-gray-300") font-bold text-base mark">
-                                                @moment.Performance
-                                            </div>
-                                            <div class="text-xs text-gray-500">@moment.MeetDate.ToString("MMM d, yyyy")</div>
-                                            @if (moment.ImprovementFormatted != null)
-                                            {
-                                                <span class="text-xs font-bold px-1.5 py-0.5 rounded-full bg-green-900/30 text-green-400 border border-green-700/50 mt-1 inline-block">
-                                                    @moment.ImprovementFormatted
-                                                </span>
-                                            }
-                                            else
-                                            {
-                                                <span class="text-xs text-gray-500 dark:text-gray-600">First recorded school record</span>
-                                            }
-                                        </div>
-                                    </div>
-                                }
-                            </div>
-                        </div>
-
-                        <div class="px-6 py-5 flex flex-col">
-                            <div class="flex items-center justify-between mb-4">
-                                <p class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Record Progression</p>
-                                <div class="flex items-center gap-2 text-xs text-gray-500">
-                                    <span class="inline-block w-4 h-0.5 bg-amber-400 rounded"></span>
-                                    School record at time
-                                </div>
-                            </div>
-                            <div class="flex-1" style="min-height:240px;position:relative;">
-                                <canvas id="srProgressionChart"
-                                    data-labels="@System.Text.Json.JsonSerializer.Serialize(Model.SchoolRecordProgression.OrderBy(p => p.MeetDate).Select(p => p.MeetDate.Year.ToString()).ToList())"
-                                    data-values="@System.Text.Json.JsonSerializer.Serialize(Model.SchoolRecordProgression.OrderBy(p => p.MeetDate).Select(p => p.RawValue).ToList())"
-                                    data-names="@System.Text.Json.JsonSerializer.Serialize(Model.SchoolRecordProgression.OrderBy(p => p.MeetDate).Select(p => p.AthleteName).ToList())"
-                                    data-perfs="@System.Text.Json.JsonSerializer.Serialize(Model.SchoolRecordProgression.OrderBy(p => p.MeetDate).Select(p => p.Performance).ToList())"
-                                    data-isfield="@Model.IsFieldEvent.ToString().ToLower()">
-                                </canvas>
-                            </div>
-                        </div>
+@if (Model.AddsUp.Count > 0)
+{
+    <section class="ct-section">
+        <div class="ct-head"><h2>How it adds up</h2><p>@Model.AddsUpNote</p></div>
+        <div class="ct-card ct-sums">
+            @foreach (var sum in Model.AddsUp)
+            {
+                <div class="@(sum.IsRecord ? "ct-sum-record" : null)">
+                    <p><b>@sum.Year</b><b class="ct-num">@sum.Total</b></p>
+                    <div style="width: @sum.Width.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%">
+                        @foreach (var leg in sum.Legs)
+                        {
+                            <span style="flex-grow: @leg.Inches.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)"><small>@leg.Name</small><b>@leg.Mark</b></span>
+                        }
                     </div>
                 </div>
-            </details>
+            }
         </div>
-    }
+    </section>
+}
 
-    <!-- Scope & Depth Controls -->
-    <div id="scope-depth-controls" data-base-url="@Url.Action("Details", "Leaderboard", new { eventKey = Model.EventKey })">
-        <div class="mb-3 flex flex-wrap items-center gap-2">
-            <span class="text-sm font-semibold text-gray-500 dark:text-gray-400 mr-1">Scope:</span>
-            <a href="#" class="scope-link pill-tab @(Model.ScopeValue == "all-time" ? "pill-tab-active" : "")" data-scope="all-time">All-time</a>
-            @if (Model.CurrentSeasonId.HasValue)
+@if (Model.Members.Count > 0)
+{
+    <section class="ct-section">
+        <div class="ct-head"><h2>@Model.MembersTitle</h2>@if (Model.MembersNote != null) { <p>@Model.MembersNote</p> }</div>
+        <div class="ct-members">
+            @foreach (var m in Model.Members)
             {
-                <a href="#" class="scope-link pill-tab @(Model.ScopeValue == "season" ? "pill-tab-active" : "")" data-scope="season">This Season</a>
-            }
-            @if (Model.SeasonOptions.Any())
-            {
-                <select id="season-picker" class="pill-tab" aria-label="Choose a past season">
-                    <option value="">Past season…</option>
-                    @foreach (var opt in Model.SeasonOptions)
+                <a class="ct-card" href="/roster/@m.Slug">
+                    <b>@m.Name</b><small>@m.Status</small>
+                    @if (m.Mark != null)
                     {
-                        var seasonScopeValue = $"season-{opt.Id}";
-                        <option value="@seasonScopeValue" selected="@(Model.ScopeValue == seasonScopeValue)">@opt.Name</option>
+                        <strong>@m.Mark</strong><small>@m.MarkLabel@if (m.Rank != null) {<text>, </text><span class="ct-good ct-nowrap">@m.Rank</span>}</small>
                     }
-                </select>
-            }
-        </div>
-        <div class="mb-4 flex flex-wrap items-center gap-2">
-            <span class="text-sm font-semibold text-gray-500 dark:text-gray-400 mr-1">Depth:</span>
-            @foreach (var d in new[] { (10, "Top 10"), (25, "Top 25"), (100, "Top 100"), (0, "All") })
-            {
-                <a href="#" class="depth-link pill-tab @(Model.DepthValue == d.Item1 ? "pill-tab-active" : "")" data-depth="@d.Item1">@d.Item2</a>
-            }
-            @if (Model.DepthValue != 0 && Model.TotalPerformanceCount > Model.DepthValue)
-            {
-                <a href="#" class="depth-link text-xs text-gray-500 dark:text-gray-400 underline hover:text-ctf-darkaccent dark:hover:text-ctf-accent" data-depth="0">
-                    Show all @Model.TotalPerformanceCount &rarr;
                 </a>
             }
         </div>
+    </section>
+}
+
+@if (Model.IsRelay && (Model.Together != null || Model.History != null))
+{
+    <div class="ct-pair">
+        <partial name="_EventList" model="Model.Together"/>
+        <partial name="_EventList" model="Model.History"/>
     </div>
-
-    <!-- View Toggle -->
-    <div class="mb-4 flex gap-3 flex-wrap">
-        <button onclick="showView('all')" id="all-tab"
-                class="pill-tab pill-tab-active">
-            All Performances (@Model.AllPerformances.Count@(Model.TotalPerformanceCount > Model.AllPerformances.Count ? $" of {Model.TotalPerformanceCount}" : ""))
-        </button>
-        @if (!Model.IsRelayEvent)
-        {
-            <button onclick="showView('prs')" id="prs-tab" class="pill-tab">
-                PRs Only (@Model.PersonalRecordsOnly.Count)
-            </button>
-        }
-    </div>
-
-    @if (!Model.IsRelayEvent)
-    {
-        <div class="mb-6 flex items-center gap-2 flex-wrap">
-            <span class="text-sm font-semibold text-gray-500 dark:text-gray-400 mr-1">Class:</span>
-            @foreach (var cls in new[] { ("all","All"), ("Freshman","Fr"), ("Sophomore","So"), ("Junior","Jr"), ("Senior","Sr") })
-            {
-                <button onclick="filterByClass('@cls.Item1')" id="class-@cls.Item1"
-                        class="class-tab pill-tab @(cls.Item1 == "all" ? "pill-tab-active" : "")">
-                    @cls.Item2
-                </button>
-            }
-        </div>
-    }
-
-    <!-- All Performances -->
-    <!--
-        Each class (all/Freshman/Sophomore/Junior/Senior) is pre-rendered as its own scope- and
-        depth-limited section (same pattern as "PRs Only" below), so that switching the Class
-        chip is an instant client-side section toggle rather than a client-side re-filter+re-rank
-        of a single giant table — depth is applied per class server-side (see LeaderboardService),
-        so "Top 25 Juniors" is genuinely the top 25 juniors, not the juniors among the overall
-        top 25. See BRAIN.md "Event Page Depth" entry.
-    -->
-    <div id="all-content" class="view-content">
-        @{
-            var allSections = new[]
-            {
-                ("all",       Model.AllPerformances),
-                ("Freshman",  Model.ClassAllPerformances.TryGetValue("Freshman",  out var afr) ? afr : new List<LeaderboardPerformanceViewModel>()),
-                ("Sophomore", Model.ClassAllPerformances.TryGetValue("Sophomore", out var aso) ? aso : new List<LeaderboardPerformanceViewModel>()),
-                ("Junior",    Model.ClassAllPerformances.TryGetValue("Junior",    out var ajr) ? ajr : new List<LeaderboardPerformanceViewModel>()),
-                ("Senior",    Model.ClassAllPerformances.TryGetValue("Senior",    out var asr) ? asr : new List<LeaderboardPerformanceViewModel>()),
-            };
-        }
-        @foreach (var (sectionKey, sectionPerfs) in allSections)
-        {
-            <div id="all-section-@sectionKey" class="all-section @(sectionKey == "all" ? "" : "hidden")">
-                @if (sectionPerfs.Any())
-                {
-                    <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden">
-                        <div class="overflow-x-auto">
-                            <table class="min-w-full text-sm" data-sortable>
-                                <thead class="bg-gray-50 dark:bg-gray-700/50">
-                                    <tr class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                                        <th class="px-5 py-3 text-left font-medium w-14" data-sort-col="rank" data-sort-type="num" data-sort-dir="asc">
-                                            Rank
-                                        </th>
-                                        <th class="px-5 py-3 text-left font-medium" data-sort-col="athlete" data-sort-type="str" data-sort-dir="asc">
-                                            Athlete
-                                        </th>
-                                        <th class="px-5 py-3 text-left font-medium hidden sm:table-cell">Class</th>
-                                        <th class="px-5 py-3 text-left font-medium" data-sort-col="mark" data-sort-type="num" data-sort-dir="@(Model.IsFieldEvent ? "desc" : "asc")">
-                                            Mark
-                                        </th>
-                                        <th class="px-5 py-3 text-left font-medium hidden md:table-cell">Meet</th>
-                                        <th class="px-5 py-3 text-left font-medium hidden sm:table-cell" data-sort-col="date" data-sort-type="str" data-sort-dir="asc">
-                                            Date
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
-                                    @foreach (var perf in sectionPerfs)
-                                    {
-                                        var isGold    = perf.Rank == 1;
-                                        var rowClass  = isGold
-                                            ? "bg-amber-50 dark:bg-amber-900/15 hover:bg-amber-100 dark:hover:bg-amber-900/25"
-                                            : "hover:bg-gray-50 dark:hover:bg-gray-700/30";
-                                        var srBorder  = perf.WasRecordAtTime ? "border-l-2 border-l-amber-400" : "";
-                                        var isStill   = perf.GraduationYear.HasValue && perf.GraduationYear.Value >= adjustedCurrentYear;
-                                        var isRelay   = perf.AthleteName.Contains("|~|");
-                                        var markFill  = perf.Percentile.HasValue ? PercentileHelper.GetFillColor(perf.Percentile.Value) : null;
-                                        <tr class="@rowClass @srBorder"
-                                            data-class="@(perf.ClassAtTimeOfPerformance ?? "")">
-                                            <td class="px-5 py-3 rank-cell w-14" data-sort="@perf.Rank">
-                                                <span class="text-xl font-bold tabular-nums @(isGold ? "text-amber-500" : perf.Rank <= 3 ? "text-amber-400" : "text-gray-400 dark:text-gray-500")">
-                                                    @perf.Rank
-                                                </span>
-                                            </td>
-                                            <td class="px-5 py-3" data-sort="@perf.AthleteName">
-                                                @if (isRelay)
-                                                {
-                                                    <div class="space-y-0.5">
-                                                        @foreach (var athlete in GetRelayAthletes(perf.AthleteName))
-                                                        {
-                                                            var split = athlete.Trim().Split(' ');
-                                                            if (split.Length >= 2)
-                                                            {
-                                                                var slug = new SlugHelper().GenerateSlug($"{split[0]}-{split[1]}");
-                                                                <div><a asp-controller="Roster" asp-action="Details" asp-route-slug="@slug" class="underline hover:text-ctf-darkaccent dark:hover:text-ctf-accent text-sm">@athlete</a></div>
-                                                            }
-                                                            else { <div class="text-sm text-gray-900 dark:text-white">@athlete</div> }
-                                                        }
-                                                    </div>
-                                                }
-                                                else
-                                                {
-                                                    <div class="flex items-center gap-1.5">
-                                                        @if (!string.IsNullOrEmpty(perf.AthleteSlug))
-                                                        {
-                                                            <a asp-controller="Roster" asp-action="Details" asp-route-slug="@perf.AthleteSlug"
-                                                               class="font-medium text-gray-900 dark:text-white underline hover:text-ctf-darkaccent dark:hover:text-ctf-accent">
-                                                                @perf.AthleteName
-                                                            </a>
-                                                        }
-                                                        else
-                                                        {
-                                                            <span class="font-medium text-gray-900 dark:text-white">@perf.AthleteName</span>
-                                                        }
-                                                        @if (isStill)
-                                                        {
-                                                            <span class="w-2 h-2 rounded-full bg-green-500 inline-block flex-shrink-0" title="Still competing" aria-label="Still competing"></span>
-                                                        }
-                                                    </div>
-                                                }
-                                            </td>
-                                            <td class="px-5 py-3 text-gray-500 dark:text-gray-400 text-sm hidden sm:table-cell">
-                                                @(perf.ClassAtTimeOfPerformance ?? "")
-                                            </td>
-                                            <td class="px-5 py-3 pct-tint-td" data-sort="@(perf.RawValue?.ToString("F6", System.Globalization.CultureInfo.InvariantCulture) ?? "")"
-                                                style="@(markFill != null ? $"background-color:{markFill}38;box-shadow:inset 3px 0 0 0 {markFill}" : "")">
-                                                <div class="flex items-center gap-1.5 flex-wrap">
-                                                    <span class="mark font-bold text-gray-900 dark:text-white">@perf.Performance</span>
-                                                    @if (perf.IsSchoolRecord) { <span class="chip-sr">SR</span> }
-                                                    else if (perf.WasRecordAtTime) { <span class="chip-sr" style="opacity:0.5">SR</span> }
-                                                </div>
-                                                @await Html.PartialAsync("_AttemptSeriesExpanded", perf.AttemptSeries)
-                                            </td>
-                                            <td class="px-5 py-3 hidden md:table-cell">
-                                                <a asp-controller="Meets" asp-action="Details" asp-route-slug="@perf.MeetSlug"
-                                                   class="text-gray-600 dark:text-gray-400 underline hover:text-ctf-darkaccent dark:hover:text-ctf-accent text-sm">
-                                                    @perf.MeetName
-                                                </a>
-                                            </td>
-                                            <td class="px-5 py-3 text-gray-500 dark:text-gray-400 text-sm hidden sm:table-cell" data-sort="@(perf.MeetDate.ToString("yyyy-MM-dd"))">
-                                                @perf.MeetDate.ToString("MMM d, yyyy")
-                                            </td>
-                                        </tr>
-                                    }
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                }
-                else
-                {
-                    <div class="p-8 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-center">
-                        <p class="text-gray-400">No performances recorded for this event yet.</p>
-                    </div>
-                }
-            </div>
-        }
-    </div>
-
-    <!-- PRs Only -->
-    <div id="prs-content" class="view-content hidden">
-        @{
-            var prSections = new[]
-            {
-                ("all",       Model.PersonalRecordsOnly),
-                ("Freshman",  Model.ClassPersonalRecords.TryGetValue("Freshman",  out var fr)  ? fr  : new List<LeaderboardPerformanceViewModel>()),
-                ("Sophomore", Model.ClassPersonalRecords.TryGetValue("Sophomore", out var so)  ? so  : new List<LeaderboardPerformanceViewModel>()),
-                ("Junior",    Model.ClassPersonalRecords.TryGetValue("Junior",    out var jr)  ? jr  : new List<LeaderboardPerformanceViewModel>()),
-                ("Senior",    Model.ClassPersonalRecords.TryGetValue("Senior",    out var sr2) ? sr2 : new List<LeaderboardPerformanceViewModel>()),
-            };
-        }
-        @foreach (var (sectionKey, sectionPerfs) in prSections)
-        {
-            <div id="prs-section-@sectionKey" class="prs-section hidden">
-                @if (sectionPerfs.Any())
-                {
-                    <div class="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden">
-                        <div class="overflow-x-auto">
-                            <table class="min-w-full text-sm">
-                                <thead class="bg-gray-50 dark:bg-gray-700/50">
-                                    <tr class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                                        <th class="px-5 py-3 text-left font-medium w-14">Rank</th>
-                                        <th class="px-5 py-3 text-left font-medium">Athlete</th>
-                                        <th class="px-5 py-3 text-left font-medium hidden sm:table-cell">Class</th>
-                                        <th class="px-5 py-3 text-left font-medium">Mark</th>
-                                        <th class="px-5 py-3 text-left font-medium hidden md:table-cell">Meet</th>
-                                        <th class="px-5 py-3 text-left font-medium hidden sm:table-cell">Date</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
-                                    @foreach (var perf in sectionPerfs)
-                                    {
-                                        var isGold2   = perf.Rank == 1;
-                                        var rowClass2 = isGold2
-                                            ? "bg-amber-50 dark:bg-amber-900/15 hover:bg-amber-100 dark:hover:bg-amber-900/25"
-                                            : "hover:bg-gray-50 dark:hover:bg-gray-700/30";
-                                        var isStill2  = perf.GraduationYear.HasValue && perf.GraduationYear.Value >= adjustedCurrentYear;
-                                        var markFill2 = perf.Percentile.HasValue ? PercentileHelper.GetFillColor(perf.Percentile.Value) : null;
-                                        <tr class="@rowClass2 @(perf.WasRecordAtTime ? "border-l-2 border-l-amber-400" : "")">
-                                            <td class="px-5 py-3 w-14">
-                                                <span class="text-xl font-bold tabular-nums @(isGold2 ? "text-amber-500" : perf.Rank <= 3 ? "text-amber-400" : "text-gray-400 dark:text-gray-500")">
-                                                    @perf.Rank
-                                                </span>
-                                            </td>
-                                            <td class="px-5 py-3">
-                                                <div class="flex items-center gap-1.5">
-                                                    @if (!string.IsNullOrEmpty(perf.AthleteSlug))
-                                                    {
-                                                        <a asp-controller="Roster" asp-action="Details" asp-route-slug="@perf.AthleteSlug"
-                                                           class="font-medium text-gray-900 dark:text-white underline hover:text-ctf-darkaccent dark:hover:text-ctf-accent">
-                                                            @perf.AthleteName
-                                                        </a>
-                                                    }
-                                                    else
-                                                    {
-                                                        <span class="font-medium text-gray-900 dark:text-white">@perf.AthleteName</span>
-                                                    }
-                                                    @if (isStill2)
-                                                    {
-                                                        <span class="w-2 h-2 rounded-full bg-green-500 inline-block flex-shrink-0" title="Still competing" aria-label="Still competing"></span>
-                                                    }
-                                                </div>
-                                            </td>
-                                            <td class="px-5 py-3 text-gray-500 dark:text-gray-400 text-sm hidden sm:table-cell">@(perf.ClassAtTimeOfPerformance ?? "")</td>
-                                            <td class="px-5 py-3 pct-tint-td" style="@(markFill2 != null ? $"background-color:{markFill2}38;box-shadow:inset 3px 0 0 0 {markFill2}" : "")">
-                                                <div class="flex items-center gap-1.5 flex-wrap">
-                                                    <span class="mark font-bold text-gray-900 dark:text-white">@perf.Performance</span>
-                                                    @if (perf.IsSchoolRecord) { <span class="chip-sr">SR</span> }
-                                                </div>
-                                                @await Html.PartialAsync("_AttemptSeriesExpanded", perf.AttemptSeries)
-                                            </td>
-                                            <td class="px-5 py-3 hidden md:table-cell">
-                                                <a asp-controller="Meets" asp-action="Details" asp-route-slug="@perf.MeetSlug"
-                                                   class="text-gray-600 dark:text-gray-400 underline hover:text-ctf-darkaccent dark:hover:text-ctf-accent text-sm">
-                                                    @perf.MeetName
-                                                </a>
-                                            </td>
-                                            <td class="px-5 py-3 text-gray-500 dark:text-gray-400 text-sm hidden sm:table-cell">@perf.MeetDate.ToString("MMM d, yyyy")</td>
-                                        </tr>
-                                    }
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                }
-                else
-                {
-                    <div class="p-8 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl text-center">
-                        <p class="text-gray-400">No personal records for this class yet.</p>
-                    </div>
-                }
-            </div>
-        }
-    </div>
-
+}
+<div class="ct-pair">
+    <partial name="_EventList" model="Model.Top"/>
+    <partial name="_EventList" model="Model.Related"/>
 </div>
+@if (!Model.IsRelay)
+{
+    <partial name="_EventList" model="Model.History"/>
+}
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script>
-    // SR chart
-    let srChartBuilt = false;
-    const srDetails = document.querySelector('.sr-history-grid')?.closest('details');
-    if (srDetails) {
-        srDetails.addEventListener('toggle', function () {
-            if (this.open && !srChartBuilt) buildSrChart();
-        });
-    }
-
-    function buildSrChart() {
-        srChartBuilt = true;
-        const canvas = document.getElementById('srProgressionChart');
-        if (!canvas) return;
-        const labels  = JSON.parse(canvas.dataset.labels);
-        const values  = JSON.parse(canvas.dataset.values);
-        const names   = JSON.parse(canvas.dataset.names);
-        const perfs   = JSON.parse(canvas.dataset.perfs);
-        const isField = canvas.dataset.isfield === 'true';
-
-        function fmtInches(v) { const ft = Math.floor(v/12); const r = v%12; return `${ft}' ${r===0?'0':r.toFixed(2).replace(/\.?0+$/,'')}"`; }
-        function fmtSecs(v)   { if(v>=60){const m=Math.floor(v/60);const s=v%60;return `${m}:${s.toFixed(2).padStart(5,'0')}`;} return `${v.toFixed(2)}`; }
-        function displayName(raw) { return raw.includes('|~|') ? raw.split('|~|').join(' / ') : raw; }
-
-        new Chart(canvas, {
-            type: 'line',
-            data: {
-                labels,
-                datasets: [{ data: values, borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.07)', borderWidth: 2.5, stepped: 'before', fill: true, pointBackgroundColor: values.map((_,i)=>i===values.length-1?'#f59e0b':'#4b5563'), pointBorderColor: values.map((_,i)=>i===values.length-1?'#1f2937':'#f59e0b'), pointBorderWidth: 2, pointRadius: 6, pointHoverRadius: 8 }]
-            },
-            options: {
-                responsive: true, maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: { callbacks: { title:(items)=>displayName(names[items[0].dataIndex]), label:(item)=>'  '+perfs[item.dataIndex], afterLabel:(item)=>'  '+labels[item.dataIndex] }, backgroundColor:'#1f2937', borderColor:'#374151', borderWidth:1, titleColor:'#f3f4f6', bodyColor:'#9ca3af' }
-                },
-                scales: {
-                    x: { grid:{color:'rgba(75,85,99,0.3)'}, ticks:{color:'#6b7280',font:{size:11}} },
-                    y: { grid:{color:'rgba(75,85,99,0.3)'}, ticks:{color:'#6b7280',font:{size:11},callback:(v)=>isField?fmtInches(v):fmtSecs(v)} }
+@if (Model.All.Count > 0)
+{
+    var seasons = Model.All.Select(m => m.Season).Distinct().OrderByDescending(s => s, StringComparer.Ordinal).ToList();
+    <details class="ct-card ct-all" data-marks>
+        <summary>@Model.AllTitle<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9.500 6 6 6-6"/></svg></summary>
+        @* Shown by event.js: without it the table simply lists everything. *@
+        <div class="ct-controls ct-filters" data-controls hidden>
+            <select class="ct-select" aria-label="Season" data-filter="season">
+                <option value="">All seasons</option>
+                @foreach (var s in seasons) { <option>@s</option> }
+            </select>
+            @if (!Model.IsRelay)
+            {
+                <select class="ct-select" aria-label="Class" data-filter="class">
+                    <option value="">All classes</option>
+                    <option>Freshman</option><option>Sophomore</option><option>Junior</option><option>Senior</option>
+                </select>
+            }
+            <div class="ct-chips"><button type="button" aria-pressed="false" data-best>@Model.BestPerLabel</button></div>
+        </div>
+        <p role="status" data-none hidden>No marks for that season and class.</p>
+        <table>
+            <thead><tr><th scope="col"><span class="sr-only">Place</span></th><th scope="col">@(Model.IsRelay ? "Team" : "Athlete")</th><th scope="col">Meet</th><th scope="col">Mark</th></tr></thead>
+            <tbody>
+                @foreach (var m in Model.All)
+                {<tr data-who="@m.Who" data-season="@m.Season" data-class="@m.Class"><td>@m.Rank</td><td>@if (m.Slug != null) {<a href="/roster/@m.Slug">@m.Name</a>} else {@m.Name}<small>@(m.Class != null ? $"{m.Class}, {m.When}" : m.When)</small></td><td>@if (m.MeetName != null) {<a href="/meets/@m.MeetSlug">@m.MeetName</a>} else {<text>Meet not on file</text>}</td><td><b>@m.Mark</b></td></tr>
                 }
-            }
-        });
-    }
+            </tbody>
+        </table>
+    </details>
+}
 
-    // View toggle (All Performances <-> PRs Only)
-    function showView(view) {
-        document.querySelectorAll('.view-content').forEach(el => el.classList.add('hidden'));
-        document.getElementById(view + '-content').classList.remove('hidden');
-        document.querySelectorAll('#all-tab, #prs-tab').forEach(btn => {
-            btn.classList.remove('pill-tab-active');
-        });
-        const tab = document.getElementById(view + '-tab');
-        if (tab) tab.classList.add('pill-tab-active');
-    }
-
-    // Class filter — toggles between pre-rendered, already scope+depth-limited sections
-    // (all/Freshman/Sophomore/Junior/Senior) on both the "All Performances" and "PRs Only"
-    // tabs. Each section's ranks were computed server-side for that exact class, so no
-    // client-side re-ranking is needed (see LeaderboardService.GetLeaderboardDetailsAsync).
-    function filterByClass(cls) {
-        document.querySelectorAll('.class-tab').forEach(btn => btn.classList.remove('pill-tab-active'));
-        const active = document.getElementById('class-' + cls);
-        if (active) active.classList.add('pill-tab-active');
-
-        document.querySelectorAll('.all-section').forEach(s => s.classList.add('hidden'));
-        const allTarget = document.getElementById('all-section-' + cls);
-        if (allTarget) allTarget.classList.remove('hidden');
-
-        document.querySelectorAll('.prs-section').forEach(s => s.classList.add('hidden'));
-        const prsTarget = document.getElementById('prs-section-' + cls);
-        if (prsTarget) prsTarget.classList.remove('hidden');
-
-        if (window.CtfFilters) window.CtfFilters.setHashFilter('class', cls);
-    }
-
-    // Scope & Depth controls — these require a server round-trip (a different SeasonId filter
-    // or a different depth cap changes what was queried/rendered, not just what's visible), so
-    // clicking them navigates to a new URL. Class stays an instant client-side toggle (above)
-    // because every class section for the current scope+depth is already pre-rendered.
-    (function () {
-        var controls = document.getElementById('scope-depth-controls');
-        if (!controls) return;
-        var baseUrl = controls.dataset.baseUrl;
-        var currentScope = '@Model.ScopeValue';
-        var currentDepth = @Model.DepthValue;
-
-        function hashState() {
-            return window.CtfFilters ? window.CtfFilters.getHashFilters() : {};
-        }
-
-        function depthToHashValue(d) {
-            return d === 0 ? 'all' : String(d);
-        }
-
-        function navigateTo(scope, depth, cls) {
-            var query = [];
-            if (scope && scope !== 'all-time') query.push('scope=' + encodeURIComponent(scope));
-            query.push('depth=' + depthToHashValue(depth));
-
-            var hashParts = [];
-            if (scope && scope !== 'all-time') hashParts.push('scope=' + encodeURIComponent(scope));
-            hashParts.push('depth=' + depthToHashValue(depth));
-            if (cls && cls !== 'all') hashParts.push('class=' + encodeURIComponent(cls));
-
-            location.href = baseUrl + '?' + query.join('&') + '#' + hashParts.join('&');
-        }
-
-        document.querySelectorAll('.scope-link').forEach(function (a) {
-            a.addEventListener('click', function (e) {
-                e.preventDefault();
-                navigateTo(this.dataset.scope, currentDepth, hashState().class || 'all');
-            });
-        });
-
-        document.querySelectorAll('.depth-link').forEach(function (a) {
-            a.addEventListener('click', function (e) {
-                e.preventDefault();
-                navigateTo(currentScope, parseInt(this.dataset.depth, 10), hashState().class || 'all');
-            });
-        });
-
-        var seasonPicker = document.getElementById('season-picker');
-        if (seasonPicker) {
-            seasonPicker.addEventListener('change', function () {
-                if (!this.value) return;
-                navigateTo(this.value, currentDepth, hashState().class || 'all');
-            });
-        }
-
-        // Round-trip: if the page was loaded with a hash requesting a different scope/depth
-        // than what the server actually rendered (e.g. a shared "#scope=season-2019&depth=25"
-        // link with no matching query string), redirect once so the server re-renders with the
-        // requested scope/depth. When the hash already matches (the common case — no hash, or a
-        // hash written by our own navigateTo above), no redirect happens.
-        //
-        // NOTE: this must run on DOMContentLoaded, not synchronously here — filters.js (which
-        // provides window.CtfFilters) is loaded with `defer`, so it executes after this inline
-        // script block but before DOMContentLoaded. Reading the hash synchronously here would
-        // always see an empty filter set and never detect a mismatch.
-        document.addEventListener('DOMContentLoaded', function () {
-            var initialHash = hashState();
-            var hashScope = initialHash.scope || 'all-time';
-            var hashDepthRaw = initialHash.depth;
-            var hashDepth = hashDepthRaw === undefined ? 25 : (hashDepthRaw === 'all' ? 0 : parseInt(hashDepthRaw, 10));
-            if (!isNaN(hashDepth) && (hashScope !== currentScope || hashDepth !== currentDepth)) {
-                navigateTo(hashScope, hashDepth, initialHash.class || 'all');
-            }
-        });
-    }());
-
-    // Column sorting is handled sitewide by wwwroot/js/sortable-tables.js (auto-inits every
-    // <table data-sortable>, including each of the 5 per-class tables above). See BRAIN.md.
-
-    document.addEventListener('DOMContentLoaded', function () {
-        var hashClass = (window.CtfFilters ? window.CtfFilters.getHashFilters() : {}).class || 'all';
-        filterByClass(hashClass);
-        showView('all');
-    });
-</script>
+@section Scripts {
+    <script src="~/js/event.js" asp-append-version="true" defer></script>
+}

@@ -5,12 +5,18 @@ namespace CloverleafTrack.DataAccess.Interfaces;
 
 public interface IMeetRepository
 {
-    Task<List<Meet>> GetMeetsForSeasonAsync(int seasonId);
     Task<Meet?> GetMeetBasicInfoBySlugAsync(string slug);
     Task<List<MeetPerformanceDto>> GetPerformancesForMeetAsync(int meetId);
     Task<List<Meet>> GetAllMeetsWithStatsAsync();
+
+    /// <summary>How many events had their school record broken in each season, by season id. One event can be broken several times.</summary>
+    Task<Dictionary<int, int>> GetRecordEventCountsBySeasonAsync();
+
     Task<int> GetUniqueAthleteCountForMeetAsync(int meetId);
-    Task<int> GetPerformanceCountForMeetAsync(int meetId);
+
+    /// <summary>All-time place, 1 to 10, of each relay result at the meet that is its lineup's best, by performance id.</summary>
+    Task<Dictionary<int, int>> GetRelayRanksForMeetAsync(int meetId);
+
     Task<List<MeetParticipant>> GetParticipantsForMeetAsync(int meetId);
     Task<List<MeetTeamResult>> GetTeamResultsForMeetsAsync(List<int> meetIds);
 

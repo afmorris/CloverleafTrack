@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using CloverleafTrack.Services;
 using CloverleafTrack.Services.Interfaces;
-using CloverleafTrack.ViewModels;
 using CloverleafTrack.Web.Pdf;
 using CloverleafTrack.Web.ShareCards;
 using CloverleafTrack.Web.Utilities;
@@ -12,13 +12,17 @@ public class RosterController(IAthleteService athleteService, ISeasonService sea
     public async Task<IActionResult> Index()
     {
         var currentSeason = await seasonService.GetCurrentSeasonAsync();
-        var vm = new RosterViewModel
-        {
-            ActiveAthletes = await athleteService.GetActiveAthletesGroupedByEventCategoryAsync(currentSeason),
-            FlatActiveAthletes = await athleteService.GetFlatActiveAthletesAsync(currentSeason),
-            FormerAthletes = await athleteService.GetFormerAthletesGroupedByGraduationYearAsync()
-        };
-        return View(vm);
+        var active = await athleteService.GetActiveAthletesGroupedByEventCategoryAsync(currentSeason);
+        var former = await athleteService.GetFormerAthletesGroupedByGraduationYearAsync(currentSeason);
+        return View(RosterBuilder.Build(active, former));
+    }
+
+    /// <summary>Everyone no longer on the team. A literal route, so it wins over /roster/{slug}.</summary>
+    [HttpGet("/roster/former")]
+    public async Task<IActionResult> Former()
+    {
+        var currentSeason = await seasonService.GetCurrentSeasonAsync();
+        return View(RosterBuilder.BuildFormer(await athleteService.GetFormerAthletesGroupedByGraduationYearAsync(currentSeason), currentSeason));
     }
 
     [HttpGet("/roster/{slug}")]
@@ -32,7 +36,7 @@ public class RosterController(IAthleteService athleteService, ISeasonService sea
             return NotFound();
         }
 
-        return View(vm);
+        return View(AthletePageBuilder.Build(vm));
     }
 
     /// <summary>Social share card (og:image) for the athlete page and career wrap (issue #46).</summary>
@@ -53,7 +57,7 @@ public class RosterController(IAthleteService athleteService, ISeasonService sea
     [HttpGet("/roster/{slug}/wrap")]
     public async Task<IActionResult> Wrap(string slug)
     {
-        var vm = await wrapService.GetAthleteWrapAsync(slug);
+        var vm = await wrapService.GetAthleteWrapPageAsync(slug);
         if (vm == null)
         {
             return NotFound();

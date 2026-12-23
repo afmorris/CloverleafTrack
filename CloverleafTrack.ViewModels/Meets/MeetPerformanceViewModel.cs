@@ -25,6 +25,9 @@ public class MeetPerformanceViewModel
     public bool IsSeasonBest { get; set; }
     public int? AllTimeRank { get; set; }
 
+    /// <summary>A relay's place among every lineup's best in the event, 1 to 10. Null for individuals and when few lineups are on file.</summary>
+    public int? RelayRank { get; set; }
+
     /// <summary>Empty (HasAttempts == false) unless PerformanceAttempts rows exist for this performance.</summary>
     public PerformanceAttemptSeriesViewModel AttemptSeries { get; set; } = new();
 

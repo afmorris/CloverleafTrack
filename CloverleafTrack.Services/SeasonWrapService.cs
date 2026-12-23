@@ -9,8 +9,18 @@ public class SeasonWrapService(
     ISeasonWrapRepository wrapRepository,
     IMeetService meetService,
     IScoringService scoringService,
-    ISeasonSummaryRepository summaryRepository) : ISeasonWrapService
+    ISeasonSummaryRepository summaryRepository,
+    IHomeRepository homeRepository) : ISeasonWrapService
 {
+    public async Task<SeasonWrapPageViewModel?> GetSeasonWrapPageAsync(string seasonName, DateTime today)
+    {
+        var wrap = await GetSeasonWrapAsync(seasonName);
+        if (wrap == null) return null;
+
+        var season = (await meetService.GetMeetsIndexAsync()).Seasons.FirstOrDefault(s => s.SeasonName == wrap.Name);
+        return SeasonWrapPageBuilder.Build(wrap, season, await homeRepository.GetRecordBreaksAsync(wrap.Name), await wrapRepository.GetStatePlacesAsync(wrap.SeasonId), today);
+    }
+
     public async Task<SeasonWrapViewModel?> GetSeasonWrapAsync(string seasonName)
     {
         var season = await seasonRepository.GetByNameAsync(seasonName);
@@ -32,6 +42,14 @@ public class SeasonWrapService(
         var scoring = season.ScoringEnabled ? await scoringService.GetSeasonScoringAsync(season.Id) : null;
 
         var vm = SeasonWrapCalculator.Build(season, marks, priors, teamResults, meetScores, scoring);
+        // The meets index knows about meets where nobody has a mark, so the poster and share card say the same number as the page.
+        // The current season stays "current" until the next one is set up, so whether it is over comes from the meets too.
+        if ((await meetService.GetMeetsIndexAsync()).Seasons.FirstOrDefault(s => s.SeasonName == season.Name) is { } listed)
+        {
+            vm.Meets = MeetsPageBuilder.CountMeets(listed.Meets.Where(m => !MeetsPageBuilder.IsUpcoming(m, DateTime.Today)));
+            vm.InProgress = vm.InProgress && !HomePageBuilder.IsOver(listed, DateTime.Today);
+        }
+
         vm.PreviousSeasonName = previous;
         vm.NextSeasonName = next;
         vm.SummaryText = await summaryRepository.GetApprovedTextAsync(season.Id);

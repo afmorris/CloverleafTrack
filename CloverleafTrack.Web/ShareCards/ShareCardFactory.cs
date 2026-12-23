@@ -21,7 +21,7 @@ public static class ShareCardFactory
     {
         ["home"] = new("Cloverleaf Colts", "Track & Field", "Athletes, meets, results and school records"),
         ["roster"] = new("Roster", "Athletes & Alumni", "Personal records and career stats for every Colt"),
-        ["events"] = new("Events", "All-Time Leaderboards", "Top marks in every event, indoor and outdoor"),
+        ["events"] = new("Records", "School Records", "The best mark in every event and relay"),
         ["meets"] = new("Meets", "Meet Schedule & Results", "Every meet, season by season"),
         ["seasons"] = new("Seasons", "Season by Season", "Results, records and season wraps")
     };
@@ -51,7 +51,7 @@ public static class ShareCardFactory
 
     public static ShareCard ForMeet(MeetDetailsViewModel meet)
     {
-        var subtitle = Join([meet.Date.ToString("MMMM d, yyyy"), meet.LocationName]);
+        var subtitle = Join([meet.Date.ToString("MMMM d, yyyy"), meet.LocationName.StartsWith("Unknown", StringComparison.OrdinalIgnoreCase) ? null : meet.LocationName]);
         if (meet.TotalPerformances == 0) return new ShareCard("Meet", meet.Name, subtitle);
 
         var records = meet.TotalSchoolRecords > 0 ? Count(meet.TotalSchoolRecords, "school record") : null;
@@ -64,14 +64,10 @@ public static class ShareCardFactory
     }
 
     /// <summary>Expects the all-time scope: a season scope would name that season's best as the school record.</summary>
-    public static ShareCard ForEvent(LeaderboardDetailsViewModel evt)
+    public static ShareCard ForEvent(EventPageViewModel evt)
     {
-        var record = evt.SchoolRecordProgression.FirstOrDefault(p => p.IsCurrentRecord);
         var subtitle = Join([evt.GenderLabel, evt.Environment == Environment.Indoor ? "Indoor" : "Outdoor"]);
-        if (record == null) return new ShareCard("All-time leaderboard", evt.EventName, subtitle);
-
-        var holder = string.Join(" / ", record.AthleteName.Split("|~|", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
-        return new ShareCard("All-time leaderboard", evt.EventName, subtitle, $"School record{Dot}{record.MeetDate.Year}", record.Performance, holder);
+        return new ShareCard("All-time leaderboard", evt.EventName, subtitle, $"School record{Dot}{evt.Record.Year}", evt.Record.Mark, string.Join(" / ", evt.Record.Holders));
     }
 
     public static ShareCard ForSeason(SeasonWrapViewModel season)

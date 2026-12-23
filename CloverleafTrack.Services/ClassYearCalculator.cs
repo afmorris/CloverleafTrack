@@ -1,3 +1,5 @@
+using CloverleafTrack.Models;
+
 namespace CloverleafTrack.Services;
 
 /// <summary>
@@ -16,9 +18,7 @@ public static class ClassYearCalculator
     public static string? GetClassAtTimeOfPerformance(int? graduationYear, DateTime meetDate)
     {
         if (!graduationYear.HasValue) return null;
-        // Meets in August or later belong to the school year that ends the following June
-        var schoolYearEnd = meetDate.Month >= 8 ? meetDate.Year + 1 : meetDate.Year;
-        return (graduationYear.Value - schoolYearEnd) switch
+        return (graduationYear.Value - SchoolYear(meetDate)) switch
         {
             0 => "Senior",
             1 => "Junior",
@@ -27,6 +27,15 @@ public static class ClassYearCalculator
             _ => null
         };
     }
+
+    /// <summary>The year a school year ends in, which is the year its seniors graduate. August or later belongs to the next one.</summary>
+    public static int SchoolYear(DateTime date) => date.Month >= 8 ? date.Year + 1 : date.Year;
+
+    /// <summary>
+    /// The year this team's seniors graduate: the school year we are in, or the current season's if that was set up early. Every
+    /// page uses this for grades and "on the team", because the next season is usually added months after the last one ends.
+    /// </summary>
+    public static int TeamYear(Season? currentSeason, DateTime today) => Math.Max(currentSeason?.EndDate.Year ?? 0, SchoolYear(today));
 
     /// <summary>
     /// The school year that ends in <paramref name="graduationYear"/>: August 1 of the previous year up to (not including)

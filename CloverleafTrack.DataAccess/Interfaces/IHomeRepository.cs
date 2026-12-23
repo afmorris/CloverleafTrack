@@ -1,17 +1,15 @@
 using CloverleafTrack.DataAccess.Dtos;
-using CloverleafTrack.Models.Enums;
-using Environment = CloverleafTrack.Models.Enums.Environment;
 
 namespace CloverleafTrack.DataAccess.Interfaces;
 
 public interface IHomeRepository
 {
-    Task<HomePageStatsDto> GetHomePageStatsAsync(int currentSeasonId);
-    Task<LatestMeetImpactDto?> GetLatestCompletedMeetImpactAsync(int currentSeasonId);
-    Task<OnThisDayDto?> GetPerformanceOnThisDayAsync(int month, int day);
-    Task<RecentHighlightDto?> GetRecentTopPerformanceAsync(int currentSeasonId, Environment environment);
-    Task<ImprovementDto?> GetBiggestImprovementThisSeasonAsync(int currentSeasonId, Environment environment);
-    Task<BreakoutAthleteDto?> GetBreakoutAthleteAsync(int currentSeasonId, Environment environment);
-    Task<List<SeasonLeaderDto>> GetSeasonLeadersAsync(Gender gender, int currentSeasonId, Environment environment);
-    Task<List<UpcomingMeetDto>> GetUpcomingMeetsAsync(int count = 5);
+    /// <summary>The last few meets with complete results, newest first.</summary>
+    Task<List<LatestMeetDto>> GetLatestMeetsAsync(DateTime today);
+
+    /// <summary>Every time a school record was broken in the season, oldest first.</summary>
+    Task<List<RecordBreakDto>> GetRecordBreaksAsync(string seasonName);
+
+    /// <param name="graduatingYear">The year this school year's seniors graduate. Some graduates are still flagged active.</param>
+    Task<List<ReturningMarkDto>> GetReturningTopTenAsync(int graduatingYear);
 }

@@ -88,7 +88,7 @@ public class AthleteService(
             var eventCategory = categoryGroup.Key;
 
             var athletesInCategory = categoryGroup
-                .Where(x => x.Athlete.IsActive)
+                .Where(x => OnTeam(x.Athlete, currentSeason))
                 .GroupBy(x => x.Athlete.Id)
                 .Select(x =>
                 {
@@ -109,7 +109,8 @@ public class AthleteService(
                                 Name = ev.Name,
                                 Environment = ev.Environment,
                                 SortOrder = ev.SortOrder,
-                                PersonalRecord = pr
+                                PersonalRecord = pr,
+                                IsRelay = IsRelayEvent(ev)
                             };
                         })
                         .OrderBy(e => e.SortOrder)
@@ -117,6 +118,7 @@ public class AthleteService(
 
                     return new AthleteViewModel
                     {
+                        Id = first.Athlete.Id,
                         FirstName = first.Athlete.FirstName,
                         LastName = first.Athlete.LastName,
                         Class = GraduationYearToClass(first.Athlete.GraduationYear, currentSeason),
@@ -137,93 +139,6 @@ public class AthleteService(
         return result;
     }
 
-    public async Task<List<AthleteViewModel>> GetFlatActiveAthletesAsync(int currentSeason)
-    {
-        var athletesWithPerformances = await repository.GetAllWithPerformancesAsync();
-
-        // Best single performance per (athlete, event) — the mark shown, and the source of
-        // truth for that event's Percentile, since percentile is a property of the specific
-        // performance (sp_RebuildLeaderboards), not of the event itself.
-        var bestByEvent = athletesWithPerformances
-            .GroupBy(p => (p.Athlete.Id, p.Event.Id))
-            .ToDictionary(g => g.Key, g => BestPerformance(g, g.First().Event));
-
-        // Best performance per (athlete, event, season) — feeds the season trend sparkline for
-        // whichever event ends up as the athlete's Top Event below.
-        var bestBySeasonEvent = athletesWithPerformances
-            .GroupBy(p => (AthleteId: p.Athlete.Id, EventId: p.Event.Id, p.SeasonStartDate, p.SeasonName))
-            .Select(g => new SeasonEventBest
-            {
-                AthleteId = g.Key.AthleteId,
-                EventId = g.Key.EventId,
-                SeasonStartDate = g.Key.SeasonStartDate,
-                SeasonName = g.Key.SeasonName,
-                Best = BestPerformance(g, g.First().Event)
-            })
-            .Where(x => x.Best != null)
-            .ToList();
-
-        return athletesWithPerformances
-            .Where(x => x.Athlete.IsActive)
-            .GroupBy(x => x.Athlete.Id)
-            .Select(g =>
-            {
-                var first = g.First();
-
-                var events = g.GroupBy(e => e.Event.Id)
-                    .Select(eg =>
-                    {
-                        var ev = eg.First().Event;
-                        var key = (first.Athlete.Id, ev.Id);
-                        var best = bestByEvent.GetValueOrDefault(key);
-                        var isFieldEvent = IsDistanceBasedEvent(ev);
-                        return new EventParticipationViewModel
-                        {
-                            Id = ev.Id,
-                            Name = ev.Name,
-                            Environment = ev.Environment,
-                            SortOrder = ev.SortOrder,
-                            PersonalRecord = best != null ? FormatPerformance(best.Performance.TimeSeconds, best.Performance.DistanceInches) : "N/A",
-                            Percentile = best?.Performance.Percentile,
-                            IsFieldEvent = isFieldEvent,
-                            IsRelay = IsRelayEvent(ev)
-                        };
-                    })
-                    .OrderBy(e => e.SortOrder)
-                    .ToList();
-
-                var categories = g.Select(x => GetRosterCategory(x.Event))
-                    .Where(c => c.HasValue)
-                    .Select(c => c!.Value)
-                    .Distinct()
-                    .ToList();
-
-                // Top Event = best event by percentile, not simply the first by SortOrder —
-                // see BRAIN.md [C36]/#48, the same tiebreak logic used for the athlete detail
-                // hero stats, generalized here across all categories instead of sprint/field only.
-                var topEvent = PickTopEvent(events);
-
-                var seasonTrend = topEvent != null
-                    ? BuildSeasonTrend(bestBySeasonEvent.Where(x => x.AthleteId == first.Athlete.Id && x.EventId == topEvent.Id), topEvent.IsFieldEvent)
-                    : new List<SparklinePointViewModel>();
-
-                return new AthleteViewModel
-                {
-                    FirstName = first.Athlete.FirstName,
-                    LastName = first.Athlete.LastName,
-                    Class = GraduationYearToClass(first.Athlete.GraduationYear, currentSeason),
-                    EventsInCategory = events,
-                    Categories = categories,
-                    Gender = first.Athlete.Gender,
-                    GraduationYear = first.Athlete.GraduationYear,
-                    TopEvent = topEvent,
-                    SeasonTrend = seasonTrend
-                };
-            })
-            .OrderBy(a => a.FullName)
-            .ToList();
-    }
-
     /// <summary>
     /// The athlete's Top Event for the roster lists: never a relay (a relay mark is the team's, and a relay with few marks in its
     /// history can post an extreme percentile), so a relay-only athlete has none. Among individual events: highest percentile, then
@@ -241,6 +156,9 @@ public class AthleteService(
                ?? pool.OrderBy(e => e.SortOrder).FirstOrDefault();
     }
 
+    /// <summary>Graduates often stay flagged active for a while, so the class has to agree.</summary>
+    private static bool OnTeam(Athlete athlete, int currentSeason) => athlete.IsActive && athlete.GraduationYear >= currentSeason;
+
     private static bool IsRelayEvent(Event ev) => ev.EventType is EventType.RunningRelay or EventType.FieldRelay or EventType.JumpRelay or EventType.ThrowsRelay;
 
     private static AthleteEventParticipation? BestPerformance(IEnumerable<AthleteEventParticipation> group, Event ev) =>
@@ -248,50 +166,11 @@ public class AthleteService(
             ? group.Where(p => p.Performance.DistanceInches.HasValue).OrderByDescending(p => p.Performance.DistanceInches).FirstOrDefault()
             : group.Where(p => p.Performance.TimeSeconds.HasValue).OrderBy(p => p.Performance.TimeSeconds).FirstOrDefault();
 
-    private class SeasonEventBest
-    {
-        public int AthleteId { get; set; }
-        public int EventId { get; set; }
-        public DateTime SeasonStartDate { get; set; }
-        public string SeasonName { get; set; } = string.Empty;
-        public AthleteEventParticipation? Best { get; set; }
-    }
-
-    // Fixed 88x24 viewBox, matching the career chart's "precompute every pixel server-side"
-    // convention (BRAIN.md [C39]) so the view never does axis math. Points are spaced evenly by
-    // season index rather than proportionally to elapsed calendar time — the career chart made
-    // the opposite choice once and had to walk it back (BRAIN.md [C40]) once real off-season gaps
-    // made date-proportional spacing look broken.
-    private List<SparklinePointViewModel> BuildSeasonTrend(IEnumerable<SeasonEventBest> seasonBests, bool isFieldEvent)
-    {
-        const double plotLeft = 3, plotRight = 85, plotTop = 3, plotBottom = 21;
-
-        var ordered = seasonBests.OrderBy(x => x.SeasonStartDate).ToList();
-        if (ordered.Count == 0) return new List<SparklinePointViewModel>();
-
-        var rawValues = ordered.Select(x => isFieldEvent ? x.Best!.Performance.DistanceInches!.Value : x.Best!.Performance.TimeSeconds!.Value);
-        var (min, max) = CareerChartGeometry.ComputeDomain(rawValues);
-
-        return ordered.Select((x, i) =>
-        {
-            var rawValue = isFieldEvent ? x.Best!.Performance.DistanceInches!.Value : x.Best!.Performance.TimeSeconds!.Value;
-            var pixelX = ordered.Count == 1 ? (plotLeft + plotRight) / 2.0 : plotLeft + (plotRight - plotLeft) * i / (ordered.Count - 1);
-            var pixelY = CareerChartGeometry.MapValueToPixelY(rawValue, min, max, plotTop, plotBottom, isFieldEvent);
-            return new SparklinePointViewModel
-            {
-                PixelX = pixelX,
-                PixelY = pixelY,
-                SeasonName = x.SeasonName,
-                Formatted = FormatPerformance(x.Best!.Performance.TimeSeconds, x.Best!.Performance.DistanceInches)
-            };
-        }).ToList();
-    }
-
-    public async Task<Dictionary<int, List<AthleteViewModel>>> GetFormerAthletesGroupedByGraduationYearAsync()
+    public async Task<Dictionary<int, List<AthleteViewModel>>> GetFormerAthletesGroupedByGraduationYearAsync(int currentSeason)
     {
         var athletesWithPerformances = await repository.GetAllWithPerformancesAsync();
 
-        var inactiveAthletes = athletesWithPerformances.Where(x => !x.Athlete.IsActive).ToList();
+        var inactiveAthletes = athletesWithPerformances.Where(x => !OnTeam(x.Athlete, currentSeason)).ToList();
 
         var prLookup = inactiveAthletes
             .GroupBy(x => (x.Athlete.Id, x.Event.Id))
@@ -403,7 +282,7 @@ public class AthleteService(
         {
             details.SummaryText = summary.SummaryText;
             details.SummaryHtml = summaryLinker == null ? null
-                : await summaryLinker.LinkifyAsync(details, summary.SummaryText, "text-blue-600 dark:text-blue-400 hover:underline");
+                : await summaryLinker.LinkifyAsync(details, summary.SummaryText, "ct-link");
         }
 
         return details;
@@ -439,7 +318,8 @@ public class AthleteService(
         var individualPRs = performances
             .Where(p => p.PersonalBest && p.RelayAthletes == null)
             .GroupBy(p => p.EventId)
-            .Select(g => g.OrderByDescending(p => p.MeetDate).First());
+            // A best matched later is flagged twice, but only one of the two holds the all-time place: show that one.
+            .Select(g => g.OrderBy(p => p.AllTimeRank ?? int.MaxValue).ThenByDescending(p => p.MeetDate).First());
 
         // Relay bests — compute best per relay event (fastest time / farthest distance)
         // since the PersonalBest flag is not reliably set on relay performances
@@ -447,8 +327,8 @@ public class AthleteService(
             .Where(p => p.RelayAthletes != null)
             .GroupBy(p => p.EventId)
             .Select(g => g.First().TimeSeconds.HasValue
-                ? g.OrderBy(p => p.TimeSeconds).First()
-                : g.OrderByDescending(p => p.DistanceInches).First());
+                ? g.OrderBy(p => p.TimeSeconds).ThenBy(p => p.AllTimeRank ?? int.MaxValue).First()
+                : g.OrderByDescending(p => p.DistanceInches).ThenBy(p => p.AllTimeRank ?? int.MaxValue).First());
 
         var personalRecords = individualPRs
             .Concat(relayBests)
@@ -456,6 +336,7 @@ public class AthleteService(
             {
                 EventId = p.EventId,
                 EventName = p.EventName,
+                EventKey = p.EventKey,
                 Performance = FormatPerformance(p.TimeSeconds, p.DistanceInches),
                 Environment = p.Environment,
                 Date = p.MeetDate,
@@ -538,6 +419,12 @@ public class AthleteService(
                         {
                             EventId = eventGroup.Key.EventId,
                             EventName = eventGroup.Key.EventName,
+                            EventKey = eventGroup.First().EventKey,
+                            EventSortOrder = eventGroup.Key.EventSortOrder,
+                            EventCategorySortOrder = eventGroup.Key.EventCategorySortOrder,
+                            IsRelay = eventGroup.First().EventType is not (EventType.Field or EventType.Running),
+                            EventMarkCount = firstMark?.EventMarkCount,
+                            MedianValue = firstMark?.MedianValue,
                             Environment = eventGroup.Key.Environment,
                             IsFieldEvent = isFieldEvent,
                             PersonalRecordPerformance = seasonBest != null
@@ -599,7 +486,8 @@ public class AthleteService(
                 AllTimeRank = topFieldEvent.AllTimeRank,
                 Environment = topFieldEvent.Environment
             } : null,
-            TotalPRs = performances.Count(p => p.PRAtTime && p.RelayAthletes == null),
+            // Before 2020-21 only some results were kept, so nearly every mark would look like a personal record.
+            TotalPRs = performances.Count(p => p.PRAtTime && p.RelayAthletes == null && MeetScoreCalculator.IsCompleteEra(p.MeetDate)),
             TotalSchoolRecords = performances
                     .Where(p => p.AllTimeRank == 1)
                     .Select(p => p.EventId)
@@ -857,12 +745,19 @@ public class AthleteService(
         _                      => ev.EventCategory   // individual events: use stored category
     };
 
-    private static EventCategory MapRunningRelayCategory(string eventName)
+    /// <summary>
+    /// A relay belongs with the people who run it, so it goes by the kind of leg, not by any number in its name: the 800M sprint
+    /// medley and the 1600M intermediate medley (100s to 800s) are sprint relays, the 2400M intermediate medley is a distance one.
+    /// </summary>
+    internal static EventCategory MapRunningRelayCategory(string eventName)
     {
         var name = eventName.ToLowerInvariant();
-        return (name.Contains("distance medley") || name.Contains("dmr") ||
-                name.Contains("800") || name.Contains("1500") || name.Contains("1600") ||
-                name.Contains("mile") || name.Contains("2000") || name.Contains("3200"))
+        if (name.Contains("hurdle")) return EventCategory.Hurdles;
+        if (name.Contains("weight")) return EventCategory.Throws;   // 4x100M run by the throwers
+        if (name.Contains("sprint medley") || name.Contains("1600m intermediate")) return EventCategory.Sprints;
+
+        return name.Contains("medley") || name.Contains("dmr") || name.Contains("steeple") || name.Contains("mile") ||
+               name.Contains("x800") || name.Contains("x1500") || name.Contains("x1600") || name.Contains("x3200")
             ? EventCategory.Distance
             : EventCategory.Sprints;
     }

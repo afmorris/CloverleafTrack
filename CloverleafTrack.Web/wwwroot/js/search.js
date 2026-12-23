@@ -1,205 +1,121 @@
 /**
- * Client-side search backed by /search-index.json.
- * Desktop: inline input + dropdown panel.
- * Mobile:  icon button opens a full-screen overlay.
+ * Site search, backed by /search-index.json. Two views of the same results: a panel under the header box,
+ * and on phones a full-screen sheet opened from the Search tab. ⌘K / Ctrl+K opens whichever one is on screen.
  */
 (function () {
     'use strict';
 
-    // ── shared state ─────────────────────────────────────────────────────────
-    var index   = null;
-    var loading = false;
+    var MAX = 4;
+    var GROUPS = [['athlete', 'Athletes'], ['event', 'Records'], ['meet', 'Meets'], ['season', 'Seasons']];
+    var CHEVRON = '<svg class="ct-chevron" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 6 6 6-6 6"/></svg>';
 
-    function loadIndex() {
-        if (index !== null || loading) return Promise.resolve();
-        loading = true;
-        return fetch('/search-index.json')
-            .then(function (r) { return r.json(); })
-            .then(function (data) { index = data; })
-            .catch(function () { index = []; })
-            .finally(function () { loading = false; });
+    var index = null, failed = false, pending = null;
+
+    function norm(s) {
+        return String(s || '').toLowerCase().replace(/[\u2013\u2014]/g, '-').replace(/[\u2018\u2019\u2032]/g, "'");
     }
-
-    function matches(record, query) {
-        if (!query) return false;
-        var q = query.toLowerCase().trim();
-        return (record.label + ' ' + record.subLabel).toLowerCase().includes(q);
+    function escapeHtml(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
-
-    function escapeHtml(str) {
-        return String(str)
-            .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
-    function buildResultsHtml(query) {
-        if (!index || !query.trim()) return null;
-        var MAX    = 5;
-        var groups = { athlete: [], meet: [], event: [] };
-        var labels = { athlete: 'Athletes', meet: 'Meets', event: 'Events' };
-        index.forEach(function (r) {
-            var g = groups[r.type];
-            if (g && g.length < MAX && matches(r, query)) g.push(r);
-        });
-        var total = groups.athlete.length + groups.meet.length + groups.event.length;
-        if (total === 0) {
-            return '<div class="px-4 py-3 text-sm text-gray-500 dark:text-gray-400">No results found</div>';
+    function load() {
+        if (index) return Promise.resolve();
+        if (!pending) {
+            failed = false;
+            pending = fetch('/search-index.json')
+                .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+                .then(function (data) {
+                    index = data.map(function (r) { return { r: r, t: ' ' + norm(r.label + ' ' + r.subLabel).replace(/[(]/g, ' ') }; });
+                })
+                .catch(function () { failed = true; })
+                .finally(function () { pending = null; });
         }
-        var html = '';
-        var idx  = 0;
-        ['athlete', 'meet', 'event'].forEach(function (type) {
-            if (!groups[type].length) return;
-            html += '<div class="px-3 py-1 text-xs font-semibold text-gray-400 uppercase tracking-wide bg-gray-50 dark:bg-gray-700/50">' + labels[type] + '</div>';
-            groups[type].forEach(function (r) {
-                html += '<a href="' + escapeHtml(r.url) + '" role="option" data-idx="' + (idx++) + '" ' +
-                    'class="search-result flex flex-col px-4 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 border-b border-gray-100 dark:border-gray-700/50 last:border-0 focus:outline-none focus:bg-gray-100 dark:focus:bg-gray-700" ' +
-                    'tabindex="-1">' +
-                    '<span class="font-medium text-gray-900 dark:text-white text-sm">' + escapeHtml(r.label) + '</span>' +
-                    '<span class="text-xs text-gray-500 dark:text-gray-400">' + escapeHtml(r.subLabel) + '</span>' +
-                    '</a>';
+        return pending;
+    }
+
+    // Every word typed must start a word in the name or the line under it, so "nev" finds Neville and "800" finds 800M.
+    function render(query) {
+        var words = norm(query).split(/\s+/).filter(Boolean);
+        if (!words.length) return '';
+        if (failed) return '<p class="ct-none">Search didn\u2019t load. Check your connection and try again.</p>';
+        if (!index) return '<p class="ct-none">Loading\u2026</p>';
+        var html = GROUPS.map(function (g) {
+            var hits = index.filter(function (x) {
+                return x.r.type === g[0] && words.every(function (w) { return x.t.indexOf(' ' + w) !== -1; });
             });
-        });
-        return html;
+            if (!hits.length) return '';
+            return '<h2>' + g[1] + '</h2><ul>' + hits.slice(0, MAX).map(function (x) {
+                return '<li><a href="' + escapeHtml(x.r.url) + '"><span><b>' + escapeHtml(x.r.label) + '</b><small>' +
+                    escapeHtml(x.r.subLabel) + '</small></span>' + CHEVRON + '</a></li>';
+            }).join('') + '</ul>' + (hits.length > MAX ? '<p>' + (hits.length - MAX) + ' more. Keep typing to narrow it.</p>' : '');
+        }).join('');
+        return html || '<p class="ct-none">Nothing matches. Try a last name, an event like \u201c800M\u201d, a meet or a year.</p>';
     }
 
-    // ── Desktop search ────────────────────────────────────────────────────────
-    var desktopInput  = document.getElementById('site-search');
-    var desktopPanel  = document.getElementById('search-results');
-
-    if (desktopInput && desktopPanel) {
-        var focusedIdx = -1;
-
-        function showDesktopResults(query) {
-            var html = buildResultsHtml(query);
-            if (html === null) { hideDesktop(); return; }
-            desktopPanel.innerHTML = html;
-            desktopPanel.classList.remove('hidden');
-            focusedIdx = -1;
+    // Shared by both views: arrow keys move through results, Enter opens the first one.
+    function wire(root, input, results, show, close) {
+        function update() {
+            results.innerHTML = render(input.value);
+            show(results.innerHTML !== '');
         }
-
-        function hideDesktop() {
-            desktopPanel.classList.add('hidden');
-            desktopPanel.innerHTML = '';
-            focusedIdx = -1;
-        }
-
-        function getDesktopItems() {
-            return Array.from(desktopPanel.querySelectorAll('.search-result'));
-        }
-
-        desktopInput.addEventListener('focus', function () {
-            loadIndex().then(function () { showDesktopResults(desktopInput.value); });
+        input.addEventListener('focus', function () { load().then(update); });
+        input.addEventListener('input', function () { update(); if (!index) load().then(update); });
+        root.addEventListener('keydown', function (e) {
+            var links = Array.prototype.slice.call(results.querySelectorAll('a'));
+            var at = links.indexOf(document.activeElement);
+            if (e.key === 'Escape') { e.preventDefault(); close(); }
+            else if (e.key === 'ArrowDown' && links.length) { e.preventDefault(); links[Math.min(at + 1, links.length - 1)].focus(); }
+            else if (e.key === 'ArrowUp' && links.length) { e.preventDefault(); (at > 0 ? links[at - 1] : input).focus(); }
+            else if (e.key === 'Enter' && document.activeElement === input && links.length) { e.preventDefault(); links[0].click(); }
         });
-        desktopInput.addEventListener('input', function () {
-            showDesktopResults(desktopInput.value);
-        });
-        desktopInput.addEventListener('keydown', function (e) {
-            var items = getDesktopItems();
-            if (e.key === 'Escape') { hideDesktop(); desktopInput.blur(); return; }
-            if (e.key === 'ArrowDown') { e.preventDefault(); focusedIdx = Math.min(focusedIdx + 1, items.length - 1); if (items[focusedIdx]) items[focusedIdx].focus(); return; }
-            if (e.key === 'ArrowUp')   { e.preventDefault(); focusedIdx = Math.max(focusedIdx - 1, -1); focusedIdx === -1 ? desktopInput.focus() : items[focusedIdx] && items[focusedIdx].focus(); return; }
-            if (e.key === 'Enter' && items.length > 0 && focusedIdx >= 0) { e.preventDefault(); items[focusedIdx].click(); }
-        });
-        desktopPanel.addEventListener('keydown', function (e) {
-            var items = getDesktopItems();
-            if (e.key === 'Escape') { hideDesktop(); desktopInput.focus(); return; }
-            if (e.key === 'ArrowDown') { e.preventDefault(); focusedIdx = Math.min(focusedIdx + 1, items.length - 1); items[focusedIdx] && items[focusedIdx].focus(); }
-            if (e.key === 'ArrowUp')   { e.preventDefault(); focusedIdx = Math.max(focusedIdx - 1, -1); focusedIdx === -1 ? desktopInput.focus() : items[focusedIdx] && items[focusedIdx].focus(); }
-        });
-        document.addEventListener('click', function (e) {
-            if (!e.target.closest('#search-container')) hideDesktop();
-        });
+        return update;
     }
 
-    // ── Mobile overlay ────────────────────────────────────────────────────────
-    var mobileBtn     = document.getElementById('search-mobile-btn');
-    var overlay       = document.getElementById('search-overlay');
-    var overlayInput  = document.getElementById('search-overlay-input');
-    var overlayPanel  = document.getElementById('search-overlay-results');
-    var overlayClose  = document.getElementById('search-overlay-close');
+    var find = document.getElementById('site-find');
+    var box = document.getElementById('site-search');
+    var panel = document.getElementById('site-search-results');
+    var sheet = document.getElementById('site-search-sheet');
+    var sheetInput = document.getElementById('site-search-sheet-input');
+    var sheetResults = document.getElementById('site-search-sheet-results');
+    var openBtn = document.getElementById('site-search-open');
+    var closeBtn = document.getElementById('site-search-close');
+    if (!find || !sheet) return;
 
-    if (mobileBtn && overlay && overlayInput && overlayPanel && overlayClose) {
-        var ovFocused = -1;
+    function hidePanel() { panel.hidden = true; }
+    wire(find, box, panel, function (any) { panel.hidden = !any || !find.contains(document.activeElement); },
+        function () { hidePanel(); box.focus(); box.select(); });
+    document.addEventListener('click', function (e) { if (!find.contains(e.target)) hidePanel(); });
+    find.addEventListener('focusout', function (e) { if (e.relatedTarget && !find.contains(e.relatedTarget)) hidePanel(); });
 
-        function openOverlay() {
-            overlay.classList.remove('hidden');
-            overlay.classList.add('flex');
-            document.body.style.overflow = 'hidden';
-            overlayInput.value = '';
-            overlayPanel.innerHTML = '';
-            overlayInput.focus();
-            loadIndex();
-        }
-
-        function closeOverlay() {
-            overlay.classList.add('hidden');
-            overlay.classList.remove('flex');
-            document.body.style.overflow = '';
-            mobileBtn.focus();
-        }
-
-        function showOverlayResults(query) {
-            var html = buildResultsHtml(query);
-            overlayPanel.innerHTML = html ?? '';
-            ovFocused = -1;
-        }
-
-        function getOverlayItems() {
-            return Array.from(overlayPanel.querySelectorAll('.search-result'));
-        }
-
-        mobileBtn.addEventListener('click', openOverlay);
-        overlayClose.addEventListener('click', closeOverlay);
-
-        overlayInput.addEventListener('input', function () {
-            showOverlayResults(overlayInput.value);
-        });
-
-        overlayInput.addEventListener('keydown', function (e) {
-            var items = getOverlayItems();
-            if (e.key === 'Escape') { closeOverlay(); return; }
-            if (e.key === 'ArrowDown') { e.preventDefault(); ovFocused = Math.min(ovFocused + 1, items.length - 1); items[ovFocused] && items[ovFocused].focus(); return; }
-            if (e.key === 'ArrowUp')   { e.preventDefault(); ovFocused = Math.max(ovFocused - 1, -1); ovFocused === -1 ? overlayInput.focus() : items[ovFocused] && items[ovFocused].focus(); return; }
-            if (e.key === 'Enter' && items.length > 0 && ovFocused >= 0) { e.preventDefault(); items[ovFocused].click(); }
-        });
-
-        overlayPanel.addEventListener('keydown', function (e) {
-            var items = getOverlayItems();
-            if (e.key === 'Escape') { closeOverlay(); return; }
-            if (e.key === 'ArrowDown') { e.preventDefault(); ovFocused = Math.min(ovFocused + 1, items.length - 1); items[ovFocused] && items[ovFocused].focus(); }
-            if (e.key === 'ArrowUp')   { e.preventDefault(); ovFocused = Math.max(ovFocused - 1, -1); ovFocused === -1 ? overlayInput.focus() : items[ovFocused] && items[ovFocused].focus(); }
-        });
+    function openSheet() {
+        sheet.hidden = false;
+        document.body.style.overflow = 'hidden';
+        sheetInput.value = '';
+        sheetResults.innerHTML = '';
+        sheetInput.focus();
     }
-
-    // ── Global search shortcut (⌘K on Apple platforms, Ctrl+K elsewhere) ─────
-    var navPlatform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
-    var isApple = /Mac|iPhone|iPad|iPod/i.test(navPlatform);
-    if (desktopInput && !isTouchOnly()) {
-        desktopInput.placeholder = 'Search… (' + (isApple ? '\u2318K' : 'Ctrl+K') + ')';
+    function closeSheet() {
+        if (sheet.hidden) return;
+        sheet.hidden = true;
+        document.body.style.overflow = '';
+        openBtn.focus();
     }
-    function isTouchOnly() { return window.matchMedia && window.matchMedia('(hover: none)').matches; }
+    wire(sheet, sheetInput, sheetResults, function () {}, closeSheet);
+    openBtn.addEventListener('click', openSheet);
+    closeBtn.addEventListener('click', closeSheet);
+    sheet.addEventListener('keydown', function (e) {
+        if (e.key !== 'Tab') return;
+        var stops = sheet.querySelectorAll('input,button,a'), first = stops[0], last = stops[stops.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
+    // The sheet only exists below 760px (track.css); don't leave the page locked if the window grows past that.
+    var phone = window.matchMedia('(max-width: 759px)');
+    phone.addEventListener('change', function () { if (!phone.matches) closeSheet(); });
 
     document.addEventListener('keydown', function (e) {
-        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k') {
             e.preventDefault();
-            // Prefer overlay on mobile viewport, desktop input otherwise
-            if (mobileBtn && overlay && window.innerWidth < 640) {
-                openOverlay && openOverlay();
-            } else if (desktopInput) {
-                desktopInput.focus();
-                desktopInput.select();
-            }
+            if (phone.matches) openSheet(); else { box.focus(); box.select(); }
         }
     });
-
-    function openOverlay() {
-        if (!overlay) return;
-        overlay.classList.remove('hidden');
-        overlay.classList.add('flex');
-        document.body.style.overflow = 'hidden';
-        overlayInput && (overlayInput.value = '');
-        overlayPanel && (overlayPanel.innerHTML = '');
-        overlayInput && overlayInput.focus();
-        loadIndex();
-    }
 }());

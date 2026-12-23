@@ -23,7 +23,7 @@ public class SearchService(
             records.Add(new SearchRecord(
                 "athlete",
                 athlete.FullName,
-                $"{athlete.Class} · {genderText}",
+                $"Class of {athlete.GraduationYear} · {genderText}",
                 $"/roster/{athlete.AthleteSlug}"));
         }
 
@@ -33,9 +33,9 @@ public class SearchService(
             foreach (var meet in season.Meets)
             {
                 var sublabel = meet.Date.ToString("MMM d, yyyy");
-                if (!string.IsNullOrEmpty(meet.LocationCity))
+                if (MeetsPageBuilder.IsKnownPlace(meet.LocationCity))
                     sublabel += $" · {meet.LocationCity}, {meet.LocationState}";
-                else if (!string.IsNullOrEmpty(meet.LocationName))
+                else if (MeetsPageBuilder.IsKnownPlace(meet.LocationName))
                     sublabel += $" · {meet.LocationName}";
 
                 records.Add(new SearchRecord("meet", meet.Name, sublabel, $"/meets/{meet.Slug}"));
@@ -67,6 +67,11 @@ public class SearchService(
                     holder,
                     $"/events/{evt.EventKey.ToLower()}"));
             }
+        }
+
+        foreach (var season in await seasonService.GetSeasonNamesWithResultsAsync())
+        {
+            records.Add(new SearchRecord("season", $"{season} season", "Season summary", $"/seasons/{Uri.EscapeDataString(season)}/wrap"));
         }
 
         return records;

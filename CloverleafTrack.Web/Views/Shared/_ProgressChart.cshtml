@@ -1,0 +1,28 @@
+@using CloverleafTrack.ViewModels.Athletes
+@model ProgressChartViewModel
+@* Draws what ProgressChartBuilder worked out. progress.js adds the hover, tap and arrow-key marker from the dots' data-t. *@
+@functions { static string N(double v) => v.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture); }
+<svg class="@ViewData["Class"]" role="img" aria-label="@ViewData["Label"]" viewBox="0 0 @N(Model.Width) @N(Model.Height)">
+    @foreach (var tick in Model.Ticks)
+    {
+        <line x1="52" x2="@N(Model.Width - 14)" y1="@N(tick.Position)" y2="@N(tick.Position)"/>
+        @Html.Raw($"<text x=\"42\" y=\"{N(tick.Position + 4)}\" text-anchor=\"end\">{Html.Encode(tick.Label)}</text>")
+    }
+    @if (Model.MedianY is { } median)
+    {
+        <line class="ct-median" x1="52" x2="@N(Model.Width - 14)" y1="@N(median)" y2="@N(median)"/>
+        @Html.Raw($"<text x=\"{N(Model.MedianLabelAtRight ? Model.Width - 14 : 56)}\" y=\"{N(median + 15)}\" text-anchor=\"{(Model.MedianLabelAtRight ? "end" : "start")}\">{Html.Encode(Model.MedianLabel)}</text>")
+    }
+    @foreach (var line in Model.Lines)
+    {
+        <polyline points="@line"/>
+    }
+    @foreach (var year in Model.Years)
+    {
+        @Html.Raw($"<text x=\"{N(year.Position)}\" y=\"{N(Model.Height - 5)}\" text-anchor=\"middle\">{Html.Encode(year.Label)}</text>")
+    }
+    @foreach (var point in Model.Points)
+    {
+        <circle class="@(point.IsBest ? "ct-best" : null)" cx="@N(point.X)" cy="@N(point.Y)" r="@(point.IsBest ? 6 : 4)" data-t="@point.Label"/>
+    }
+</svg>

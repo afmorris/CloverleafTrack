@@ -21,6 +21,7 @@ public class AthleteDetailsViewModel
     // Hero Stats
     public AthleteTopEventViewModel? TopSprintEvent { get; set; }
     public AthleteTopEventViewModel? TopFieldEvent { get; set; }
+    /// <summary>Individual marks that were the athlete's best when set, from 2020-21 on (all results are on file from then).</summary>
     public int TotalPRs { get; set; }
     public int TotalSchoolRecords { get; set; }
     

@@ -21,78 +21,52 @@ public class MeetService(
     public async Task<MeetsIndexViewModel> GetMeetsIndexAsync()
     {
         var allMeets = await meetRepository.GetAllMeetsWithStatsAsync();
-        var scores = await GetMeetScoresAsync();
+        var teamResults = (await meetRepository.GetTeamResultsForMeetsAsync(allMeets.Select(m => m.Id).ToList())).ToLookup(r => r.MeetId);
+        var recordEvents = await meetRepository.GetRecordEventCountsBySeasonAsync() ?? new Dictionary<int, int>();
 
-        // Group by season
-        var seasonGroups = allMeets
-            .GroupBy(m => new { m.SeasonId, m.Season.Name, m.Season.StartDate })
-            .OrderByDescending(g => g.Key.StartDate)
-            .ToList();
-
-        var seasons = new List<SeasonMeetsViewModel>();
-
-        foreach (var seasonGroup in seasonGroups)
-        {
-            var meets = seasonGroup.OrderBy(m => m.Date).ToList();
-            var completedMeets = meets.Where(m => m.Date <= DateTime.Now).ToList();
-
-            var seasonMeets = new SeasonMeetsViewModel
+        var seasons = allMeets
+            .GroupBy(m => m.SeasonId)
+            .Select(g => (Id: g.Key, g.First().Season, Meets: g.OrderBy(m => m.Date).ToList()))
+            .OrderByDescending(s => s.Season.StartDate)
+            .Select(s => new SeasonMeetsViewModel
             {
-                SeasonName = seasonGroup.Key.Name,
-                TotalMeets = meets.Count,
-                CompletedMeets = completedMeets.Count,
-                TotalPRs = meets.Sum(m => m.PRCount),
-                TotalSchoolRecords = meets.Sum(m => m.SchoolRecordCount),
-                IsCurrentSeason = DateTime.Now >= seasonGroup.First().Season.StartDate &&
-                                  DateTime.Now <= seasonGroup.First().Season.EndDate,
-                Meets = new List<MeetListItemViewModel>()
-            };
-
-            // Get athlete counts for each meet
-            var allMeetIds = allMeets.Select(m => m.Id).ToList();
-        var allTeamResults = await meetRepository.GetTeamResultsForMeetsAsync(allMeetIds);
-        var teamResultsByMeet = allTeamResults.GroupBy(r => r.MeetId)
-            .ToDictionary(g => g.Key, g => g.ToList());
-
-        foreach (var meet in meets)
-            {
-                var athleteCount = await meetRepository.GetUniqueAthleteCountForMeetAsync(meet.Id);
-                var performanceCount = await meetRepository.GetPerformanceCountForMeetAsync(meet.Id);
-
-                teamResultsByMeet.TryGetValue(meet.Id, out var meetResults);
-                var teamResult = BuildTeamResult(meet, meetResults ?? new());
-                seasonMeets.Meets.Add(new MeetListItemViewModel
+                SeasonName = s.Season.Name,
+                StartDate = s.Season.StartDate,
+                EndDate = s.Season.EndDate,
+                TotalPRs = s.Meets.Sum(m => m.PRCount),
+                SchoolRecordEvents = recordEvents.GetValueOrDefault(s.Id),
+                Meets = s.Meets.Select(m =>
                 {
-                    Id = meet.Id,
-                    Name = meet.Name,
-                    Slug = meet.Slug,
-                    Date = meet.Date,
-                    Environment = meet.Environment,
-                    LocationName = meet.Location.Name,
-                    LocationCity = meet.Location.City ?? "",
-                    LocationState = meet.Location.State ?? "",
-                    AthleteCount = athleteCount,
-                    PerformanceCount = performanceCount,
-                    PRCount = meet.PRCount,
-                    SchoolRecordCount = meet.SchoolRecordCount,
-                    MeetType = meet.MeetType,
-                    MeetScore = scores.GetValueOrDefault(meet.Id),
-                    TeamResult = teamResult.HasResult ? teamResult : null
-                });
-            }
-
-            seasons.Add(seasonMeets);
-        }
+                    var teamResult = BuildTeamResult(m, teamResults[m.Id].ToList());
+                    return new MeetListItemViewModel
+                    {
+                        Id = m.Id,
+                        Name = m.Name,
+                        Slug = m.Slug,
+                        Date = m.Date,
+                        LocationName = m.Location.Name,
+                        LocationCity = m.Location.City ?? "",
+                        LocationState = m.Location.State ?? "",
+                        PerformanceCount = m.PerformanceCount,
+                        PRCount = m.PRCount,
+                        SchoolRecordCount = m.SchoolRecordCount,
+                        TeamResult = teamResult.HasResult ? teamResult : null
+                    };
+                }).ToList()
+            })
+            .ToList();
 
         return new MeetsIndexViewModel
         {
             TotalMeets = allMeets.Count,
-            TotalPRs = allMeets.Sum(m => m.PRCount),
-            TotalSchoolRecords = allMeets.Sum(m => m.SchoolRecordCount),
-            TotalSeasons = seasonGroups.Count,
+            TotalSeasons = seasons.Count,
+            UpcomingMeets = MeetCalendarBuilder.Upcoming(allMeets, DateTime.Today).Count(m => !PageText.IsFirstDay(m.Name)),
             Seasons = seasons
         };
     }
+
+    public async Task<List<Meet>> GetUpcomingMeetsAsync(DateTime today) =>
+        MeetCalendarBuilder.Upcoming(await meetRepository.GetAllMeetsWithStatsAsync(), today);
 
     public async Task<MeetDetailsViewModel?> GetMeetDetailsAsync(string slug)
     {
@@ -156,6 +130,13 @@ public class MeetService(
             .SelectMany(g => g.Performances)
             .ToList();
 
+        // A relay is only in the leaderboard table when it is the record, so its place among all lineups is worked out separately.
+        var relayRanks = await meetRepository.GetRelayRanksForMeetAsync(meet.Id) ?? new Dictionary<int, int>();
+        foreach (var perf in mappedPerformances)
+        {
+            perf.RelayRank = relayRanks.TryGetValue(perf.PerformanceId, out var rank) ? rank : null;
+        }
+
         var teamResultsTask = meetRepository.GetTeamResultsForMeetsAsync(new List<int> { meet.Id });
         await teamResultsTask;
         var teamResult = BuildTeamResult(meet, teamResultsTask.Result);
@@ -180,7 +161,7 @@ public class MeetService(
             MeetScore = scores.GetValueOrDefault(meet.Id),
             SummaryText = approvedSummary?.SummaryText,
             SummaryHtml = approvedSummary == null ? null
-                : MeetSummaryLinkService.Linkify(approvedSummary.SummaryText, performances, "text-blue-600 dark:text-blue-400 hover:underline"),
+                : MeetSummaryLinkService.Linkify(approvedSummary.SummaryText, performances, "ct-link"),
             Participants = participants,
             HasScoring = placings.Count > 0,
             TeamResult = teamResult.HasResult ? teamResult : null,
@@ -225,7 +206,7 @@ public class MeetService(
 
     private static TeamResultViewModel BuildTeamResult(Meet meet, List<MeetTeamResult> teamResults)
     {
-        var isDual = meet.MeetType == MeetType.Dual || meet.MeetType == MeetType.DoubleDual;
+        // By what the row holds, not by meet type: Dual is the default type, so most older invitationals have it.
         var entries = teamResults
             .OrderBy(r => r.Gender)
             .ThenBy(r => r.OpponentName)
@@ -238,7 +219,7 @@ public class MeetService(
                 OpponentScore = r.OpponentScore,
                 Place = r.Place,
                 FieldSize = r.FieldSize,
-                IsDualStyle = isDual
+                IsDualStyle = r.OpponentScore.HasValue || r.OpponentName != null
             })
             .ToList();
 
@@ -298,7 +279,7 @@ public class MeetService(
     {
         var categoryPerformances = performances
             .Where(p => p.EventCategory == category)
-            .GroupBy(p => new { p.EventId, p.EventName, p.EventCategory, p.EventSortOrder, p.EventType })
+            .GroupBy(p => new { p.EventId, p.EventName, p.EventKey, p.EventCategory, p.EventSortOrder, p.EventType })
             .OrderBy(g => g.Key.EventSortOrder);
 
         foreach (var group in categoryPerformances)
@@ -307,6 +288,8 @@ public class MeetService(
             {
                 EventId = group.Key.EventId,
                 EventName = group.Key.EventName,
+                EventKey = group.Key.EventKey,
+                EventType = group.Key.EventType,
                 EventCategory = group.Key.EventCategory,
                 IsFieldEvent = IsFieldEventType(group.Key.EventType),
                 Performances = group.Select(p => BuildPerformanceViewModel(p, placingLookup, attemptLookup)).ToList()
@@ -321,7 +304,7 @@ public class MeetService(
         Dictionary<int, PerformanceAttemptSeriesViewModel> attemptLookup)
     {
         var grouped = performances
-            .GroupBy(p => new { p.EventId, p.EventName, p.EventCategory, p.EventSortOrder, p.EventType })
+            .GroupBy(p => new { p.EventId, p.EventName, p.EventKey, p.EventCategory, p.EventSortOrder, p.EventType })
             .OrderBy(g => g.Key.EventSortOrder);
 
         foreach (var group in grouped)
@@ -330,6 +313,8 @@ public class MeetService(
             {
                 EventId = group.Key.EventId,
                 EventName = group.Key.EventName,
+                EventKey = group.Key.EventKey,
+                EventType = group.Key.EventType,
                 EventCategory = group.Key.EventCategory,
                 IsFieldEvent = IsFieldEventType(group.Key.EventType),
                 Performances = group.Select(p => BuildPerformanceViewModel(p, placingLookup, attemptLookup)).ToList()
@@ -421,10 +406,8 @@ public class MeetService(
 
         if (timeSeconds.HasValue)
         {
-            var timeSpan = TimeSpan.FromSeconds(timeSeconds.Value);
-            return timeSpan.TotalMinutes >= 1
-                ? timeSpan.ToString(@"m\:ss\.ff")
-                : timeSpan.ToString(@"s\.ff");
+            // Rounded, not cut: 104.73 is stored as 104.72999999999999, and a TimeSpan would print 1:44.72.
+            return PageText.Time(timeSeconds.Value);
         }
 
         return "N/A";

@@ -1,47 +1,44 @@
-using CloverleafTrack.Models.Enums;
-using Environment = CloverleafTrack.Models.Enums.Environment;
+using CloverleafTrack.ViewModels.Meets;
 
 namespace CloverleafTrack.ViewModels.Home;
 
+/// <summary>
+/// One layout, two moods: right after a meet it is about that meet, otherwise it is about what comes next and the last season.
+/// Sections without anything to show are left out.
+/// </summary>
 public class HomePageViewModel
 {
-    // Season at a Glance
-    /// <summary>Name of the current season, e.g. "2025-2026"; links to its season wrap.</summary>
-    public string CurrentSeasonName { get; set; } = string.Empty;
-    public int TotalPRsThisSeason { get; set; }
-    public int SchoolRecordsBroken { get; set; }
-    public int ActiveAthletes { get; set; }
-    public int MeetsCompleted { get; set; }
-    public int TotalMeetsThisSeason { get; set; }
+    public string Heading { get; set; } = string.Empty;
+    public string? Lede { get; set; }
+    /// <summary>The main button.</summary>
+    public string? ActionHref { get; set; }
+    public string? ActionText { get; set; }
+    public string? CountsTitle { get; set; }
+    public List<HomeCountViewModel> Counts { get; set; } = new();
+    /// <summary>For search engines and link previews.</summary>
+    public string Description { get; set; } = string.Empty;
 
-    // Latest Meet Impact
-    public LatestMeetImpactViewModel? LatestMeetImpact { get; set; }
+    // After a meet
+    public List<MeetResultViewModel> Best { get; set; } = new();
+    public List<MeetResultViewModel> PersonalRecords { get; set; } = new();
+    public string? PersonalRecordsNote { get; set; }
 
-    // On This Day
-    public OnThisDayViewModel? OnThisDay { get; set; }
+    // Between meets, and after a meet with little to list
+    public List<HomeRowViewModel> Records { get; set; } = new();
+    public string RecordsTitle { get; set; } = "Records that fell";
+    public string? RecordsNote { get; set; }
+    public List<HomeRowViewModel> Returning { get; set; } = new();
 
-    // Recent Highlights - Outdoor
-    public RecentHighlightViewModel? OutdoorTopPerformance { get; set; }
-    public ImprovementViewModel? OutdoorBiggestImprovement { get; set; }
-    public BreakoutAthleteViewModel? OutdoorBreakoutAthlete { get; set; }
+    public List<MeetRowViewModel> Upcoming { get; set; } = new();
+}
 
-    // Recent Highlights - Indoor
-    public RecentHighlightViewModel? IndoorTopPerformance { get; set; }
-    public ImprovementViewModel? IndoorBiggestImprovement { get; set; }
-    public BreakoutAthleteViewModel? IndoorBreakoutAthlete { get; set; }
+public record HomeCountViewModel(string Number, string Label, bool IsRecord = false);
 
-    // Season Leaders - Outdoor
-    public List<SeasonLeaderViewModel> BoysOutdoorLeaders { get; set; } = new();
-    public List<SeasonLeaderViewModel> GirlsOutdoorLeaders { get; set; } = new();
-
-    // Season Leaders - Indoor
-    public List<SeasonLeaderViewModel> BoysIndoorLeaders { get; set; } = new();
-    public List<SeasonLeaderViewModel> GirlsIndoorLeaders { get; set; } = new();
-
-    // Upcoming Meets
-    public List<UpcomingMeetViewModel> UpcomingMeets { get; set; } = new();
-
-    // Latest meet highlights digest (deterministic, capped at 8)
-    public List<HighlightPerformanceViewModel> LatestMeetHighlights { get; set; } = new();
-    public string? LatestMeetSlug { get; set; }
+public class HomeRowViewModel
+{
+    public string Href { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public string Detail { get; set; } = string.Empty;
+    public string Mark { get; set; } = string.Empty;
+    public string? Achievement { get; set; }
 }

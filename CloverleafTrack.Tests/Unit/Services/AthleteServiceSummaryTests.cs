@@ -42,7 +42,7 @@ public class AthleteServiceSummaryTests
 
         vm!.SummaryText.Should().Be("Jane Doe ran the 100M at the 2024 Spring Meet.");
         vm.SummaryHtml.Should().Contain("href=\"/roster/jane-doe\"").And.Contain("href=\"/events/girls_outdoor_100m\"")
-            .And.Contain("href=\"/meets/2024-spring-meet\"").And.Contain("hover:underline");
+            .And.Contain("href=\"/meets/2024-spring-meet\"").And.Contain("ct-link");
     }
 
     [Fact]
