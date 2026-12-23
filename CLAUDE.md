@@ -478,7 +478,7 @@ SQL Server's NULL != NULL behavior in unique indexes means these two filtered in
 - View: `Views/Seasons/Scoring.cshtml` + `Views/Seasons/_ScoringGenderPanel.cshtml` partial. 4 sub-tabs per gender: Total, Running vs Field, Individual vs Relay, By Category. Full/Split toggle uses `data-full` / `data-split` attributes driven by JavaScript.
 
 ### Placings on the meet page
-See "Meets List and Meet Pages". A placing with an `OpponentSchoolName` is a place against that school only, so it is worded "2nd against Norton" and never counts as a win on its own.
+See "Meets List and Meet Pages". A placing with an `OpponentSchoolName` is a place against that school only, so at a double dual it is always worded "2nd against Norton", even when it is the only place on file. "Best of the day" does not count it as a win.
 
 ---
 

@@ -33,6 +33,7 @@ public static class MeetPageBuilder
         var girls = Entries(meet.GirlsEvents, "Girls").Concat(Entries(meet.MixedEvents, "Mixed")).ToList();
         var boys = Entries(meet.BoysEvents, "Boys").Concat(Entries(meet.MixedEvents, "Mixed")).ToList();
         var all = girls.Concat(boys).DistinctBy(e => e.Result.PerformanceId).ToList();
+        var opponents = all.SelectMany(e => e.Result.Placings).Select(p => p.OpponentSchoolName).OfType<string>().Distinct().Count();
 
         return new MeetPageViewModel
         {
@@ -44,7 +45,7 @@ public static class MeetPageBuilder
             // Pointless for a single result, and marks from a meet that isn’t on file may not share a day.
             Best = unknown || all.Count < 2 ? [] : Best(all),
             SeriesNote = SeriesNote(all),
-            Teams = new[] { Team("girls", "Girls", girls), Team("boys", "Boys", boys) }.Where(t => t.Groups.Count > 0).ToList(),
+            Teams = new[] { Team("girls", "Girls", girls, opponents), Team("boys", "Boys", boys, opponents) }.Where(t => t.Groups.Count > 0).ToList(),
             Strength = Strength(meet.MeetScore)
         };
     }
@@ -120,7 +121,7 @@ public static class MeetPageBuilder
         }).ToList();
     }
 
-    private static MeetTeamViewModel Team(string key, string title, List<Entry> entries)
+    private static MeetTeamViewModel Team(string key, string title, List<Entry> entries, int opponents)
     {
         var byGroup = entries.ToLookup(GroupKey);
         return new MeetTeamViewModel
@@ -132,12 +133,12 @@ public static class MeetPageBuilder
                 Title = g.Name,
                 PhoneOrder = i,
                 IsLeftColumn = g.Left,
-                Results = byGroup[g.Key].Select(Result).ToList()
+                Results = byGroup[g.Key].Select(e => Result(e, opponents)).ToList()
             }).Where(g => g.Results.Count > 0).ToList()
         };
     }
 
-    private static MeetResultViewModel Result(Entry e)
+    private static MeetResultViewModel Result(Entry e, int opponents)
     {
         var p = e.Result;
         var name = e.IsRelay ? RosterBuilder.ShortEventName(e.Event.EventName) : EventLabel(e.Event.EventName, Environment.Outdoor);
@@ -154,15 +155,16 @@ public static class MeetPageBuilder
         }.Where(n => n != null).ToList();
         row.Achievement = notes.Count == 0 ? null : UpperFirst(string.Join(", ", notes));
 
-        if (p.Placings.Count == 1)
+        // Against two schools a place only means something with the school's name, even when it's the only place on file.
+        if (p.Placings.Count == 1 && (opponents < 2 || p.Placings[0].OpponentSchoolName == null))
         {
             var place = p.Placings[0].Place;
             var final = p.RoundSeries.HasRounds && p.RoundSeries.Rounds[^1] is { Round: 3, IsBest: false };
             row.Place = place == 1 ? row.Achievement == null ? "Won" : "won" : Ordinal(place) + (final ? " in the final" : "");
         }
-        else if (p.Placings.Count > 1)
+        else if (p.Placings.Count > 0)
         {
-            row.Detail = p.Placings.All(x => x.Place == 1) ? "won against everyone"
+            row.Detail = p.Placings.Count >= opponents && p.Placings.All(x => x.Place == 1) ? "won against everyone"
                 : string.Join(", ", p.Placings.Select(x => $"{Ordinal(x.Place)} against {x.OpponentSchoolName ?? "the other team"}"));
         }
 

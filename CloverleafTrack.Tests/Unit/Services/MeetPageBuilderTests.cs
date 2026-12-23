@@ -178,6 +178,28 @@ public class MeetPageBuilderTests
     }
 
     [Fact]
+    public void Result_WithOnePlaceAtADoubleDual_StillNamesTheSchool()
+    {
+        var both = Mark();
+        both.Placings = [new() { Place = 1, OpponentSchoolName = "Norton" }, new() { Place = 1, OpponentSchoolName = "Springfield" }];
+        var one = Mark(pr: true);
+        one.Placings = [new() { Place = 1, OpponentSchoolName = "Springfield" }];
+
+        var rows = Girls(Event("100M", EventCategory.Sprints, both, one)).Teams[0].Groups[0].Results;
+
+        rows.Select(r => (r.Detail, r.Achievement, r.Place)).Should().Equal(("won against everyone", null, null), ("1st against Springfield", "PR", null));
+    }
+
+    [Fact]
+    public void Result_AgainstOneSchool_DoesNotNeedItsName()
+    {
+        var mark = Mark();
+        mark.Placings = [new() { Place = 1, OpponentSchoolName = "New London" }];
+
+        (Row(mark).Detail, Row(mark).Place).Should().Be((null, "Won"));
+    }
+
+    [Fact]
     public void Result_WithoutAMark_SaysWhatHappened()
     {
         var row = Row(Mark(mark: "DNF", status: ResultStatus.DidNotFinish));
