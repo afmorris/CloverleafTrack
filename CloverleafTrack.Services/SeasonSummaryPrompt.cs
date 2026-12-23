@@ -118,8 +118,9 @@ public static class SeasonSummaryPrompt
     private static readonly string[] Notes =
     [
         "personalRecords counts a first-ever mark in an event as a PR, so the total is generous; improvedMarks and biggestJumps count only marks that beat an earlier mark.",
-        "schoolRecordsSet is events with a new school record this season; schoolRecordBreaks counts every mark that broke the record when run, so it can be larger.",
+        "schoolRecordsSet is events with a new school record this season; schoolRecordBreaks counts every mark that beat an existing record when run. The first mark on file in an event is a record set, not a break.",
         "stillRecord false means the school record set this season has since been broken.",
+        "timesBroken counts the times an existing record was beaten this season; 0 means it was the first mark on file in that event, so nothing was broken.",
         "topTenAllTimeMarks counts marks ranked in the all-time top 10 at the end of the season.",
         "Relay school records list all team members as holders.",
         "Seated (wheelchair) events never score for the team."

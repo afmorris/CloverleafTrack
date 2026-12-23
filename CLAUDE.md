@@ -562,7 +562,8 @@ A 0-100 quality score per meet, **computed on read** (no stored column) by the p
 - **A season has one page at two addresses.** `/seasons/{name}` used to be a page of its own; it now serves the wrap, with the canonical link on `/wrap`, because old links must keep working and the static site can't redirect. The season card on `/meets` is the only link to the short address, which is what keeps it in the export: don't point it at `/wrap`. New links go to `/wrap`.
 - **Counts match the Meets page**: meets come from the meets index (a meet with no marks still counts), school records are events whose record was broken that season even if it has been broken since.
 - **The summary sentence** is built from the best outdoor OHSAA State place (top 8), the longest-standing record broken (10 years or more, else how many records), and how many set a personal record. Indoor State and "Kent State"/"Ohio State" meets never count as State.
-- **Before 2020-21** the page says the numbers are a minimum, counts marks instead of personal records, and has no jumps.
+- **Before 2020-21** the page says only some results are on file, counts marks instead of personal records, and has no jumps.
+- **"Set" and "broken" are different.** The first mark on file in an event is a school record too, but it broke nothing (`SeasonWrapMarkDto.BrokeRecord`). That is most of the records in the late 1980s and half of 2002-03.
 - **Athletes** includes people who only ran relays, matched by name.
 - "Show N more" is a `<details>`, so every season is in the HTML.
 - The scoring page still has the old look.

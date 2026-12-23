@@ -125,7 +125,7 @@
 }
 
 <nav class="ct-section" aria-label="More about this season and others">
-    @if (Model.MeetsText != null) { <a class="ct-row" href="/meets#@wrap.Name"><span><b>@Model.MeetsText</b><small>Results from every meet of the season</small></span><svg class="ct-chevron" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9.500 6 6 6-6 6"/></svg></a> }
+    @if (Model.MeetsText != null) { <a class="ct-row" href="/meets#@wrap.Name"><span><b>@Model.MeetsText</b><small>@Model.MeetsDetail</small></span><svg class="ct-chevron" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9.500 6 6 6-6 6"/></svg></a> }
     @if (Model.Previous != null || Model.Next != null)
     {
         <div class="ct-title ct-flush">

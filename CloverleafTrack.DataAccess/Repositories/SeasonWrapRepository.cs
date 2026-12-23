@@ -43,6 +43,11 @@ public class SeasonWrapRepository(IDbConnectionFactory connectionFactory) : ISea
                                p.PRAtTime,
                                p.PreviousBest,
                                p.SRAtTime,
+                               CAST(CASE WHEN p.SRAtTime = 1 AND EXISTS (SELECT 1
+                                                                         FROM Performances q
+                                                                         INNER JOIN Meets qm ON qm.Id = q.MeetId
+                                                                         WHERE q.EventId = p.EventId AND q.ResultStatus = 0 AND qm.Date < m.Date)
+                                    THEN 1 ELSE 0 END AS BIT) AS BrokeRecord,
                                (SELECT MIN(lb.Rank) FROM Leaderboards lb WHERE lb.PerformanceId = p.Id) AS AllTimeRank,
                                (SELECT pp.Percentile FROM PerformancePercentiles pp WHERE pp.PerformanceId = p.Id) AS Percentile,
                                m.Id AS MeetId,

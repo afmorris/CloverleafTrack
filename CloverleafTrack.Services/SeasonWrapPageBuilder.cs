@@ -40,7 +40,7 @@ public static class SeasonWrapPageBuilder
 
         var meets = season.Meets.Count(m => !MeetsPageBuilder.IsUpcoming(m, today));
         page.Lede = Lede(wrap, breaks, statePlaces);
-        page.Note = wrap.IsPartialData ? "Only some results from this season are on file, mostly the ones that scored, so these numbers are a minimum."
+        page.Note = wrap.IsPartialData ? "Only some results from this season are on file, mostly the ones that scored."
             : over ? null : $"The season so far, through {wrap.ThroughDate!.Value.ToString("MMMM d", CultureInfo.InvariantCulture)}.";
         page.Counts = new[]
         {
@@ -78,7 +78,8 @@ public static class SeasonWrapPageBuilder
                 Score(d.Girls), Score(d.Boys))).ToList();
         }
 
-        page.MeetsText = meets switch { 1 => "The season’s one meet", 2 => "Both meets", _ => $"All {meets} meets" };
+        page.MeetsText = !over ? "This season’s meets" : meets switch { 1 => "The season’s one meet", 2 => "Both meets", _ => $"All {meets} meets" };
+        page.MeetsDetail = over ? "Results from every meet of the season" : "Results so far, and what is coming up";
         return page;
     }
 
@@ -94,8 +95,8 @@ public static class SeasonWrapPageBuilder
         var oldest = breaks.GroupBy(b => b.EventId).Select(g => g.First()).Where(b => b.OldDate != null).MinBy(b => b.OldDate);
         if (oldest != null && oldest.MeetDate.Year - oldest.OldDate!.Value.Year >= LongStanding)
             parts.Add($"a {LowerFirst(Event(oldest.Gender, oldest.EventName, oldest.Environment))} record from {oldest.OldDate.Value.Year} broken");
-        else if (wrap.SchoolRecordsSet > 0)
-            parts.Add(wrap.SchoolRecordsSet == 1 ? "a new school record" : $"{NumberWord(wrap.SchoolRecordsSet)} new school records");
+        else if (wrap.SchoolRecordsSet > 0) // "Set", not "broken": some are the first mark on file in an event.
+            parts.Add(wrap.SchoolRecordsSet == 1 ? "a school record set" : $"{NumberWord(wrap.SchoolRecordsSet)} school records set");
 
         if (!wrap.IsPartialData && wrap.AthletesWithPRs > 0)
             parts.Add(wrap.AthletesWithPRs == 1 ? "one athlete who set a personal record" : $"{NumberWord(wrap.AthletesWithPRs)} athletes who set a personal record");

@@ -61,7 +61,7 @@ public class SeasonWrapPageBuilderTests
     [InlineData(new[] { 1 }, "A State title in the girls 4x400M relay, ")]
     [InlineData(new[] { 1, 1, 2 }, "Two State titles, ")]
     [InlineData(new[] { 8, 12 }, "Eighth place at State in the girls 4x400M relay, ")]
-    [InlineData(new[] { 9 }, "14 new school records and ")]
+    [InlineData(new[] { 9 }, "14 school records set and ")]
     public void StatePlaces_CountFromThePodium(int[] places, string start) =>
         Build(Wrap(), places: places.Select(p => Place(p)).ToList()).Lede.Should().StartWith(start);
 
@@ -77,7 +77,7 @@ public class SeasonWrapPageBuilderTests
         var page = Build(Wrap(w => { w.IsPartialData = true; w.SchoolRecordsSet = 0; w.TopTenMarks = 1; }));
 
         page.Lede.Should().Be("One mark is still in the all-time top 10.");
-        page.Note.Should().StartWith("Only some results from this season are on file");
+        page.Note.Should().Be("Only some results from this season are on file, mostly the ones that scored.");
         page.Counts.Select(c => $"{c.Number} {c.Label}").Should().Equal("50 marks", "81 athletes", "2 meets");
     }
 
@@ -87,7 +87,9 @@ public class SeasonWrapPageBuilderTests
         var page = Build(Wrap(), today: new DateTime(2026, 5, 7), more: new MeetListItemViewModel { Name = "C", Date = new DateTime(2026, 5, 20) });
 
         page.Note.Should().Be("The season so far, through May 5.");
-        page.MeetsText.Should().Be("Both meets");
+        page.MeetsText.Should().Be("This season’s meets");
+        page.MeetsDetail.Should().Be("Results so far, and what is coming up");
+        Build(Wrap()).MeetsText.Should().Be("Both meets");
     }
 
     [Fact]

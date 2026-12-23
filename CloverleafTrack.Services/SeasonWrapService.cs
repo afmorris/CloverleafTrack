@@ -42,6 +42,9 @@ public class SeasonWrapService(
         var scoring = season.ScoringEnabled ? await scoringService.GetSeasonScoringAsync(season.Id) : null;
 
         var vm = SeasonWrapCalculator.Build(season, marks, priors, teamResults, meetScores, scoring);
+        // The meets index knows about meets where nobody has a mark, so the poster and share card say the same number as the page.
+        var meets = (await meetService.GetMeetsIndexAsync()).Seasons.FirstOrDefault(s => s.SeasonName == season.Name)?.Meets;
+        if (meets != null) vm.Meets = meets.Count(m => !MeetsPageBuilder.IsUpcoming(m, DateTime.Today));
         vm.PreviousSeasonName = previous;
         vm.NextSeasonName = next;
         vm.SummaryText = await summaryRepository.GetApprovedTextAsync(season.Id);

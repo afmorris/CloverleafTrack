@@ -49,7 +49,7 @@ public static class SeasonWrapCalculator
         vm.AthletesCompeted = individual.Select(Name).Concat(marks.SelectMany(Lineup)).Distinct().Count();
         vm.PRs = individual.Count(m => m.PRAtTime);
         vm.AthletesWithPRs = individual.Where(m => m.PRAtTime).Select(m => m.AthleteId!.Value).Distinct().Count();
-        vm.SchoolRecordBreaks = marks.Count(m => m.SRAtTime);
+        vm.SchoolRecordBreaks = marks.Count(m => m.BrokeRecord);
         vm.TopTenMarks = marks.Count(m => m.AllTimeRank is <= 10);
 
         vm.SchoolRecords = SchoolRecords(marks);
@@ -122,7 +122,7 @@ public static class SeasonWrapCalculator
                     MeetName = best.MeetName,
                     MeetSlug = MeetSlug(best.MeetName),
                     Date = best.MeetDate,
-                    TimesBroken = g.Count(),
+                    TimesBroken = g.Count(m => m.BrokeRecord),
                     StillRecord = best.AllTimeRank == 1
                 };
             })

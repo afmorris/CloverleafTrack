@@ -22,6 +22,7 @@ public class SeasonWrapPageViewModel
     public List<SeasonDualViewModel> Duals { get; set; } = new();
 
     public string? MeetsText { get; set; }
+    public string? MeetsDetail { get; set; }
     public SeasonLinkViewModel? Previous { get; set; }
     public SeasonLinkViewModel? Next { get; set; }
 }
