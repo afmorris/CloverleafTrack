@@ -13,11 +13,10 @@ public static class AthleteWrapPageBuilder
 {
     private const int BestsPerList = 5;
 
-    public static AthleteWrapPageViewModel Build(AthleteDetailsViewModel details, string slug, DateTime today)
+    public static AthleteWrapPageViewModel Build(AthleteDetailsViewModel details, string slug)
     {
         var wrap = AthleteWrapCalculator.Build(details, slug);
-        // By date, not Class: a senior stays a "Senior" until the next season is set up.
-        var onTeam = today.Date <= new DateTime(details.GraduationYear, 6, 30);
+        var onTeam = !details.Class.EndsWith("Graduate", StringComparison.Ordinal);
         var page = new AthleteWrapPageViewModel { Wrap = wrap };
         if (!wrap.HasData)
         {

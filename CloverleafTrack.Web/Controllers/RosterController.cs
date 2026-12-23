@@ -13,7 +13,7 @@ public class RosterController(IAthleteService athleteService, ISeasonService sea
     {
         var currentSeason = await seasonService.GetCurrentSeasonAsync();
         var active = await athleteService.GetActiveAthletesGroupedByEventCategoryAsync(currentSeason);
-        var former = await athleteService.GetFormerAthletesGroupedByGraduationYearAsync();
+        var former = await athleteService.GetFormerAthletesGroupedByGraduationYearAsync(currentSeason);
         return View(RosterBuilder.Build(active, former));
     }
 
@@ -21,8 +21,8 @@ public class RosterController(IAthleteService athleteService, ISeasonService sea
     [HttpGet("/roster/former")]
     public async Task<IActionResult> Former()
     {
-        var former = await athleteService.GetFormerAthletesGroupedByGraduationYearAsync();
-        return View(RosterBuilder.BuildFormer(former, await seasonService.GetCurrentSeasonAsync()));
+        var currentSeason = await seasonService.GetCurrentSeasonAsync();
+        return View(RosterBuilder.BuildFormer(await athleteService.GetFormerAthletesGroupedByGraduationYearAsync(currentSeason), currentSeason));
     }
 
     [HttpGet("/roster/{slug}")]
@@ -57,7 +57,7 @@ public class RosterController(IAthleteService athleteService, ISeasonService sea
     [HttpGet("/roster/{slug}/wrap")]
     public async Task<IActionResult> Wrap(string slug)
     {
-        var vm = await wrapService.GetAthleteWrapPageAsync(slug, DateTime.Today);
+        var vm = await wrapService.GetAthleteWrapPageAsync(slug);
         if (vm == null)
         {
             return NotFound();

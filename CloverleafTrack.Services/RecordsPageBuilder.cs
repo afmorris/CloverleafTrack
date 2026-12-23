@@ -22,10 +22,10 @@ public static class RecordsPageBuilder
         ("field-relays", "Field event relays", true)
     ];
 
-    public static RecordsPageViewModel Build(IReadOnlyList<LeaderboardDto> best, IReadOnlyList<Season> seasons)
+    public static RecordsPageViewModel Build(IReadOnlyList<LeaderboardDto> best, IReadOnlyList<Season> seasons, DateTime today)
     {
         var records = best.Where(r => r.TimeSeconds.HasValue || r.DistanceInches.HasValue).ToList();
-        var (newSeasonId, lede) = NewRecords(records, seasons);
+        var (newSeasonId, lede) = NewRecords(records, seasons, today);
 
         var views = new List<RecordsViewViewModel>();
         foreach (var environment in new[] { Environment.Outdoor, Environment.Indoor })
@@ -115,14 +115,15 @@ public static class RecordsPageBuilder
         record.EventType is EventType.FieldRelay or EventType.JumpRelay or EventType.ThrowsRelay;
 
     /// <summary>"New" means this season, or last season until this one has a record of its own.</summary>
-    private static (int? SeasonId, string Lede) NewRecords(List<LeaderboardDto> records, IReadOnlyList<Season> seasons)
+    private static (int? SeasonId, string Lede) NewRecords(List<LeaderboardDto> records, IReadOnlyList<Season> seasons, DateTime today)
     {
         const string intro = "The best mark in every event and relay, and the year it was set.";
         var current = seasons.FirstOrDefault(s => s.IsCurrentSeason);
         if (current is null) return (null, intro);
         var last = seasons.Where(s => s.StartDate < current.StartDate).MaxBy(s => s.StartDate);
 
-        foreach (var (season, label) in new[] { (current, "this season"), (last, "last season") })
+        var over = current.EndDate.Date < today.Date;
+        foreach (var (season, label) in over ? [(current, "last season")] : new[] { (current, "this season"), (last, "last season") })
         {
             var count = season is null ? 0 : records.Count(r => r.SeasonId == season.Id);
             if (count > 0) return (season!.Id, $"{intro} {(count == 1 ? "One of them is" : $"{UpperFirst(NumberWord(count))} of them are")} from {label}.");

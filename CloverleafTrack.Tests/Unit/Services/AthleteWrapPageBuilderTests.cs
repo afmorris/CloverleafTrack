@@ -23,16 +23,16 @@ public class AthleteWrapPageBuilderTests
         EventId = id, EventName = name, EventKey = $"KEY{id}", Performance = mark, AllTimeRank = rank, IsSchoolRecord = rank == 1, RelayAthletes = relay, Environment = Environment.Outdoor, Date = new DateTime(2026, 5, 1), MeetName = "2026 Metro"
     };
 
-    private static readonly DateTime Winter = new(2026, 12, 23), Spring = new(2026, 5, 2);
+    private const string Winter = "2026 Graduate", Spring = "Senior";
 
     /// <summary>Newest season first, as the athlete service returns them.</summary>
-    private static AthleteWrapPageViewModel Build(DateTime today, List<PersonalRecordViewModel> records, params SeasonPerformanceViewModel[] seasons) =>
+    private static AthleteWrapPageViewModel Build(string cls, List<PersonalRecordViewModel> records, params SeasonPerformanceViewModel[] seasons) =>
         AthleteWrapPageBuilder.Build(new AthleteDetailsViewModel
         {
-            FirstName = "Sam", LastName = "Stride", GraduationYear = 2026, Gender = Gender.Female, Class = "Senior", PersonalRecords = records, Seasons = [.. seasons],
+            FirstName = "Sam", LastName = "Stride", GraduationYear = 2026, Gender = Gender.Female, Class = cls, PersonalRecords = records, Seasons = [.. seasons],
             TotalSchoolRecords = records.Count(r => r.IsSchoolRecord),
             TotalPRs = seasons.SelectMany(s => s.EventGroups).SelectMany(g => g.Performances).Count(p => p.IsPersonalBest && !p.IsRelay && p.Date.Year > 2020)
-        }, "sam-stride", today);
+        }, "sam-stride");
 
     private static SeasonPerformanceViewModel[] TwoSeasons =>
     [

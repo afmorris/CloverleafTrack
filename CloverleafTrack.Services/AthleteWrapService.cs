@@ -8,8 +8,8 @@ public class AthleteWrapService(IAthleteService athleteService, ISeasonService s
     public async Task<AthleteWrapViewModel?> GetAthleteWrapAsync(string slug) =>
         await DetailsAsync(slug) is { } details ? AthleteWrapCalculator.Build(details, slug.ToLowerInvariant()) : null;
 
-    public async Task<AthleteWrapPageViewModel?> GetAthleteWrapPageAsync(string slug, DateTime today) =>
-        await DetailsAsync(slug) is { } details ? AthleteWrapPageBuilder.Build(details, slug.ToLowerInvariant(), today) : null;
+    public async Task<AthleteWrapPageViewModel?> GetAthleteWrapPageAsync(string slug) =>
+        await DetailsAsync(slug) is { } details ? AthleteWrapPageBuilder.Build(details, slug.ToLowerInvariant()) : null;
 
     private async Task<AthleteDetailsViewModel?> DetailsAsync(string slug) =>
         await athleteService.GetAthleteDetailsAsync(slug, await seasonService.GetCurrentSeasonAsync());

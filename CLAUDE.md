@@ -513,7 +513,7 @@ A 0-100 quality score per meet, **computed on read** (no stored column) by the p
 `/events` (`Views/Leaderboard/Index.cshtml` + `Services/RecordsPageBuilder.cs`, pure and tested): the best mark in every event and relay.
 
 - All four lists (boys/girls, outdoor/indoor) are in the HTML; `records.js` shows one and keeps the choice in the hash (`#team=girls&env=indoor&group=relays`). It opens on Indoor from December to February, by the visitor's clock.
-- "New in 2026" marks records from the current season, or from last season until the current one has a record.
+- "New in 2026" marks records from the current season, or from last season until the current one has a record. Once the current season has ended the page calls it last season.
 - Two columns on wide screens become one on phones, in `PhoneOrder`. The group buttons are phones only.
 
 ---
@@ -526,7 +526,7 @@ A 0-100 quality score per meet, **computed on read** (no stored column) by the p
 - The record history is worked out from the marks, oldest first; an equalled record is not a new one. With 10 marks or fewer there is one list, "Every mark on file", and no second table.
 - **"How it adds up" on field relays is derived**: only the total is stored, so the parts are each person's own mark in that event at the same meet. They are shown only when all are on file and add up to the total.
 - A relay team is its set of athletes, whatever order they were entered in.
-- "On the team now" needs `IsActive` and a graduation year in the current season or later: some graduates are still flagged active.
+- **Grades and "on the team" use `ClassYearCalculator.TeamYear` on every page:** the school year (turning over on August 1), or the current season's if that was set up early. The next season is usually added months after the last one ends. "On the team" also needs `IsActive`: some graduates are still flagged active, and some who left are not graduates.
 - Meets named "Unknown Meet" have a made-up date, so only the year is shown (`PageText.DateLabel`). `PageText` holds the wording shared by redesigned pages: event names, marks, dates, last names.
 
 ---

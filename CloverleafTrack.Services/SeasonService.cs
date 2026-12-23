@@ -16,7 +16,7 @@ public class SeasonService(ISeasonRepository seasonRepository, ISeasonWrapReposi
             throw new InvalidOperationException("No current season found.");
         }
 
-        return currentSeason.EndDate.Year;
+        return ClassYearCalculator.TeamYear(currentSeason, DateTime.Today);
     }
 
     public Task<Season?> GetSeasonAsync(string name) => seasonRepository.GetByNameAsync(name);

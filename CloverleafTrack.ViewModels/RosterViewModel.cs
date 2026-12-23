@@ -9,6 +9,8 @@ public class RosterViewModel
 
     /// <summary>Distinct people, not rows: most athletes are listed in more than one group.</summary>
     public int AthleteCount { get; set; }
+    /// <summary>False between seasons: freshmen are listed once they have a result.</summary>
+    public bool HasFreshmen { get; set; }
     public int FormerAthleteCount { get; set; }
     public int? EarliestFormerClass { get; set; }
 }

@@ -19,7 +19,7 @@
 
 <header>
     <h1>Athletes</h1>
-    <p class="ct-lede">@Model.AthleteCount on this year’s team, listed under every group they compete in.</p>
+    <p class="ct-lede">@Model.AthleteCount @(Model.HasFreshmen ? "on this year’s team" : "back from last season"), listed under every group they compete in.</p>
 </header>
 
 <div data-roster="team" style="display: contents">

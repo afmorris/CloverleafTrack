@@ -39,6 +39,7 @@ public static partial class RosterBuilder
         return new RosterViewModel
         {
             Groups = groups,
+            HasFreshmen = groups.SelectMany(g => g.Athletes).Any(a => a.ClassShort == "Fr"),
             AthleteCount = active.Values.SelectMany(x => x).Select(a => a.Id).Distinct().Count(),
             FormerAthleteCount = former.Values.Sum(x => x.Count),
             EarliestFormerClass = former.Count == 0 ? null : former.Keys.Min()

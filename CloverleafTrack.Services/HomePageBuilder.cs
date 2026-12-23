@@ -62,7 +62,7 @@ public static class HomePageBuilder
         season.EndDate.Date < today || (today >= new DateTime(season.EndDate.Year, 6, 1) && !season.Meets.Any(m => MeetsPageBuilder.IsUpcoming(m, today)));
 
     /// <summary>The year this school year's seniors graduate.</summary>
-    public static int GraduatingYear(DateTime today) => today.Month >= 8 ? today.Year + 1 : today.Year;
+    public static int GraduatingYear(DateTime today) => ClassYearCalculator.SchoolYear(today);
 
     public static HomePageViewModel Build(HomePageData data, DateTime today)
     {

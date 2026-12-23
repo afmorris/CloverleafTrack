@@ -88,7 +88,7 @@ public class AthleteService(
             var eventCategory = categoryGroup.Key;
 
             var athletesInCategory = categoryGroup
-                .Where(x => x.Athlete.IsActive)
+                .Where(x => OnTeam(x.Athlete, currentSeason))
                 .GroupBy(x => x.Athlete.Id)
                 .Select(x =>
                 {
@@ -156,6 +156,9 @@ public class AthleteService(
                ?? pool.OrderBy(e => e.SortOrder).FirstOrDefault();
     }
 
+    /// <summary>Graduates often stay flagged active for a while, so the class has to agree.</summary>
+    private static bool OnTeam(Athlete athlete, int currentSeason) => athlete.IsActive && athlete.GraduationYear >= currentSeason;
+
     private static bool IsRelayEvent(Event ev) => ev.EventType is EventType.RunningRelay or EventType.FieldRelay or EventType.JumpRelay or EventType.ThrowsRelay;
 
     private static AthleteEventParticipation? BestPerformance(IEnumerable<AthleteEventParticipation> group, Event ev) =>
@@ -163,11 +166,11 @@ public class AthleteService(
             ? group.Where(p => p.Performance.DistanceInches.HasValue).OrderByDescending(p => p.Performance.DistanceInches).FirstOrDefault()
             : group.Where(p => p.Performance.TimeSeconds.HasValue).OrderBy(p => p.Performance.TimeSeconds).FirstOrDefault();
 
-    public async Task<Dictionary<int, List<AthleteViewModel>>> GetFormerAthletesGroupedByGraduationYearAsync()
+    public async Task<Dictionary<int, List<AthleteViewModel>>> GetFormerAthletesGroupedByGraduationYearAsync(int currentSeason)
     {
         var athletesWithPerformances = await repository.GetAllWithPerformancesAsync();
 
-        var inactiveAthletes = athletesWithPerformances.Where(x => !x.Athlete.IsActive).ToList();
+        var inactiveAthletes = athletesWithPerformances.Where(x => !OnTeam(x.Athlete, currentSeason)).ToList();
 
         var prLookup = inactiveAthletes
             .GroupBy(x => (x.Athlete.Id, x.Event.Id))

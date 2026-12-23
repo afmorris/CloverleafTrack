@@ -108,6 +108,7 @@ public class RosterBuilderTests
         vm.Groups[0].Athletes.Select(a => a.FullName).Should().Equal("Shae Allis", "Adam Gray");
         vm.Groups[0].Athletes[0].ClassShort.Should().Be("Jr");
         vm.AthleteCount.Should().Be(2);
+        vm.HasFreshmen.Should().BeFalse();
         vm.FormerAthleteCount.Should().Be(3);
         vm.EarliestFormerClass.Should().Be(1962);
     }

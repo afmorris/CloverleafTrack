@@ -8,5 +8,5 @@ public interface IAthleteWrapService
     Task<AthleteWrapViewModel?> GetAthleteWrapAsync(string slug);
 
     /// <summary>The same career, worded for its page.</summary>
-    Task<AthleteWrapPageViewModel?> GetAthleteWrapPageAsync(string slug, DateTime today);
+    Task<AthleteWrapPageViewModel?> GetAthleteWrapPageAsync(string slug);
 }

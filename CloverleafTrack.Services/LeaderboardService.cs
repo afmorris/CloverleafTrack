@@ -28,7 +28,8 @@ public class LeaderboardService(
 
     public async Task<RecordsPageViewModel> GetRecordsPageAsync() => RecordsPageBuilder.Build(
         await leaderboardRepository.GetTopPerformancePerEventAsync(),
-        await seasonRepository.GetAllAsync());
+        await seasonRepository.GetAllAsync(),
+        DateTime.Today);
 
     public async Task<EventPageViewModel?> GetEventPageAsync(string eventKey)
     {
@@ -36,10 +37,12 @@ public class LeaderboardService(
         if (!marks.Any(m => m.TimeSeconds.HasValue || m.DistanceInches.HasValue)) return null;
 
         var current = (await seasonRepository.GetAllAsync()).FirstOrDefault(s => s.IsCurrentSeason);
+        var year = ClassYearCalculator.TeamYear(current, DateTime.Today);
         var data = new EventPageData(marks)
         {
-            CurrentSeasonId = current?.Id,
-            CurrentSeasonYear = current?.EndDate.Year ?? DateTime.Today.Year
+            // None once the school year has moved on: a record from last season was not set by this team.
+            CurrentSeasonId = current?.EndDate.Year == year ? current.Id : null,
+            CurrentSeasonYear = year
         };
         if (marks.Any(m => m.AthleteId is null))
         {

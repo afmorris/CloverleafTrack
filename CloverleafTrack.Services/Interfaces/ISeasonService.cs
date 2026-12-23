@@ -4,6 +4,7 @@ namespace CloverleafTrack.Services.Interfaces;
 
 public interface ISeasonService
 {
+    /// <summary>The year this team's seniors graduate. See <see cref="ClassYearCalculator.TeamYear"/>.</summary>
     Task<int> GetCurrentSeasonAsync();
     Task<Season?> GetSeasonAsync(string name);
 
