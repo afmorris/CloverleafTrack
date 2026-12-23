@@ -5,7 +5,7 @@ namespace CloverleafTrack.Services;
 
 /// <summary>
 /// Builds the athlete career wrap from the athlete detail view model, so the wrap and the athlete page can never disagree.
-/// Pure: no I/O. PR counts use the at-the-time flag and only count genuine improvements (BRAIN.md [C118], [C126]).
+/// Pure: no I/O. PR counts use the at-the-time flag and are the same number as on the athlete page.
 /// </summary>
 public static class AthleteWrapCalculator
 {
@@ -26,8 +26,7 @@ public static class AthleteWrapCalculator
             Gender = d.Gender,
             Class = d.Class,
             SummaryText = d.SummaryText,
-            SummaryHtml = d.SummaryHtml,
-            CareerCharts = d.CareerCharts
+            SummaryHtml = d.SummaryHtml
         };
 
         var chronological = d.Seasons.OrderBy(s => SeasonSortKey(s.SeasonName)).ToList();
@@ -39,7 +38,7 @@ public static class AthleteWrapCalculator
         var all = chronological.SelectMany(s => s.EventGroups.SelectMany(g => g.Performances.Select(p => (Season: s, Group: g, Perf: p)))).ToList();
         vm.Meets = all.Select(x => (x.Perf.MeetName, x.Perf.Date.Date)).Distinct().Count();
         vm.Results = all.Count(x => x.Perf.HasMark);
-        vm.PRs = all.Count(x => x.Perf.IsPersonalBest && x.Perf.PreviousBest != null);
+        vm.PRs = d.TotalPRs;
         vm.SchoolRecords = d.TotalSchoolRecords;
         vm.TopTenEvents = d.PersonalRecords.Count(r => r.AllTimeRank is <= 10);
 
@@ -48,9 +47,11 @@ public static class AthleteWrapCalculator
             Name = s.SeasonName,
             Class = ClassForSeason(d.GraduationYear, s.SeasonName),
             Events = s.EventGroups.Count,
+            Meets = s.EventGroups.SelectMany(g => g.Performances).Select(p => (p.MeetName, p.Date.Date)).Distinct().Count(),
+            IsPartial = SeasonEndYear(s.SeasonName) is <= LastPartialSeasonEndYear,
             Results = s.EventGroups.Sum(g => g.Performances.Count(p => p.HasMark)),
-            PRs = s.EventGroups.Sum(g => g.Performances.Count(p => p.IsPersonalBest && p.PreviousBest != null)),
-            SchoolRecords = s.SchoolRecordCount
+            PRs = s.EventGroups.Sum(g => g.Performances.Count(p => p.IsPersonalBest && !p.IsRelay)),
+            SchoolRecords = s.EventGroups.Count(g => g.Performances.Any(p => p.IsSchoolRecord || p.WasSchoolRecord))
         }).ToList();
 
         vm.Bests = d.PersonalRecords
@@ -102,7 +103,12 @@ public static class AthleteWrapCalculator
                 Best = best.Perf.Performance,
                 Change = FormatChange(gain, isField),
                 Percent = gain / first.Perf.RawValue.Value * 100,
-                Performances = marks.Count
+                Performances = marks.Count,
+                EventName = byEvent.First().EventName,
+                EventKey = byEvent.First().EventKey,
+                Environment = byEvent.Key.Environment,
+                IsField = isField,
+                Gain = gain
             });
         }
 

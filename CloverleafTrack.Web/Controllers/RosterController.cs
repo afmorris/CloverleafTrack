@@ -57,7 +57,7 @@ public class RosterController(IAthleteService athleteService, ISeasonService sea
     [HttpGet("/roster/{slug}/wrap")]
     public async Task<IActionResult> Wrap(string slug)
     {
-        var vm = await wrapService.GetAthleteWrapAsync(slug);
+        var vm = await wrapService.GetAthleteWrapPageAsync(slug, DateTime.Today);
         if (vm == null)
         {
             return NotFound();

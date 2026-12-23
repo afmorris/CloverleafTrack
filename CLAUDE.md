@@ -583,10 +583,17 @@ A 0-100 quality score per meet, **computed on read** (no stored column) by the p
 - `AthleteDetailsViewModel` is still the data for the page, share card, wrap and AI summary. `AthletePageBuilder` (pure, tested) turns it into `AthletePageViewModel`, which only this page uses.
 - **Relays count as much as individual events**: same hero, same event buttons, same lists. Hero marks are school records first, then the events done at the most meets.
 - **Every event has a button and an "all N meets" table**, including one-mark and indoor events and DQ/NM/NH results. Those tables are the athlete's full history (the old season tabs are gone), so never drop an event from them. "Meet by meet" below shows the latest season only.
-- **Chart** (`ProgressChartBuilder`, `_ProgressChart.cshtml`, `progress.js`): one dot per meet at the best mark that day. Bigger numbers are higher, so faster times sit LOWER. The server draws a wide and a narrow SVG and CSS shows one. The career wrap still uses the older `CareerChartGeometry`, which puts faster times higher, until that page is redesigned.
+- **Chart** (`ProgressChartBuilder`, `_ProgressChart.cshtml`, `progress.js`): one dot per meet at the best mark that day. Bigger numbers are higher, so faster times sit LOWER. The server draws a wide and a narrow SVG and CSS shows one. The older `CareerChartGeometry` and `CareerCharts` are no longer drawn anywhere; only the AI summary fact sheet still reads their first and best marks.
 - An attempt saved as `IsPass` shows as a dash meaning "mark not recorded". It is not a foul. In high jump and pole vault bars, `P` is a real pass.
 - `Leaderboards` only holds rank 1 for relays, so relays never show "2nd all-time".
 - The "Career wrap" row is the only link to `/roster/{slug}/wrap`; the static export needs it.
+
+### Career wrap (`/roster/{slug}/wrap`)
+
+- `AthleteWrapPageBuilder` (pure) words the page. Numbers come from `AthleteWrapCalculator`, which the poster also reads; the bests are the athlete page's own lists, five each.
+- "School records held" counts today's records. A season row's "set" counts events whose record was set that season, even if broken since.
+- Seasons before 2020-21 show no PR counts; a career entirely before then counts marks instead.
+- No charts: they are on the athlete page.
 
 ---
 
@@ -713,7 +720,7 @@ Curated traps that still apply. A `[C#]` citation points to the full story in `B
 - **Seated (wheelchair) events never score for the team**: `GetTemplatePointsAsync` returns 0 for `Events.Name LIKE 'Seated%'`, `SeasonScoringRepository` excludes them, and the dual-meet import scripts skip them. Any new team-score/points code must exclude them too. [C111]
 
 **Services & tests**
-- Athlete wrap ([C126]) is a reshape of `AthleteDetailsViewModel` (no SQL of its own): anything it shows must stay consistent with the athlete page. Its PR count excludes first-ever marks (`PreviousBest != null`), unlike the season wrap's headline. [C126]
+- Athlete wrap ([C126]) is a reshape of `AthleteDetailsViewModel` (no SQL of its own): anything it shows must stay consistent with the athlete page. Since the redesign its PR count is the athlete page's (`TotalPRs`, first-ever marks included), so the two pages and the season wrap agree. [C126]
 - Any query that loads `MeetParticipant` must join `Schools` or `SchoolName` is blank (it reads `School.Name`). Bulk writes must not call the per-row repository methods (each rebuilds leaderboards, ~3 s): use `IAdminMeetImportRepository`-style transactions and rebuild once. `docs/schema.sql` is not one runnable batch (no `GO` before most procs). [C122]
 - `PRAtTime`/`SRAtTime` need `docs/migration_record_history.sql` applied before deploy; pre-2021 counts are inflated because an athlete's first mark in the DB counts as a PR even when earlier results are missing. [C118]
 - `PersonalBest` is current-best only, so it exists mainly for 2025-26; PR counts/chips now come from `PRAtTime` ([C118]) and cover all seasons (inflated before 2021, see above). `AthleteSummaryPrompt` still omits PR counts; revisit before quoting them. School records (`AllTimeRank == 1`) are reliable. [C52, C118]

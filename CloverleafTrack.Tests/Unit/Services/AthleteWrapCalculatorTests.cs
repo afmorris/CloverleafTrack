@@ -29,18 +29,21 @@ public class AthleteWrapCalculatorTests
         new() { SeasonName = name, EventGroups = groups.ToList() };
 
     [Fact]
-    public void Counts_meets_marks_and_genuine_prs_but_not_debuts()
+    public void Counts_meets_marks_and_the_athlete_pages_prs()
     {
         var a = Athlete(Season("2024-2025",
             G(1, "400M", false, Environment.Outdoor,
-                P("60.00", 60, "2025-04-01", "A", pr: true),                    // debut: PR at the time but no earlier mark
+                P("60.00", 60, "2025-04-01", "A", pr: true),                    // a first mark counts, as on the athlete page
                 P("58.50", 58.5, "2025-05-01", "B", pr: true, prev: "60.00"))));
+
+        a.TotalPRs = 2;
 
         var vm = AthleteWrapCalculator.Build(a, "sam-stride");
 
         vm.Meets.Should().Be(2);
         vm.Results.Should().Be(2);
-        vm.PRs.Should().Be(1);
+        vm.PRs.Should().Be(2);
+        vm.SeasonRows.Sum(s => s.PRs).Should().Be(2, "the seasons add up to the total");
         vm.Seasons.Should().Be(1);
     }
 
