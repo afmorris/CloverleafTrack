@@ -1,8 +1,8 @@
 using System.Globalization;
-using System.Text.RegularExpressions;
 using CloverleafTrack.ViewModels.Athletes;
 using CloverleafTrack.ViewModels.Shared;
 using Slugify;
+using static CloverleafTrack.Services.PageText;
 using Environment = CloverleafTrack.Models.Enums.Environment;
 
 namespace CloverleafTrack.Services;
@@ -11,7 +11,7 @@ namespace CloverleafTrack.Services;
 /// The rules behind the athlete page: which marks lead, how events and relays are listed, one dot per meet on the chart. Relays
 /// count as much as individual events everywhere. Pure, so the rules are tested without a database.
 /// </summary>
-public static partial class AthletePageBuilder
+public static class AthletePageBuilder
 {
     private const int HeroMarks = 3;
     private const int MedianNeedsMarks = 10;
@@ -171,7 +171,7 @@ public static partial class AthletePageBuilder
 
     private static AthleteBestViewModel Best(PersonalRecordViewModel r, AthleteDetailsViewModel details)
     {
-        var date = r.Date.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture);
+        var date = DateLabel(r.Date, r.MeetName);
         var (note, achievement) = r switch
         {
             { IsSchoolRecord: true } => ("School record", true),
@@ -186,7 +186,7 @@ public static partial class AthletePageBuilder
         {
             EventKey = r.EventKey,
             Name = EventLabel(r.EventName, r.Environment, suffix: true),
-            Detail = teammates.Count > 0 ? $"With {JoinNames(teammates)}{(achievement ? $", {date}" : "")}" : $"{date}, {MeetLabel(r.MeetName)}",
+            Detail = teammates.Count > 0 ? $"With {JoinNames(teammates)}{(achievement ? $", {date}" : "")}" : DateAndMeet(r.Date, r.MeetName),
             Mark = Primes(r.Performance),
             Note = note,
             NoteIsAchievement = achievement
@@ -226,57 +226,17 @@ public static partial class AthletePageBuilder
             ? "Jumping" : "Throwing";
     }
 
-    /// <summary>Last names, with an initial when two people in the relay share one.</summary>
     internal static List<string> TeammateNames(IEnumerable<string> members, AthleteDetailsViewModel details)
     {
         var all = members.Select(m => m.Trim()).Where(m => m.Length > 0).ToList();
-        static string Last(string name) => name.Contains(' ') ? name[(name.IndexOf(' ') + 1)..] : name;
-        return all.Where(m => !m.Equals(details.FullName, StringComparison.OrdinalIgnoreCase))
-            .Select(m => all.Count(o => Last(o).Equals(Last(m), StringComparison.OrdinalIgnoreCase)) > 1 ? $"{m[0]}. {Last(m)}" : Last(m))
-            .ToList();
+        return all.Zip(LastNames(all)).Where(m => !m.First.Equals(details.FullName, StringComparison.OrdinalIgnoreCase)).Select(m => m.Second).ToList();
     }
 
     private static string YearLabel(int graduationYear, DateTime date) =>
         ClassYearCalculator.GetClassAtTimeOfPerformance(graduationYear, date) ?? date.Year.ToString(CultureInfo.InvariantCulture);
 
-    /// <summary>"4x200M Relay" indoors to "Indoor 4x200M relay", or "4x200M relay, indoor" with <paramref name="suffix"/>.</summary>
-    internal static string EventLabel(string name, Environment environment, bool suffix = false)
-    {
-        var lowered = CapitalisedWord().Replace(name.Trim(), m => m.Value.ToLowerInvariant());
-        if (lowered.EndsWith("medley", StringComparison.Ordinal)) lowered += " relay";
-        var sentence = UpperFirst(lowered);
-        if (environment != Environment.Indoor) return sentence;
-        return suffix ? $"{sentence}, indoor" : $"Indoor {LowerFirst(sentence)}";
-    }
-
     private static string ShortLabel(string name, Environment environment) =>
         RosterBuilder.ShortEventName(name) + (environment == Environment.Indoor ? ", indoor" : "");
-
-    /// <summary>The page always shows the date, so the year in front of a meet's name says nothing. Links still use the full name.</summary>
-    internal static string MeetLabel(string name) => LeadingYear().Replace(name, "");
-
-    internal static string Primes(string mark) => mark.Replace('\'', '′').Replace('"', '″');
-
-    internal static string JoinNames(IReadOnlyList<string> names) =>
-        names.Count < 2 ? string.Concat(names) : $"{string.Join(", ", names.Take(names.Count - 1))} and {names[^1]}";
-
-    private static string Inches(double inches) =>
-        string.Create(CultureInfo.InvariantCulture, $"{Math.Floor(inches / 12):0}′ {inches % 12:0.##}″");
-
-    private static string Time(double seconds) => seconds >= 60
-        ? string.Create(CultureInfo.InvariantCulture, $"{(int)(seconds / 60)}:{seconds % 60:00.00}")
-        : string.Create(CultureInfo.InvariantCulture, $"{seconds:0.00}");
-
-    private static string Ordinal(int n) => n + (n % 100 is >= 11 and <= 13 ? "th" : (n % 10) switch { 1 => "st", 2 => "nd", 3 => "rd", _ => "th" });
-
-    private static string UpperFirst(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
-    private static string LowerFirst(string s) => s.Length > 1 && char.IsLower(s[1]) ? char.ToLowerInvariant(s[0]) + s[1..] : s;
-
-    [GeneratedRegex(@"^(19|20)\d\d\s+")]
-    private static partial Regex LeadingYear();
-
-    [GeneratedRegex("[A-Z](?=[a-z])")]
-    private static partial Regex CapitalisedWord();
 
     /// <summary>The marks from one meet in one event, best first.</summary>
     private sealed record MeetMarks(IndividualPerformanceViewModel Top, bool IsFirstBest);

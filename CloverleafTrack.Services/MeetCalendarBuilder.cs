@@ -34,7 +34,7 @@ public static class MeetCalendarBuilder
             Line($"DTSTAMP:{createdUtc.ToString("yyyyMMdd'T'HHmmss'Z'", CultureInfo.InvariantCulture)}");
             Line($"DTSTART;VALUE=DATE:{Day(meet.Date)}");
             Line($"DTEND;VALUE=DATE:{Day(meet.Date.AddDays(1))}");
-            Line($"SUMMARY:{Escape("Track: " + AthletePageBuilder.MeetLabel(meet.Name))}");
+            Line($"SUMMARY:{Escape("Track: " + PageText.MeetLabel(meet.Name))}");
             if (Place(meet.Location) is { Length: > 0 } place) Line($"LOCATION:{Escape(place)}");
             Line($"URL:{pageUrl(meet)}");
             Line("TRANSP:TRANSPARENT");

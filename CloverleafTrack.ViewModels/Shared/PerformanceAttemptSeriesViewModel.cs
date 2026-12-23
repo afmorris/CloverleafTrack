@@ -20,7 +20,7 @@ public class PerformanceAttemptViewModel
 /// <summary>
 /// The full attempt series (up to 6 attempts) for one performance, plus the derived
 /// stats shown in the compact strip. Attached to a performance-display ViewModel
-/// (MeetPerformanceViewModel, IndividualPerformanceViewModel, LeaderboardPerformanceViewModel)
+/// (MeetPerformanceViewModel, IndividualPerformanceViewModel)
 /// as an empty instance (HasAttempts == false) by default — every existing display
 /// renders identically to today unless attempt rows actually exist for a performance.
 /// </summary>

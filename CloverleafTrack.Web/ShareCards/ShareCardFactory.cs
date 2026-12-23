@@ -64,14 +64,10 @@ public static class ShareCardFactory
     }
 
     /// <summary>Expects the all-time scope: a season scope would name that season's best as the school record.</summary>
-    public static ShareCard ForEvent(LeaderboardDetailsViewModel evt)
+    public static ShareCard ForEvent(EventPageViewModel evt)
     {
-        var record = evt.SchoolRecordProgression.FirstOrDefault(p => p.IsCurrentRecord);
         var subtitle = Join([evt.GenderLabel, evt.Environment == Environment.Indoor ? "Indoor" : "Outdoor"]);
-        if (record == null) return new ShareCard("All-time leaderboard", evt.EventName, subtitle);
-
-        var holder = string.Join(" / ", record.AthleteName.Split("|~|", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
-        return new ShareCard("All-time leaderboard", evt.EventName, subtitle, $"School record{Dot}{record.MeetDate.Year}", record.Performance, holder);
+        return new ShareCard("All-time leaderboard", evt.EventName, subtitle, $"School record{Dot}{evt.Record.Year}", evt.Record.Mark, string.Join(" / ", evt.Record.Holders));
     }
 
     public static ShareCard ForSeason(SeasonWrapViewModel season)

@@ -291,7 +291,7 @@ Dtos are used for complex query results that span multiple tables and don't map 
 | `SeasonService` | `GetSeasonCardsAsync`, `GetSeasonDetailsAsync` |
 | `MeetService` | `GetMeetsIndexAsync`, `GetMeetDetailsAsync` |
 | `AthleteService` | `GetAthleteDetailsAsync` — athlete career/roster detail page |
-| `LeaderboardService` | `GetLeaderboardAsync`, `GetLeaderboardDetailsAsync` |
+| `LeaderboardService` | `GetLeaderboardAsync`, `GetEventPageAsync` |
 | `HomeService` | Homepage aggregated data |
 
 `MeetService.GetMeetsIndexAsync` groups all meets by season (seasons ordered descending by start date), then orders meets within each season **ascending by date**.
@@ -302,13 +302,7 @@ Dtos are used for complex query results that span multiple tables and don't map 
 
 `LeaderboardService.GetLeaderboardAsync` splits performances into Boys/Girls/Mixed × Outdoor/Indoor, producing six category lists on `LeaderboardViewModel`.
 
-`LeaderboardService.GetLeaderboardDetailsAsync(eventKey, scope = "all-time", depth = 25)` fetches performances for an event (optionally filtered to a single season — see below), then computes the school record progression entirely in C# (no extra SQL query):
-1. Sort all performances chronologically (same-day ties broken by best mark first)
-2. Walk through tracking the running best — each new best is a record-setting moment
-3. Collect into `SchoolRecordProgression`, sorted best-first for display (distance desc / time asc)
-4. Track record-setting `PerformanceId`s in a `HashSet<int>` to set `WasRecordAtTime` on each row in `AllPerformances` and `PersonalRecordsOnly`
-
-**Season scope + depth (see BRAIN.md "Event Page Depth"):** `scope` is `"all-time"` (default), `"season"` (current season, resolved via `ISeasonRepository.GetAllAsync()`), or `"season-{id}"` (a specific past season) — resolved into a `SeasonId` filter on `ILeaderboardRepository.GetAllPerformancesForEventAsync(eventKey, seasonId)`. `depth` is `10`/`25`/`100`, or `0` meaning "All" (unbounded). **Depth is applied after both scope and class filtering** — `ClassAllPerformances`/`ClassPersonalRecords` are each built by filtering the scoped performance set down to one class, re-ranking 1..N within that subset, and only then depth-limiting; "Top 25 Juniors" is the top 25 juniors, not the juniors within the overall top 25. The `AllPerformances`/`PersonalRecordsOnly` ("all classes") lists are depth-limited independently of the per-class dictionaries. A season scope that has zero performances for the event does not 404 (event metadata falls back to an all-time query) — only a truly nonexistent event (empty at all scopes) returns null.
+`LeaderboardService.GetEventPageAsync(eventKey)` loads every mark for one event and hands it to `EventPageBuilder` (see "Event Page").
 
 `AthleteService.GetAthleteDetailsAsync`:
 - **Personal Records table**: individual PRs use `PersonalBest = true` flag; relay PRs use best-per-event (min time / max distance) regardless of flag
@@ -387,39 +381,7 @@ class IndividualPerformanceViewModel {
 - `GirlsOutdoorCategories`, `GirlsIndoorCategories`
 - `MixedOutdoorCategories`, `MixedIndoorCategories`
 
-`LeaderboardDetailsViewModel` (event detail page) key fields:
-```csharp
-bool IsFieldEvent;                                  // drives Y-axis direction and improvement formatting
-bool IsRelayEvent;
-List<LeaderboardPerformanceViewModel> AllPerformances;      // depth-limited, class = "all"
-Dictionary<string, List<LeaderboardPerformanceViewModel>> ClassAllPerformances;  // depth-limited per class
-List<LeaderboardPerformanceViewModel> PersonalRecordsOnly;  // depth-limited, class = "all"
-Dictionary<string, List<LeaderboardPerformanceViewModel>> ClassPersonalRecords; // depth-limited per class
-List<SchoolRecordMomentViewModel> SchoolRecordProgression;  // sorted best-first; from the scoped set — see BRAIN.md "Event Page Depth"
-string ScopeValue;             // "all-time" | "season" | "season-{id}" — normalized, never the raw query string (embedded in inline JS in the view)
-int DepthValue;                // 10 / 25 / 100, or 0 = "All"
-int TotalPerformanceCount;     // total in scope before depth-limiting
-int? CurrentSeasonId;
-List<SeasonFilterOptionViewModel> SeasonOptions; // past (non-current) seasons, most-recent-first
-```
-
-`LeaderboardPerformanceViewModel` key fields:
-```csharp
-bool IsSchoolRecord;     // AllTimeRank == 1 — is the current all-time school record
-bool WasRecordAtTime;    // was the school record at the moment it was performed (may no longer be #1)
-```
-
-`SchoolRecordMomentViewModel` — one entry in the record progression:
-```csharp
-string AthleteName, AthleteSlug;
-int? GraduationYear;
-string Performance;          // formatted display string
-double RawValue;             // TimeSeconds or DistanceInches — for Chart.js data arrays
-string MeetName, MeetSlug;
-DateTime MeetDate;
-string? ImprovementFormatted; // "+2' 6.25\"" or "-0.43s" delta from previous record; null for first record
-bool IsCurrentRecord;         // true only for the last (best) entry
-```
+`EventPageViewModel` is the event page, for individual events and both kinds of relay.
 
 ---
 
@@ -542,6 +504,19 @@ A 0-100 quality score per meet, **computed on read** (no stored column) by the p
 
 ---
 
+## Event Page
+
+`/events/{eventKey}` (`Views/Leaderboard/Details.cshtml` + `Services/EventPageBuilder.cs`, pure and tested). One page for individual events, running relays and field event relays.
+
+- **Always all-time, no query strings.** Season, class and "best per person" filter the full list in the browser (`event.js`), so they also work in the static export.
+- The record history is worked out from the marks, oldest first; an equalled record is not a new one. With 10 marks or fewer there is one list, "Every mark on file", and no second table.
+- **"How it adds up" on field relays is derived**: only the total is stored, so the parts are each person's own mark in that event at the same meet. They are shown only when all are on file and add up to the total.
+- A relay team is its set of athletes, whatever order they were entered in.
+- "On the team now" needs `IsActive` and a graduation year in the current season or later: some graduates are still flagged active.
+- Meets named "Unknown Meet" have a made-up date, so only the year is shown (`PageText.DateLabel`). `PageText` holds the wording shared by redesigned pages: event names, marks, dates, last names.
+
+---
+
 ## Meet Schedule Calendar File
 
 `/meets/schedule.ics` (`MeetsController.Schedule` + `Services/MeetCalendarBuilder.cs`): upcoming meets as all-day events, to import once. It is a snapshot on purpose, so no `webcal:` link and no refresh hints. Meets are picked by date, not by current season. With no upcoming meets the route is 404 and `/meets` hides the link. Practices are not included: the site has no practice schedule.
@@ -587,7 +562,7 @@ CloverleafTrack.Tests/Unit/
 │   └── MeetTests.cs                — Slug generation, ResultsUrl format
 ├── Services/
 │   ├── AthleteServiceTests.cs      — GetAthleteDetailsAsync, roster grouping, PR/SR logic
-│   ├── LeaderboardServiceTests.cs  — gender/env partitioning, category grouping, details page
+│   ├── LeaderboardServiceTests.cs  — gender/env partitioning, category grouping, which data the event page asks for
 │   ├── MeetServiceTests.cs         — meet details, event ordering, meets index grouping
 │   └── SeasonServiceTests.cs       — current season resolution, missing season exception
 ├── Utilities/

@@ -91,7 +91,7 @@ public static partial class RosterBuilder
     }
 
     private static string LowerFirstWord(string name) =>
-        name.Length > 1 && char.IsUpper(name[0]) && char.IsLower(name[1]) ? char.ToLowerInvariant(name[0]) + name[1..] : name;
+        name.Length > 1 && char.IsUpper(name[0]) && char.IsLower(name[1]) && !name.StartsWith("Swedish", StringComparison.Ordinal) ? char.ToLowerInvariant(name[0]) + name[1..] : name;
 
     private static int RelayKind(string name) =>
         IsMultiPersonField(name) ? 2 : LegsByDistance().IsMatch(name) ? 0 : 1;
@@ -125,7 +125,7 @@ public static partial class RosterBuilder
     [GeneratedRegex(@"^((?:Mixed )?\d+x\d+M(?: Steeple)?|\d-Person .+) Relay$", RegexOptions.IgnoreCase)]
     private static partial Regex RedundantRelayWord();
 
-    [GeneratedRegex("[A-Z](?=[a-z])")]
+    [GeneratedRegex("(?!Swedish)[A-Z](?=[a-z])")]
     private static partial Regex CapitalisedWord();
 
     [GeneratedRegex(@"(\d+)x(\d+)", RegexOptions.IgnoreCase)]

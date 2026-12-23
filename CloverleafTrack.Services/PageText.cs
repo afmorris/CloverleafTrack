@@ -1,0 +1,68 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+using Environment = CloverleafTrack.Models.Enums.Environment;
+
+namespace CloverleafTrack.Services;
+
+/// <summary>How the redesigned pages write events, marks, meets, dates and names.</summary>
+internal static partial class PageText
+{
+    /// <summary>"4x200M Relay" indoors to "Indoor 4x200M relay", or "4x200M relay, indoor" with <paramref name="suffix"/>.</summary>
+    internal static string EventLabel(string name, Environment environment, bool suffix = false)
+    {
+        var lowered = CapitalisedWord().Replace(name.Trim(), m => m.Value.ToLowerInvariant());
+        if (lowered.EndsWith("medley", StringComparison.Ordinal)) lowered += " relay";
+        var sentence = UpperFirst(lowered);
+        if (environment != Environment.Indoor) return sentence;
+        return suffix ? $"{sentence}, indoor" : $"Indoor {LowerFirst(sentence)}";
+    }
+
+    /// <summary>The page always shows the date, so the year in front of a meet's name says nothing. Links still use the full name.</summary>
+    internal static string MeetLabel(string name) => LeadingYear().Replace(name, "");
+
+    internal static string Primes(string mark) => mark.Replace('\'', '′').Replace('"', '″');
+
+    internal static string JoinNames(IReadOnlyList<string> names) =>
+        names.Count < 2 ? string.Concat(names) : $"{string.Join(", ", names.Take(names.Count - 1))} and {names[^1]}";
+
+    internal static string Inches(double inches) =>
+        string.Create(CultureInfo.InvariantCulture, $"{Math.Floor(inches / 12):0}′ {inches % 12:0.##}″");
+
+    internal static string Time(double seconds) => seconds >= 60
+        ? string.Create(CultureInfo.InvariantCulture, $"{(int)(seconds / 60)}:{seconds % 60:00.00}")
+        : string.Create(CultureInfo.InvariantCulture, $"{seconds:0.00}");
+
+    internal static string Ordinal(int n) => n + (n % 100 is >= 11 and <= 13 ? "th" : (n % 10) switch { 1 => "st", 2 => "nd", 3 => "rd", _ => "th" });
+
+    internal static string UpperFirst(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+    internal static string LowerFirst(string s) => s.Length > 1 && char.IsLower(s[1]) && !s.StartsWith("Swedish", StringComparison.Ordinal) ? char.ToLowerInvariant(s[0]) + s[1..] : s;
+
+    [GeneratedRegex(@"^(19|20)\d\d\s+")]
+    private static partial Regex LeadingYear();
+
+    [GeneratedRegex("(?!Swedish)[A-Z](?=[a-z])")]
+    private static partial Regex CapitalisedWord();
+
+    /// <summary>Last names, with an initial when two people in the list share one.</summary>
+    internal static List<string> LastNames(IReadOnlyList<string> fullNames)
+    {
+        static string Last(string name) => name.Contains(' ') ? name[(name.IndexOf(' ') + 1)..] : name;
+        return fullNames
+            .Select(m => fullNames.Count(o => Last(o).Equals(Last(m), StringComparison.OrdinalIgnoreCase)) > 1 ? $"{m[0]}. {Last(m)}" : Last(m))
+            .ToList();
+    }
+
+    /// <summary>Old marks whose meet was never found sit in a "1986 Unknown Meet" with a made-up date: only the year is real.</summary>
+    internal static bool IsUnknownMeet(string meetName) => MeetLabel(meetName).StartsWith("Unknown", StringComparison.OrdinalIgnoreCase);
+
+    internal static string DateLabel(DateTime date, string meetName) =>
+        date.ToString(IsUnknownMeet(meetName) ? "yyyy" : "MMMM d, yyyy", CultureInfo.InvariantCulture);
+
+    /// <summary>"May 23, 2026, Division III District Track Meet", or just "1986".</summary>
+    internal static string DateAndMeet(DateTime date, string meetName) =>
+        DateLabel(date, meetName) + (IsUnknownMeet(meetName) ? "" : $", {MeetLabel(meetName)}");
+
+    private static readonly string[] Words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+
+    internal static string NumberWord(int n) => n is >= 0 and <= 10 ? Words[n] : n.ToString(CultureInfo.InvariantCulture);
+}

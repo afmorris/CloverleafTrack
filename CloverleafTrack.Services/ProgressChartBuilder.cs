@@ -62,7 +62,7 @@ public static class ProgressChartBuilder
         {
             var y = Y(median.Value);
             chart.MedianY = y;
-            chart.MedianLabel = "School median, " + (isField ? AthletePageBuilder.Primes(FormatInches(median.Value)) : FormatTime(median.Value));
+            chart.MedianLabel = "School median, " + (isField ? PageText.Primes(FormatInches(median.Value)) : FormatTime(median.Value));
             // The label sits under its line at whichever end has the dots farther away from it.
             var labelWidth = chart.MedianLabel.Length * CharWidth;
             double Clearance(Func<ProgressPointViewModel, bool> near) =>
