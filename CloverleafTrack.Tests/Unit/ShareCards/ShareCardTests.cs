@@ -30,6 +30,8 @@ public class ShareCardTests
     {
         ShareCardFactory.ForSection("home")!,
         new ShareCard("Meet", "Short"),
+        new ShareCard("Meet", string.Join(" ", Enumerable.Repeat("Invitational", 20)), "x"),
+        new ShareCard("Athlete", "Short", "x", "x", "9.99", string.Join(" ", Enumerable.Repeat("Label", 40)), Achievement: true),
         // Longest plausible text everywhere, plus an unbreakable word: must clamp, never spill onto a second page.
         new ShareCard(new string('K', 80), string.Join(" ", Enumerable.Repeat("Invitational", 20)), string.Join(" ", Enumerable.Repeat("Stadium", 40)),
             string.Join(" ", Enumerable.Repeat("Label", 40)), new string('9', 60), string.Join(" / ", Enumerable.Repeat("Bartholomew Featherstonehaugh", 8))),
@@ -58,6 +60,7 @@ public class ShareCardTests
         card.Subtitle.Should().Be("Class of 2026");
         card.StatLabel.Should().Be("Discus");
         card.StatNote.Should().Be("#4 all-time");
+        card.Achievement.Should().BeTrue();
     }
 
     [Fact]
@@ -101,6 +104,7 @@ public class ShareCardTests
         card.StatLabel.Should().Be(label);
         card.Stat.Should().Be(stat);
         card.StatNote.Should().Be("1 school record  ·  40 athletes");
+        card.Achievement.Should().BeFalse("the green pill is for records and ranks only");
     }
 
     [Fact]
@@ -124,7 +128,7 @@ public class ShareCardTests
         card.Subtitle.Should().Be("Girls  ·  Outdoor");
         card.StatLabel.Should().Be("School record  ·  2024");
         card.Stat.Should().Be("49.10");
-        card.StatNote.Should().Be("A B / C D");
+        card.StatNote.Should().Be("A\u00a0B / C\u00a0D");
     }
 
     [Fact]
@@ -133,6 +137,7 @@ public class ShareCardTests
         var season = new SeasonWrapViewModel { Name = "2015-2016", Meets = 1, AthletesCompeted = 20, Results = 1234, PRs = 99, SchoolRecordsSet = 2 };
 
         ShareCardFactory.ForSeason(season).Stat.Should().Be("99");
+        ShareCardFactory.ForSeason(season).Title.Should().Be("2015–16 season");
         season.IsPartialData = true;
         var partial = ShareCardFactory.ForSeason(season);
         partial.StatLabel.Should().Be("Marks recorded");
