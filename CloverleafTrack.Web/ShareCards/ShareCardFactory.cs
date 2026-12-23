@@ -51,7 +51,7 @@ public static class ShareCardFactory
 
     public static ShareCard ForMeet(MeetDetailsViewModel meet)
     {
-        var subtitle = Join([meet.Date.ToString("MMMM d, yyyy"), meet.LocationName]);
+        var subtitle = Join([meet.Date.ToString("MMMM d, yyyy"), meet.LocationName.StartsWith("Unknown", StringComparison.OrdinalIgnoreCase) ? null : meet.LocationName]);
         if (meet.TotalPerformances == 0) return new ShareCard("Meet", meet.Name, subtitle);
 
         var records = meet.TotalSchoolRecords > 0 ? Count(meet.TotalSchoolRecords, "school record") : null;

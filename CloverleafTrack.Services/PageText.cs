@@ -24,12 +24,14 @@ internal static partial class PageText
     /// <summary>The page always shows the date, so the year in front of a meet's name says nothing. Links still use the full name.</summary>
     internal static string MeetLabel(string name) => LeadingYear().Replace(name, "");
 
+    /// <summary>The first day of a two-day meet, on the schedule as "… Day 1". The results, and the count, go with the last day.</summary>
+    internal static bool IsFirstDay(string meetName) => meetName.EndsWith(" Day 1", StringComparison.Ordinal);
+
     /// <summary>Shorter still, for a list where the season and its other meets are in view: "State Championships", "Division III District".</summary>
     internal static string ShortMeetLabel(string name)
     {
         var label = MeetLabel(name).Trim();
-        // The first day of a two-day meet is on the schedule as its own meet.
-        if (label.EndsWith(" Day 1", StringComparison.Ordinal)) return $"{ShortMeetLabel(label[..^6])}, day 1";
+        if (IsFirstDay(label)) return $"{ShortMeetLabel(label[..^6])}, day 1";
         if (StateMeet().IsMatch(label)) return label.Contains("Seated", StringComparison.OrdinalIgnoreCase) ? "State Championships, seated division" : "State Championships";
         return label.Replace("District Track Meet", "District").Replace("Regional Track Meet", "Regional").Replace(" Athletic Conference ", " Conference ");
     }

@@ -80,7 +80,8 @@ public static class MeetPageBuilder
 
         var team = MeetsPageBuilder.TeamResult(meet.TeamResult);
         if (all.Count == 0)
-            return team != null ? $"{team}." : meet.Date.Date >= today.Date ? "Results will be here after the meet." : "No results on file yet.";
+            return team != null ? $"{team}." : meet.Date.Date < today.Date && IsFirstDay(meet.Name) ? "Results are with the final day of the meet."
+                : meet.Date.Date >= today.Date ? "Results will be here after the meet." : "No results on file yet.";
 
         var records = all.Count(IsRecord);
         var topTen = all.Count(e => e.TopTen.HasValue);

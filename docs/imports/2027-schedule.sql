@@ -2,7 +2,7 @@
 -- * The 2026-2027 season is added but not made current. The pages find upcoming meets by date. Make it current in
 --   /Admin/Seasons before entering the first results.
 -- * Start times are from the sheet; midnight means none was given. Bus times are not stored.
--- * Two-day meets have a row per day. Results go on the last day, as in earlier seasons; then delete the "Day 1" row.
+-- * Two-day meets have a row per day. Results go on the last day, as in earlier seasons. The "Day 1" row is not counted as a meet.
 -- * District and Regional sites, and the divisions, are not known yet.
 SET XACT_ABORT ON;
 BEGIN TRANSACTION;

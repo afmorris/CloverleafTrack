@@ -6,7 +6,7 @@ namespace CloverleafTrack.Services;
 
 /// <summary>
 /// The meet schedule as an iCalendar file (RFC 5545) people import once. It is a snapshot, not a subscription: nothing in it asks a
-/// calendar app to refresh. Meets have no start time on file, so each one is an all-day event.
+/// calendar app to refresh. Each meet is an all-day event, as Tony chose: many have no start time on file.
 /// </summary>
 public static class MeetCalendarBuilder
 {

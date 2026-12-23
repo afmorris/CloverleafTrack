@@ -20,15 +20,16 @@ public static class MeetsPageBuilder
     {
         if (index.Seasons.FirstOrDefault() is not { Meets.Count: > 0 } season) return "No meets on file yet.";
         var upcoming = season.Meets.Where(m => IsUpcoming(m, today)).ToList();
-        var done = season.Meets.Count - upcoming.Count;
+        var toGo = CountMeets(upcoming);
+        var done = CountMeets(season.Meets) - toGo;
 
         if (upcoming.Count > 0)
         {
             var next = upcoming[0];
             var when = next.Date.Date == today ? "today" : $"on {next.Date.ToString("MMMM d", CultureInfo.InvariantCulture)}";
             return done == 0
-                ? $"{Count(upcoming.Count, "meet")} this season. The first is {ShortMeetLabel(next.Name)} {when}."
-                : $"{done} down, {upcoming.Count} to go. Next is {ShortMeetLabel(next.Name)} {when}.";
+                ? $"{Count(toGo, "meet")} this season. The first is {ShortMeetLabel(next.Name)} {when}."
+                : $"{done} down, {toGo} to go. Next is {ShortMeetLabel(next.Name)} {when}.";
         }
 
         var first = season.Meets[0];
@@ -38,7 +39,7 @@ public static class MeetsPageBuilder
         var over = season.EndDate.Date < today;
         var which = !over ? "this season" : season.EndDate.AddYears(1) >= today ? "last season" : $"in {SeasonLabel(season.SeasonName)}";
         var year = season.EndDate.Year;
-        return $"{season.Meets.Count} {which}{span}.{(over ? $" The {year}–{(year + 1) % 100:00} schedule isn’t posted yet." : "")}";
+        return $"{CountMeets(season.Meets)} {which}{span}.{(over ? $" The {year}–{(year + 1) % 100:00} schedule isn’t posted yet." : "")}";
     }
 
     private static MeetsSeasonViewModel Season(SeasonMeetsViewModel season, DateTime today)
@@ -65,7 +66,7 @@ public static class MeetsPageBuilder
         {
             Key = season.SeasonName,
             Label = SeasonLabel(season.SeasonName),
-            MeetCount = Count(season.Meets.Count, "meet"),
+            MeetCount = Count(CountMeets(season.Meets), "meet"),
             PersonalRecords = countPrs && season.TotalPRs > 0 ? Count(season.TotalPRs, "personal record") : null,
             SchoolRecords = season.SchoolRecordEvents > 0 ? Count(season.SchoolRecordEvents, "school record") : null,
             Months = months
@@ -79,7 +80,7 @@ public static class MeetsPageBuilder
     private static MeetRowViewModel Row(MeetListItemViewModel meet, bool countPrs)
     {
         var unknown = IsUnknownMeet(meet.Name);
-        var parts = new[] { unknown ? null : Place(meet), TeamResult(meet.TeamResult), meet.PerformanceCount == 0 ? "No results yet" : null };
+        var parts = new[] { unknown ? null : Place(meet), TeamResult(meet.TeamResult), meet.PerformanceCount > 0 ? null : IsFirstDay(meet.Name) ? "Results are with the final day" : "No results yet" };
         return new MeetRowViewModel
         {
             Slug = meet.Slug,
@@ -97,6 +98,9 @@ public static class MeetsPageBuilder
         Name = ShortMeetLabel(meet.Name),
         Detail = Sentence([meet.Date.ToString("dddd, MMMM d", CultureInfo.InvariantCulture), Place(meet)])
     };
+
+    /// <summary>A two-day meet is one meet.</summary>
+    internal static int CountMeets(IEnumerable<MeetListItemViewModel> meets) => meets.Count(m => !IsFirstDay(m.Name));
 
     /// <summary>By date and results, not time of day: most meets are stored at midnight, so today's would already look finished.</summary>
     internal static bool IsUpcoming(MeetListItemViewModel meet, DateTime today) => meet.Date.Date >= today && meet.PerformanceCount == 0;

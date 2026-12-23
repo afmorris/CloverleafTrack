@@ -33,9 +33,9 @@ public class SearchService(
             foreach (var meet in season.Meets)
             {
                 var sublabel = meet.Date.ToString("MMM d, yyyy");
-                if (!string.IsNullOrEmpty(meet.LocationCity))
+                if (MeetsPageBuilder.IsKnownPlace(meet.LocationCity))
                     sublabel += $" · {meet.LocationCity}, {meet.LocationState}";
-                else if (!string.IsNullOrEmpty(meet.LocationName))
+                else if (MeetsPageBuilder.IsKnownPlace(meet.LocationName))
                     sublabel += $" · {meet.LocationName}";
 
                 records.Add(new SearchRecord("meet", meet.Name, sublabel, $"/meets/{meet.Slug}"));

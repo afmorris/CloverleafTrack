@@ -43,14 +43,14 @@ public static class SeasonsPageBuilder
 
     private static SeasonRowViewModel Row(SeasonMeetsViewModel season, DateTime today)
     {
-        var done = season.Meets.Count(m => !MeetsPageBuilder.IsUpcoming(m, today));
+        var done = MeetsPageBuilder.CountMeets(season.Meets.Where(m => !MeetsPageBuilder.IsUpcoming(m, today)));
         var started = season.Meets.Any(m => m.PerformanceCount > 0);
         return new SeasonRowViewModel
         {
             // A season without results has an empty wrap, but its schedule is on the Meets page.
             Href = started ? $"/seasons/{season.SeasonName}/wrap" : $"/meets#{season.SeasonName}",
             Label = SeasonLabel(season.SeasonName),
-            Meets = started ? Count(done, "meet") : $"{Count(season.Meets.Count, "meet")} scheduled",
+            Meets = started ? Count(done, "meet") : $"{Count(MeetsPageBuilder.CountMeets(season.Meets), "meet")} scheduled",
             SchoolRecords = season.SchoolRecordEvents > 0 ? Count(season.SchoolRecordEvents, "school record") : null,
             Number = started ? Number(season).ToString("N0", CultureInfo.InvariantCulture) : null,
             NumberLabel = started ? (CountPrs(season) ? "personal record" : "mark") + (Number(season) == 1 ? "" : "s") : null

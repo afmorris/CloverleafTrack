@@ -60,7 +60,7 @@ public class MeetService(
         {
             TotalMeets = allMeets.Count,
             TotalSeasons = seasons.Count,
-            UpcomingMeets = MeetCalendarBuilder.Upcoming(allMeets, DateTime.Today).Count,
+            UpcomingMeets = MeetCalendarBuilder.Upcoming(allMeets, DateTime.Today).Count(m => !PageText.IsFirstDay(m.Name)),
             Seasons = seasons
         };
     }

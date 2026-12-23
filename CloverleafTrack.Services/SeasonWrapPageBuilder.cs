@@ -38,7 +38,7 @@ public static class SeasonWrapPageBuilder
             return page;
         }
 
-        var meets = season.Meets.Count(m => !MeetsPageBuilder.IsUpcoming(m, today));
+        var meets = MeetsPageBuilder.CountMeets(season.Meets.Where(m => !MeetsPageBuilder.IsUpcoming(m, today)));
         page.Lede = Lede(wrap, breaks, statePlaces);
         page.Note = wrap.IsPartialData ? "Only some results from this season are on file, mostly the ones that scored."
             : over ? null : $"The season so far, through {wrap.ThroughDate!.Value.ToString("MMMM d", CultureInfo.InvariantCulture)}.";

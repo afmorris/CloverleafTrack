@@ -191,7 +191,7 @@ public static class HomePageBuilder
             Number(MeetScoreCalculator.IsCompleteEra(season.StartDate) ? season.TotalPRs : 0, "personal record"),
             Number(season.SchoolRecordEvents, "school record", true),
             Number(data.Latest!.SeasonAthletes, "athlete"),
-            Number(season.Meets.Count(m => !MeetsPageBuilder.IsUpcoming(m, today)), "meet")
+            Number(MeetsPageBuilder.CountMeets(season.Meets.Where(m => !MeetsPageBuilder.IsUpcoming(m, today))), "meet")
         }.OfType<HomeCountViewModel>().ToList();
 
         AddRecords(page, data.Records, over);
@@ -283,8 +283,9 @@ public static class HomePageBuilder
     /// <summary>To follow "the".</summary>
     private static string MeetName(string name)
     {
+        if (IsFirstDay(name)) return $"first day of the {MeetName(name[..^6])}";
         var label = ShortMeetLabel(name);
-        if (label.EndsWith(" District", StringComparison.Ordinal) || label.EndsWith(" Regional", StringComparison.Ordinal)) label += " meet";
+        if (label.EndsWith("District", StringComparison.Ordinal) || label.EndsWith("Regional", StringComparison.Ordinal)) label += " meet";
         return label.StartsWith("The ", StringComparison.OrdinalIgnoreCase) ? label[4..] : label;
     }
 
@@ -292,8 +293,8 @@ public static class HomePageBuilder
     {
         var label = ShortMeetLabel(meetName);
         return label.StartsWith("State Championships", StringComparison.Ordinal) ? "at State"
-            : label.StartsWith("Division ", StringComparison.Ordinal) && label.EndsWith(" District", StringComparison.Ordinal) ? "at Districts"
-            : label.StartsWith("Division ", StringComparison.Ordinal) && label.EndsWith(" Regional", StringComparison.Ordinal) ? "at Regionals"
+            : label == "District" || label.StartsWith("Division ", StringComparison.Ordinal) && label.EndsWith(" District", StringComparison.Ordinal) ? "at Districts"
+            : label == "Regional" || label.StartsWith("Division ", StringComparison.Ordinal) && label.EndsWith(" Regional", StringComparison.Ordinal) ? "at Regionals"
             : $"at the {MeetName(meetName)}";
     }
 

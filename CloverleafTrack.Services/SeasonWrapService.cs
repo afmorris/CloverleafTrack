@@ -46,7 +46,7 @@ public class SeasonWrapService(
         // The current season stays "current" until the next one is set up, so whether it is over comes from the meets too.
         if ((await meetService.GetMeetsIndexAsync()).Seasons.FirstOrDefault(s => s.SeasonName == season.Name) is { } listed)
         {
-            vm.Meets = listed.Meets.Count(m => !MeetsPageBuilder.IsUpcoming(m, DateTime.Today));
+            vm.Meets = MeetsPageBuilder.CountMeets(listed.Meets.Where(m => !MeetsPageBuilder.IsUpcoming(m, DateTime.Today)));
             vm.InProgress = vm.InProgress && !HomePageBuilder.IsOver(listed, DateTime.Today);
         }
 
