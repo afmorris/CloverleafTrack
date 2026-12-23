@@ -44,6 +44,7 @@ public class MeetService(
                         Name = m.Name,
                         Slug = m.Slug,
                         Date = m.Date,
+                        Indoor = m.Environment == Models.Enums.Environment.Indoor,
                         LocationName = m.Location.Name,
                         LocationCity = m.Location.City ?? "",
                         LocationState = m.Location.State ?? "",

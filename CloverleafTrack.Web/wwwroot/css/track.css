@@ -279,6 +279,11 @@ body.ct-body { background: var(--ct-page); }
 .ct-chips a { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 22px; background: var(--ct-field); color: var(--ct-ink); font-weight: 590; white-space: nowrap; }
 .ct-season { display: flex; flex-direction: column; gap: 32px; min-width: 0; }
 .ct-dates a { min-height: 60px; }
+/* Indoor and outdoor are two seasons to the athletes, so each half starts with a rule and a large heading. */
+.ct-half.ct-title:not(.ct-flush) { flex-wrap: nowrap; align-items: baseline; justify-content: flex-start; border-top: 2px solid var(--ct-green); padding: 14px 20px 0; margin-top: 12px; }
+.ct-half.ct-title:not(.ct-flush) h2 { padding: 0; }
+.dark .ct-half { border-top-color: var(--ct-good); }
+.ct-half span { color: var(--ct-mute); }
 .ct-dates a > .ct-day:first-child { flex: none; width: 24px; font-weight: 500; color: var(--ct-mute); font-variant-numeric: tabular-nums; align-self: flex-start; }
 .ct-counts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 14px; font-size: 14px; color: var(--ct-mute); white-space: nowrap; }
 .ct-results { list-style: none; margin: 0; padding: 0; }
