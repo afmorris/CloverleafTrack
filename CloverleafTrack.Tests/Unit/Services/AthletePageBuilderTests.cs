@@ -119,6 +119,19 @@ public class AthletePageBuilderTests
     }
 
     [Fact]
+    public void Bests_RelayStanding_IsShownLikeAnyOtherEvent()
+    {
+        var details = Athlete();
+        details.PersonalRecords = [Record(1, "4x100M Weight Relay", "52.89", percentile: 78, relay: "Adam Gray|~|Josh Powers")];
+
+        var row = AthletePageBuilder.Build(details).Bests.Single().Rows.Single();
+
+        row.Note.Should().Be("Top 22%");
+        row.NoteIsAchievement.Should().BeTrue();
+        row.Detail.Should().Be("With Powers, April 10, 2026", "the standing takes the date's place on the right");
+    }
+
+    [Fact]
     public void Bests_OnlyRunning_SplitsIndividualAndRelays_AndSaysIndoor()
     {
         var details = Athlete();
