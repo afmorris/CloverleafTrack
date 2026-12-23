@@ -50,12 +50,46 @@ public class PercentileHelperTests
         PercentileHelper.GetFillColor(percentile).Should().Be(expectedHex);
     }
 
-    [Theory]
-    [InlineData(1, "#d8eafc")]
-    [InlineData(100, "#fde3dc")]
-    public void GetInkColor_ReturnsCorrectBucket(int percentile, string expectedHex)
+    // -------------------------------------------------------------------------
+    // Mark cell contrast: text-gray-900 (light) / text-white (dark) on the 22% tint, WCAG AA 4.5:1
+    // -------------------------------------------------------------------------
+
+    public static TheoryData<int, string, string> TintedCells()
     {
-        PercentileHelper.GetInkColor(percentile).Should().Be(expectedHex);
+        // Row backgrounds the tint sits on: card, row hover, gold (rank 1) row and its hover.
+        string[] light = ["#ffffff", "#f9fafb", "#fffbeb", "#fef3c7"];
+        string[] dark = ["#1f2937", "#374151", "#2c2c33", "#352e30"];
+        var data = new TheoryData<int, string, string>();
+        foreach (var percentile in new[] { 1, 15, 35, 48, 53, 66, 85 })
+        {
+            foreach (var row in light) data.Add(percentile, row, "#111827");
+            foreach (var row in dark) data.Add(percentile, row, "#ffffff");
+        }
+        return data;
+    }
+
+    [Theory]
+    [MemberData(nameof(TintedCells))]
+    public void MarkText_IsReadableOnTintedCell(int percentile, string rowHex, string textHex)
+    {
+        const double alpha = 0x38 / 255.0;
+        var fill = Rgb(PercentileHelper.GetFillColor(percentile));
+        var row = Rgb(rowHex);
+        var cell = fill.Zip(row, (f, r) => f * alpha + r * (1 - alpha)).ToArray();
+
+        var (a, b) = (Luminance(cell), Luminance(Rgb(textHex)));
+        var contrast = (Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05);
+
+        contrast.Should().BeGreaterThanOrEqualTo(4.5);
+    }
+
+    private static double[] Rgb(string hex) =>
+        [Convert.ToInt32(hex[1..3], 16), Convert.ToInt32(hex[3..5], 16), Convert.ToInt32(hex[5..7], 16)];
+
+    private static double Luminance(double[] rgb)
+    {
+        var c = rgb.Select(v => v / 255).Select(v => v <= 0.04045 ? v / 12.92 : Math.Pow((v + 0.055) / 1.055, 2.4)).ToArray();
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
     }
 
     // -------------------------------------------------------------------------
