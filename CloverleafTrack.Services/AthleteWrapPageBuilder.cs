@@ -25,8 +25,7 @@ public static class AthleteWrapPageBuilder
             return page;
         }
 
-        // Before 2020-21 only some results were kept, so most marks would look like personal records.
-        var countPrs = wrap.SeasonRows.Any(s => !s.IsPartial);
+        var countPrs = wrap.CountsPersonalRecords;
         page.Lede = Lede(wrap, countPrs, onTeam);
         page.When = $"Class of {wrap.GraduationYear}, {(wrap.Seasons == 1 ? SeasonLabel(wrap.FirstSeason) : $"{SeasonLabel(wrap.FirstSeason)} to {SeasonLabel(wrap.LastSeason)}")}.";
         page.Note = !wrap.HasPartialSeasons ? null

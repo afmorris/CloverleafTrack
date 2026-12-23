@@ -33,6 +33,9 @@ public class AthleteWrapViewModel
     /// <summary>Seasons that predate full results (scoring-only data), so earlier marks and PR counts can be incomplete.</summary>
     public bool HasPartialSeasons { get; set; }
 
+    /// <summary>False when the whole career predates full results: nearly every mark would look like a personal record.</summary>
+    public bool CountsPersonalRecords => SeasonRows.Any(s => !s.IsPartial);
+
     public string? SummaryText { get; set; }
     public string? SummaryHtml { get; set; }
 
