@@ -39,7 +39,8 @@ public class LeaderboardRepository(IDbConnectionFactory connectionFactory) : ILe
                                           ''
                                END as RelayName,
                                m.Date as MeetDate,
-                               m.Name as MeetName
+                               m.Name as MeetName,
+                               m.SeasonId
                            FROM Events e
                            LEFT JOIN Leaderboards lb ON lb.EventId = e.Id AND lb.Rank = 1
                            LEFT JOIN Performances p ON p.Id = lb.PerformanceId

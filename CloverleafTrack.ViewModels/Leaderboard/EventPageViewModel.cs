@@ -67,6 +67,8 @@ public class EventRowViewModel
     public string Detail { get; set; } = string.Empty;
     public string Mark { get; set; } = string.Empty;
     public string? Note { get; set; }
+    /// <summary>The note is an achievement (green), not just a year or a gap.</summary>
+    public bool NoteIsAchievement { get; set; }
 }
 
 public class RelaySumViewModel

@@ -21,7 +21,7 @@ public static class ShareCardFactory
     {
         ["home"] = new("Cloverleaf Colts", "Track & Field", "Athletes, meets, results and school records"),
         ["roster"] = new("Roster", "Athletes & Alumni", "Personal records and career stats for every Colt"),
-        ["events"] = new("Events", "All-Time Leaderboards", "Top marks in every event, indoor and outdoor"),
+        ["events"] = new("Records", "School Records", "The best mark in every event and relay"),
         ["meets"] = new("Meets", "Meet Schedule & Results", "Every meet, season by season"),
         ["seasons"] = new("Seasons", "Season by Season", "Results, records and season wraps")
     };

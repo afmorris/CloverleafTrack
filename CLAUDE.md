@@ -229,7 +229,7 @@ Slug generation uses the `Slugify` NuGet package (`SlugHelper`). `Meet.Slug` is 
 | `MeetsController` | `/meets` | Meet list + meet detail page |
 | `RosterController` | `/roster`, `/roster/former` | This year's team by event group; former athletes by class |
 | `AthletesController` | `/athletes/{slug}` | Athlete career detail — NOTE: route is `/roster/{slug}` via `RosterController`, not `AthletesController`. `RosterController` also serves the athlete career wrap (`/roster/{slug}/wrap` page + `/roster/{slug}/wrap.pdf` poster, linked from the athlete page so the static export includes them — BRAIN.md [C126]) |
-| `LeaderboardController` | `/events` (legacy `/leaderboard` 301-redirects here — see BRAIN.md "Events IA") | All-time top 10 lists |
+| `LeaderboardController` | `/events` (legacy `/leaderboard` 301-redirects here — see BRAIN.md "Events IA") | School records, and one page per event |
 
 ### Admin area (Areas/Admin/)
 | Controller | Route | Purpose |
@@ -291,7 +291,7 @@ Dtos are used for complex query results that span multiple tables and don't map 
 | `SeasonService` | `GetSeasonCardsAsync`, `GetSeasonDetailsAsync` |
 | `MeetService` | `GetMeetsIndexAsync`, `GetMeetDetailsAsync` |
 | `AthleteService` | `GetAthleteDetailsAsync` — athlete career/roster detail page |
-| `LeaderboardService` | `GetLeaderboardAsync`, `GetEventPageAsync` |
+| `LeaderboardService` | `GetRecordsPageAsync`, `GetEventPageAsync`, `GetLeaderboardAsync` (search index) |
 | `HomeService` | Homepage aggregated data |
 
 `MeetService.GetMeetsIndexAsync` groups all meets by season (seasons ordered descending by start date), then orders meets within each season **ascending by date**.
@@ -300,7 +300,7 @@ Dtos are used for complex query results that span multiple tables and don't map 
 
 `SeasonService.GetSeasonDetailsAsync` maps top performances split by `Environment.Indoor` / `Environment.Outdoor`. **Note:** relay performances do not appear in season top-10 sections because `GetTopPerformancesForSeasonAsync` uses `INNER JOIN Athletes a ON a.Id = p.AthleteId`, which excludes null-AthleteId relay rows.
 
-`LeaderboardService.GetLeaderboardAsync` splits performances into Boys/Girls/Mixed × Outdoor/Indoor, producing six category lists on `LeaderboardViewModel`.
+`LeaderboardService.GetLeaderboardAsync` splits performances into Boys/Girls/Mixed × Outdoor/Indoor, producing six lists on `LeaderboardViewModel`. Only the search index uses it; the page uses `GetRecordsPageAsync`.
 
 `LeaderboardService.GetEventPageAsync(eventKey)` loads every mark for one event and hands it to `EventPageBuilder` (see "Event Page").
 
@@ -324,7 +324,7 @@ Mixed relays (both boys and girls athletes on the same team) use `Gender.Mixed` 
 
 **Display surfaces:**
 - **Meet Details**: full-width "Mixed Relays" section below the Boys/Girls two-column grid, only rendered when `Model.MixedEvents.Any()`
-- **Leaderboard**: Mixed Relays section below Boys/Girls grid inside each environment tab, rendered via `_LeaderboardMixedSection.cshtml` partial (purple `border-purple-500` accent)
+- **Records page**: a mixed relay is in both the boys and the girls relay list, and counted once
 - **Roster Details**: mixed relay appearances show in the athlete's season performance section and personal records table like any other relay
 
 **Admin entry**: `AdminAthleteRepository.GetAthletesForMeetAsync` skips the gender filter when `gender == Gender.Mixed`, so both boys and girls appear in the athlete dropdown for mixed relay events.
@@ -377,9 +377,11 @@ class IndividualPerformanceViewModel {
 
 ### Leaderboard ViewModels
 `LeaderboardViewModel` has six category lists:
-- `BoysOutdoorCategories`, `BoysIndoorCategories`
-- `GirlsOutdoorCategories`, `GirlsIndoorCategories`
-- `MixedOutdoorCategories`, `MixedIndoorCategories`
+- `BoysOutdoor`, `BoysIndoor`
+- `GirlsOutdoor`, `GirlsIndoor`
+- `MixedOutdoor`, `MixedIndoor`
+
+`RecordsPageViewModel` is the Records page.
 
 `EventPageViewModel` is the event page, for individual events and both kinds of relay.
 
@@ -441,7 +443,7 @@ It also rebuilds `PerformancePercentiles` (percentile per performance, 1-100, sc
 - **Redesign in progress (branch `redesign`): do not merge to `main` until every public page is done**, because `main` deploys and exports nightly. A redesigned page sets `ViewData["Redesigned"] = true` and uses `wwwroot/css/track.css` (`ct-` classes, hand-written, no build step, colours as `--ct-*` variables with a `.dark` set). Other pages keep Tailwind inside the new header. Phone layout starts below 760px for `ct-` styles and 640px for the old ones.
 - Header, phone tabs and search markup are in `_MainNavigation.cshtml`; behaviour is in `search.js`. The nav has Athletes, Records (`/events`) and Meets. Seasons highlights Meets and is reached from the "All seasons" link on `/meets`; keep that link, the static export depends on it.
 - Dark mode toggled by `_DarkModeToggle.cshtml` partial, in the footer.
-- **Tab UI pattern (Outdoor/Indoor):** OUTDOOR tab is always first (leftmost) and active by default. INDOOR is second. This applies to: Season Details (`all-time-outdoor`/`all-time-indoor`), Home Page highlights, Home Page season leaders, and the Leaderboard (`env-outdoor`/`env-indoor`). Active tab class: `bg-gradient-to-r from-amber-600 to-yellow-500` (outdoor) or `from-blue-600 to-blue-500` (indoor). Default is triggered by `.click()` on the outdoor tab in `DOMContentLoaded`.
+- **Tab UI pattern (Outdoor/Indoor):** OUTDOOR tab is always first (leftmost) and active by default. INDOOR is second. This applies to: Season Details (`all-time-outdoor`/`all-time-indoor`), Home Page highlights, and Home Page season leaders. Active tab class: `bg-gradient-to-r from-amber-600 to-yellow-500` (outdoor) or `from-blue-600 to-blue-500` (indoor). Default is triggered by `.click()` on the outdoor tab in `DOMContentLoaded`.
 - Meets are displayed **oldest-first (ascending by date)** on both the Season Details page and the Meets index page.
 - Relay athlete names are displayed separated by ` / ` (with spaces) in inline lists — not bullet points.
 
@@ -501,6 +503,16 @@ A 0-100 quality score per meet, **computed on read** (no stored column) by the p
 - **Relays go to the group of the people who run them** (`AthleteService.MapRunningRelayCategory`): not by any number in the name. 800M sprint medley and 1600M intermediate medley are Sprints, 2400M intermediate medley is Distance, shuttle hurdles are Hurdles, the 4x100M weight relay is Throws. `RosterBuilderTests` lists every relay on file.
 - **Every athlete is a real `<a href>` in the HTML**, and `wwwroot/js/roster.js` only hides and shows. The static export finds athlete pages through these links, so never render either list from JSON. Filters are kept in the URL hash.
 - `/roster/former` opens on the latest class to graduate, not the newest class in the list (someone who left the team early has a future class year).
+
+---
+
+## Records Page
+
+`/events` (`Views/Leaderboard/Index.cshtml` + `Services/RecordsPageBuilder.cs`, pure and tested): the best mark in every event and relay.
+
+- All four lists (boys/girls, outdoor/indoor) are in the HTML; `records.js` shows one and keeps the choice in the hash (`#team=girls&env=indoor&group=relays`). It opens on Indoor from December to February, by the visitor's clock.
+- "New in 2026" marks records from the current season, or from last season until the current one has a record.
+- Two columns on wide screens become one on phones, in `PhoneOrder`. The group buttons are phones only.
 
 ---
 

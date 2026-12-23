@@ -11,7 +11,7 @@ public class LeaderboardController(ILeaderboardService leaderboardService) : Con
     [HttpGet("/events")]
     public async Task<IActionResult> Index()
     {
-        var viewModel = await leaderboardService.GetLeaderboardAsync();
+        var viewModel = await leaderboardService.GetRecordsPageAsync();
         return View(viewModel);
     }
 

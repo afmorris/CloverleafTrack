@@ -9,7 +9,7 @@
                 <li><a href="@row.Href">
                     @if (row.Rank != null) { <span class="ct-rank">@row.Rank</span> }
                     <span class="ct-who"><b>@row.Name@if (row.OnTeamNow) { <i>on the team now</i> }</b><small>@row.Detail</small></span>
-                    <span class="ct-mark"><b>@row.Mark</b>@if (row.Note != null) { <small>@row.Note</small> }</span>
+                    <span class="ct-mark"><b>@row.Mark</b>@if (row.Note != null) { <small class="@(row.NoteIsAchievement ? "ct-good" : null)">@row.Note</small> }</span>
                     <svg class="ct-chevron" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9.500 6 6 6-6 6"/></svg>
                 </a></li>
             }

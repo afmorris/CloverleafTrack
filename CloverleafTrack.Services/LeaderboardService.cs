@@ -26,6 +26,10 @@ public class LeaderboardService(
         };
     }
 
+    public async Task<RecordsPageViewModel> GetRecordsPageAsync() => RecordsPageBuilder.Build(
+        await leaderboardRepository.GetTopPerformancePerEventAsync(),
+        await seasonRepository.GetAllAsync());
+
     public async Task<EventPageViewModel?> GetEventPageAsync(string eventKey)
     {
         var marks = await leaderboardRepository.GetAllPerformancesForEventAsync(eventKey);
