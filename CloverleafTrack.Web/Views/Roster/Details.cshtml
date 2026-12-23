@@ -142,7 +142,7 @@ else
                 <ul class="ct-card ct-rows" aria-label="@list.Title">
                     @foreach (var row in list.Rows)
                     {
-                        <li><a href="/events/@row.EventKey">
+                        <li><a href="/events/@row.EventKey.ToLowerInvariant()">
                             <span><b>@row.Name</b><small>@row.Detail</small></span>
                             <span class="ct-mark"><b>@row.Mark</b>@if (row.Note != null) { <small class="@(row.NoteIsAchievement ? "ct-good" : null)">@row.Note</small> }</span>
                             <svg class="ct-chevron" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9.500 6 6 6-6 6"/></svg>

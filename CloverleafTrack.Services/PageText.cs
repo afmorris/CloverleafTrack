@@ -17,6 +17,9 @@ internal static partial class PageText
         return suffix ? $"{sentence}, indoor" : $"Indoor {LowerFirst(sentence)}";
     }
 
+    /// <summary>Always lowercase: the static export saves a page under the address it was linked by, and the live site is case-sensitive.</summary>
+    internal static string EventHref(string eventKey) => $"/events/{eventKey.ToLowerInvariant()}";
+
     /// <summary>The page always shows the date, so the year in front of a meet's name says nothing. Links still use the full name.</summary>
     internal static string MeetLabel(string name) => LeadingYear().Replace(name, "");
 

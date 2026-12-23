@@ -168,7 +168,7 @@ public class EventPageBuilderTests
         page.AddsUp[1].Width.Should().BeApproximately(98.72, .01);
         page.Lede.Should().Be("10.5″ farther than the record from 2025.");
         page.Record.HolderLine.Should().Be("F1 Jordan, F2 Sewalish");
-        page.Related!.Rows.Should().ContainSingle().Which.Href.Should().Be("/events/BOYS_3P");
+        page.Related!.Rows.Should().ContainSingle().Which.Href.Should().Be("/events/boys_3p");
         page.Related.Rows[0].Name.Should().Be("Boys 3-person");
     }
 

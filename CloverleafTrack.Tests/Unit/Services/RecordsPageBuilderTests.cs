@@ -41,7 +41,7 @@ public class RecordsPageBuilderTests
     {
         var row = Rows(RecordsPageBuilder.Build([Record("400M", EventCategory.Sprints)], Seasons), "boys", "outdoor", "sprints").Single();
 
-        (row.Href, row.Name, row.Detail, row.Mark, row.Note, row.NoteIsAchievement).Should().Be(("/events/400M", "400M", "Ann Lee", "1:15.50", "2025", false));
+        (row.Href, row.Name, row.Detail, row.Mark, row.Note, row.NoteIsAchievement).Should().Be(("/events/400m", "400M", "Ann Lee", "1:15.50", "2025", false));
     }
 
     [Fact]

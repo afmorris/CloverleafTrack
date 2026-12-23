@@ -508,6 +508,8 @@ A 0-100 quality score per meet, **computed on read** (no stored column) by the p
 
 ## Records Page
 
+**Event URLs are always lowercase** (`PageText.EventHref`). The app ignores case, but the static export saves each page under the address it was linked by and the live site is case-sensitive, so one uppercase link is a second page and old links break.
+
 `/events` (`Views/Leaderboard/Index.cshtml` + `Services/RecordsPageBuilder.cs`, pure and tested): the best mark in every event and relay.
 
 - All four lists (boys/girls, outdoor/indoor) are in the HTML; `records.js` shows one and keeps the choice in the hash (`#team=girls&env=indoor&group=relays`). It opens on Indoor from December to February, by the visitor's clock.

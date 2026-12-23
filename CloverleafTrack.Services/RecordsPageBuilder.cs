@@ -77,7 +77,7 @@ public static class RecordsPageBuilder
         var isNew = newSeasonId.HasValue && record.SeasonId == newSeasonId;
         return new EventRowViewModel
         {
-            Href = $"/events/{record.EventKey}",
+            Href = EventHref(record.EventKey),
             Name = EventName(record),
             Detail = Holder(record),
             Mark = record.TimeSeconds.HasValue ? Time(record.TimeSeconds.Value) : Inches(record.DistanceInches!.Value),

@@ -5,7 +5,7 @@
 @{
     ViewBag.Title = Model.Title;
     ViewData["Redesigned"] = true;
-    var path = $"/events/{Model.EventKey}";
+    var path = $"/events/{Model.EventKey.ToLowerInvariant()}";
     var holders = string.Join(", ", Model.Record.Holders);
 
     ViewData["Seo"] = new SeoMetadataViewModel

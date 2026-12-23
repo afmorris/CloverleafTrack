@@ -299,7 +299,7 @@ public static partial class EventPageBuilder
             .OrderByDescending(r => r.Gender == ctx.First.Gender).ThenBy(r => r.EventName)
             .Select(r => new EventRowViewModel
             {
-                Href = $"/events/{r.EventKey}",
+                Href = EventHref(r.EventKey),
                 Name = $"{(r.Gender == Gender.Male ? "Boys" : r.Gender == Gender.Female ? "Girls" : "Mixed")} {r.EventName[..r.EventName.IndexOf(' ')].ToLowerInvariant()}",
                 Detail = string.Join(", ", LastNames((r.RelayName ?? "").Split("|~|", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))),
                 Mark = FormatMark(r.TimeSeconds, r.DistanceInches),
