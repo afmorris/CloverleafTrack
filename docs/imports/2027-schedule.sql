@@ -1,7 +1,7 @@
 -- The 2027 meet schedule, from the team's schedule sheet (December 2026). Safe to run twice: whatever is already there is skipped.
 -- * The 2026-2027 season is added only if it is missing (it was already set up, and current, on the live database).
 -- * Start times are from the sheet; midnight means none was given. Bus times are not stored.
--- * Names are the ones on oh.milesplit.com and athletic.net (December 2026): the 2027 listing, or the 2026 one where 2027 is not up yet.
+-- * Names are athletic.net's (the OHSAA's official partner), December 2026: the 2027 listing, or the 2026 one where 2027 is not up yet.
 -- * Two-day meets have a row per day. Results go on the last day, as in earlier seasons. The "Day 1" row is not counted as a meet.
 -- * The Cloverleaf Youth Track Meet (April 29) and Prom Weekend are on the sheet but left out on purpose.
 -- * District and Regional sites, and the divisions, are not known yet.
@@ -21,12 +21,12 @@ WHERE NOT EXISTS (SELECT 1 FROM Schools s WHERE s.Name = n.Name AND s.Deleted = 
 
 DECLARE @meets TABLE (Name NVARCHAR(200), Date DATETIME2, Location NVARCHAR(200), Environment SMALLINT, MeetType SMALLINT);
 INSERT INTO @meets VALUES
-    ('2027 Kent State HS Meet #1', '2027-01-23T10:00:00', 'Kent State University', 2, 3),
-    ('2027 YSU High School Meet #3', '2027-02-06T00:00:00', 'Youngstown State University', 2, 3),
+    ('2027 Kent State University - HS Meet #1', '2027-01-23T10:00:00', 'Kent State University', 2, 3),
+    ('2027 YSU HS Meet 3', '2027-02-06T00:00:00', 'Youngstown State University', 2, 3),
     ('2027 Cloverleaf Indoor Meet', '2027-02-16T15:00:00', 'Cloverleaf High School', 2, 3),
-    ('2027 Ashland HS High Performance Invite', '2027-02-19T00:00:00', 'Ashland University', 2, 3),
-    ('2027 University of Findlay Dave''s Running High School Last Chance', '2027-02-20T00:00:00', 'University of Findlay', 2, 3),
-    ('2027 OATCCC Indoor State Meet', '2027-03-06T09:00:00', 'SPIRE Institute', 2, 3),
+    ('2027 Ashland HS Hi-Performance Meet', '2027-02-19T00:00:00', 'Ashland University', 2, 3),
+    ('2027 Univ. of Findlay Dave''s Running HS Last Chance - Saturday', '2027-02-20T00:00:00', 'University of Findlay', 2, 3),
+    ('2027 OATCCC Indoor HS State Championship Meet', '2027-03-06T09:00:00', 'SPIRE Institute', 2, 3),
     ('2027 Cloverleaf Early Bird Relays', '2027-03-27T10:00:00', 'Cloverleaf High School', 1, 3),
     ('2027 Jim Hauser Pirate Relays', '2027-04-02T16:00:00', 'Perkins High School', 1, 3),
     ('2027 Norton-Tallmadge Double Dual', '2027-04-06T16:30:00', 'Cloverleaf High School', 1, 2),
