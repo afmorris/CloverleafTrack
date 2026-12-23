@@ -36,6 +36,19 @@ public class AthletePageBuilderTests
         page.Lede.Should().Be("Junior, class of 2027.");
     }
 
+    [Theory]
+    [InlineData("2020-2021", null, "personal records")]
+    [InlineData("2020-2021", "2019-2020", "personal records since 2020–21")]
+    [InlineData("1992-1993", null, "mark on file")]
+    public void Hero_CountsPersonalRecords_OnlyWhereEveryResultIsOnFile(string season, string? before, string label)
+    {
+        var athlete = Athlete(Group(1, "100M", false, Perf(12.8, "12.80", Day1)));
+        athlete.Seasons[0].SeasonName = season;
+        if (before != null) athlete.Seasons.Add(new SeasonPerformanceViewModel { SeasonName = before });
+
+        AthletePageBuilder.Build(athlete).Hero.Last().Label.Should().Be(label);
+    }
+
     [Fact]
     public void Events_MostMeetsFirst_RelaysIncluded()
     {

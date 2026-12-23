@@ -315,7 +315,8 @@ public class AthleteService(
         var individualPRs = performances
             .Where(p => p.PersonalBest && p.RelayAthletes == null)
             .GroupBy(p => p.EventId)
-            .Select(g => g.OrderByDescending(p => p.MeetDate).First());
+            // A best matched later is flagged twice, but only one of the two holds the all-time place: show that one.
+            .Select(g => g.OrderBy(p => p.AllTimeRank ?? int.MaxValue).ThenByDescending(p => p.MeetDate).First());
 
         // Relay bests — compute best per relay event (fastest time / farthest distance)
         // since the PersonalBest flag is not reliably set on relay performances
@@ -323,8 +324,8 @@ public class AthleteService(
             .Where(p => p.RelayAthletes != null)
             .GroupBy(p => p.EventId)
             .Select(g => g.First().TimeSeconds.HasValue
-                ? g.OrderBy(p => p.TimeSeconds).First()
-                : g.OrderByDescending(p => p.DistanceInches).First());
+                ? g.OrderBy(p => p.TimeSeconds).ThenBy(p => p.AllTimeRank ?? int.MaxValue).First()
+                : g.OrderByDescending(p => p.DistanceInches).ThenBy(p => p.AllTimeRank ?? int.MaxValue).First());
 
         var personalRecords = individualPRs
             .Concat(relayBests)
@@ -482,7 +483,8 @@ public class AthleteService(
                 AllTimeRank = topFieldEvent.AllTimeRank,
                 Environment = topFieldEvent.Environment
             } : null,
-            TotalPRs = performances.Count(p => p.PRAtTime && p.RelayAthletes == null),
+            // Before 2020-21 only some results were kept, so nearly every mark would look like a personal record.
+            TotalPRs = performances.Count(p => p.PRAtTime && p.RelayAthletes == null && MeetScoreCalculator.IsCompleteEra(p.MeetDate)),
             TotalSchoolRecords = performances
                     .Where(p => p.AllTimeRank == 1)
                     .Select(p => p.EventId)

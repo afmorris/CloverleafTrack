@@ -29,7 +29,7 @@ public static class AthleteWrapPageBuilder
         page.Lede = Lede(wrap, countPrs, onTeam);
         page.When = $"Class of {wrap.GraduationYear}, {(wrap.Seasons == 1 ? SeasonLabel(wrap.FirstSeason) : $"{SeasonLabel(wrap.FirstSeason)} to {SeasonLabel(wrap.LastSeason)}")}.";
         page.Note = !wrap.HasPartialSeasons ? null
-            : countPrs ? "Only some results from before 2020–21 are on file." : "Only some results from these seasons are on file, mostly the ones that scored.";
+            : countPrs ? "Only some results from before 2020–21 are on file, so personal records are counted from then on." : "Only some results from these seasons are on file, mostly the ones that scored.";
         page.Counts = new[]
         {
             Number(wrap.Seasons, "season"),
@@ -38,7 +38,7 @@ public static class AthleteWrapPageBuilder
             wrap.SchoolRecords == 0 ? null : new HomeCountViewModel(Text(wrap.SchoolRecords), wrap.SchoolRecords == 1 ? "school record held" : "school records held", true)
         }.OfType<HomeCountViewModel>().ToList();
 
-        page.Bests = AthletePageBuilder.Build(details).Bests.Select(b => new AthleteWrapListViewModel(b.Title, b.Subtitle, b.Rows.Take(BestsPerList).Select(Best).ToList())).ToList();
+        page.Bests = AthletePageBuilder.Build(details).Bests.Select(b => new AthleteWrapListViewModel(b.Title, b.Subtitle, Top(b.Rows).Select(Best).ToList())).ToList();
         page.Improvements = wrap.Improvements.Select(i => new HomeRowViewModel
         {
             Href = EventHref(i.EventKey),
@@ -76,6 +76,10 @@ public static class AthleteWrapPageBuilder
         var career = $" in {(wrap.Seasons == 1 ? "one season" : $"{NumberWord(wrap.Seasons)} seasons")}{(onTeam ? " so far" : "")}.";
         return UpperFirst(parts.Count < 3 ? JoinNames(parts) : $"{string.Join(", ", parts.Take(parts.Count - 1))}, and {parts[^1]}") + career;
     }
+
+    /// <summary>Every school record, however many, then the next best up to five.</summary>
+    private static IEnumerable<AthleteBestViewModel> Top(List<AthleteBestViewModel> rows) =>
+        rows.Take(Math.Max(BestsPerList, rows.Count(r => r.IsSchoolRecord)));
 
     private static HomeRowViewModel Best(AthleteBestViewModel best) => new()
     {

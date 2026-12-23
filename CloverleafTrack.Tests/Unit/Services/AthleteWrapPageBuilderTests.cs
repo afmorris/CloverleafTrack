@@ -31,7 +31,7 @@ public class AthleteWrapPageBuilderTests
         {
             FirstName = "Sam", LastName = "Stride", GraduationYear = 2026, Gender = Gender.Female, Class = "Senior", PersonalRecords = records, Seasons = [.. seasons],
             TotalSchoolRecords = records.Count(r => r.IsSchoolRecord),
-            TotalPRs = seasons.SelectMany(s => s.EventGroups).SelectMany(g => g.Performances).Count(p => p.IsPersonalBest && !p.IsRelay)
+            TotalPRs = seasons.SelectMany(s => s.EventGroups).SelectMany(g => g.Performances).Count(p => p.IsPersonalBest && !p.IsRelay && p.Date.Year > 2020)
         }, "sam-stride", today);
 
     private static SeasonPerformanceViewModel[] TwoSeasons =>
@@ -92,6 +92,37 @@ public class AthleteWrapPageBuilderTests
         page.Bests.Select(b => b.Rows.Count).Should().Equal(5, 1);
         page.Bests[1].Rows[0].Detail.Should().Be("With Fast, May 1, 2026");
         page.Bests[1].Rows[0].Achievement.Should().BeNull();
+    }
+
+    [Fact]
+    public void ACareerAcross2020_CountsPersonalRecordsFromThen()
+    {
+        var page = Build(Winter, [],
+            Season("2020-2021", G(1, "400M", false, P("57.00", 57, "2021-05-01", pr: true))),
+            Season("2019-2020", G(1, "400M", false, P("60.00", 60, "2020-02-01", pr: true))));
+
+        page.Counts.Select(c => $"{c.Number} {c.Label}").Should().Equal("2 seasons", "2 meets", "1 personal record");
+        page.Seasons.Select(s => s.Mark).Should().Equal("", "1 PR");
+        page.Note.Should().EndWith("so personal records are counted from then on.");
+    }
+
+    [Fact]
+    public void Bests_NeverHideASchoolRecord()
+    {
+        var records = Enumerable.Range(1, 7).Select(i => Record(i, $"{i}x400M Relay", "4:00.00", i < 7 ? 1 : 5, "Sam Stride|~|Al Fast")).ToList();
+        var page = Build(Winter, records, Season("2025-2026", G(1, "1x400M Relay", false, P("4:00.00", 240, "2026-04-01", relay: "Sam Stride|~|Al Fast"))));
+
+        page.Bests.Single().Rows.Select(r => r.Achievement).Should().HaveCount(6).And.AllBe("School record");
+    }
+
+    [Fact]
+    public void Improvements_CompareMeets_NotRounds_NorMadeUpDates()
+    {
+        var sameDay = G(1, "400M", false, P("60.00", 60, "2026-04-01"), P("57.00", 57, "2026-04-01"));
+        var unknown = G(2, "100M", false, P("12.50", 12.5, "2026-04-02"), P("12.00", 12, "2026-06-01"));
+        unknown.Performances[0].MeetName = "2026 Unknown Meet";
+
+        Build(Winter, [], Season("2025-2026", sameDay, unknown)).Improvements.Should().BeEmpty();
     }
 
     [Theory]

@@ -590,9 +590,10 @@ A 0-100 quality score per meet, **computed on read** (no stored column) by the p
 
 ### Career wrap (`/roster/{slug}/wrap`)
 
-- `AthleteWrapPageBuilder` (pure) words the page. Numbers come from `AthleteWrapCalculator`, which the poster also reads; the bests are the athlete page's own lists, five each.
+- `AthleteWrapPageBuilder` (pure) words the page. Numbers come from `AthleteWrapCalculator`, which the poster also reads; the bests are the athlete page's own lists, five each but never fewer than all the school records.
 - "School records held" counts today's records. A season row's "set" counts events whose record was set that season, even if broken since.
-- Seasons before 2020-21 show no PR counts; a career entirely before then counts marks instead.
+- **Personal records are counted from 2020-21 on everywhere** (`AthleteDetailsViewModel.TotalPRs`): athlete page, wrap and poster. A career entirely before then counts marks instead.
+- An improvement compares two different meets, never a prelim and its final, and skips an "Unknown Meet" in the same year (its date is made up).
 - No charts: they are on the athlete page.
 
 ---

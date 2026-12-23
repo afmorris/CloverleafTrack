@@ -66,7 +66,7 @@
     @if (Model.Improvements.Count > 0)
     {
         <section class="ct-section">
-            <div class="ct-title ct-sub"><div><h2>Biggest improvements</h2><p>First mark on file, then the best.</p></div></div>
+            <div class="ct-title ct-sub"><div><h2>Biggest improvements</h2><p>Best at the first meet on file, then the best since.</p></div></div>
             <ul class="ct-card ct-rows" aria-label="Biggest improvements">
                 @foreach (var row in Model.Improvements) { @await Html.PartialAsync("~/Views/Home/_Row.cshtml", row) }
             </ul>

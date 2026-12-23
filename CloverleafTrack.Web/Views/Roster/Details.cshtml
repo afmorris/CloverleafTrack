@@ -14,7 +14,7 @@
     var athleteEventPart = athleteTopEvent != null ? $" {athleteTopEvent.EventName} PR {athleteTopEvent.Performance}{athleteRankPart}," : "";
     var athleteGenderLabel = athlete.Gender == Gender.Male ? "Boys" : "Girls";
     var athleteDescription = CloverleafTrack.Web.Utilities.SeoHelper.Truncate(
-        $"{athlete.FullName}, Class of {athlete.GraduationYear} — Cloverleaf Track & Field.{athleteEventPart} {athlete.TotalPRs} personal record{(athlete.TotalPRs == 1 ? "" : "s")}, {athlete.TotalSchoolRecords} school record{(athlete.TotalSchoolRecords == 1 ? "" : "s")}.");
+        $"{athlete.FullName}, Class of {athlete.GraduationYear} — Cloverleaf Track & Field.{athleteEventPart} {(athlete.TotalPRs == 0 ? "" : $"{athlete.TotalPRs} personal record{(athlete.TotalPRs == 1 ? "" : "s")}, ")}{athlete.TotalSchoolRecords} school record{(athlete.TotalSchoolRecords == 1 ? "" : "s")}.");
 
     if (!string.IsNullOrWhiteSpace(athlete.SummaryText))
     {

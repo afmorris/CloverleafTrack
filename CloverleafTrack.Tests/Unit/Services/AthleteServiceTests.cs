@@ -560,6 +560,25 @@ public class AthleteServiceTests
     }
 
     [Fact]
+    public async Task GetAthleteDetailsAsync_ABestMatchedLater_ShowsTheMarkThatHoldsTheRecord()
+    {
+        var mockRepo = new Mock<IAthleteRepository>();
+        AthletePerformanceDto Vault(string date, int? rank) => new()
+        {
+            EventId = 1, EventName = "Pole Vault", DistanceInches = 177, PersonalBest = true, AllTimeRank = rank, MeetName = date, MeetDate = DateTime.Parse(date),
+            SeasonName = "2023-2024", SeasonStartDate = new DateTime(2023, 8, 1), Environment = Environment.Indoor
+        };
+        mockRepo.Setup(r => r.GetBySlugWithBasicInfoAsync("jane-doe")).ReturnsAsync(new Athlete { Id = 1, FirstName = "Jane", LastName = "Doe", GraduationYear = 2024, Gender = Gender.Female });
+        mockRepo.Setup(r => r.GetAllPerformancesForAthleteAsync(1)).ReturnsAsync([Vault("2024-02-17", 1), Vault("2024-03-01", null)]);
+
+        var result = await new AthleteService(mockRepo.Object).GetAthleteDetailsAsync("jane-doe", 2024);
+
+        var best = result!.PersonalRecords.Single();
+        best.IsSchoolRecord.Should().BeTrue();
+        best.MeetName.Should().Be("2024-02-17");
+    }
+
+    [Fact]
     public async Task GetAthleteDetailsAsync_TotalPRs_CountsOnlyIndividualPerformances()
     {
         var mockRepo = new Mock<IAthleteRepository>();

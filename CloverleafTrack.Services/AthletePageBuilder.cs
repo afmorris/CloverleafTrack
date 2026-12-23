@@ -39,16 +39,25 @@ public static class AthletePageBuilder
                     Label = LowerFirst(EventLabel(r.EventName, r.Environment)) + (r.IsSchoolRecord ? ", school record" : ""),
                     IsSchoolRecord = r.IsSchoolRecord
                 })
-                .Append(new AthleteHeroStatViewModel
-                {
-                    Value = details.TotalPRs.ToString(CultureInfo.InvariantCulture),
-                    Label = details.TotalPRs == 1 ? "personal record" : "personal records"
-                })
+                .Append(CareerCount(details))
                 .ToList(),
             Events = events.Select(e => BuildEvent(e, details)).ToList(),
             Bests = BuildBests(details, meetCounts),
             SeasonName = season?.SeasonName,
             SeasonMeets = season == null ? [] : BuildMeets(season, details)
+        };
+    }
+
+    /// <summary>Personal records, counted from 2020-21 on. Marks for an older career, where they can't be counted.</summary>
+    private static AthleteHeroStatViewModel CareerCount(AthleteDetailsViewModel details)
+    {
+        var old = details.Seasons.Count(s => AthleteWrapCalculator.IsPartial(s.SeasonName));
+        var marks = old > 0 && old == details.Seasons.Count;
+        var n = marks ? details.Seasons.SelectMany(s => s.EventGroups).Sum(g => g.Performances.Count(p => p.HasMark)) : details.TotalPRs;
+        return new AthleteHeroStatViewModel
+        {
+            Value = n.ToString(CultureInfo.InvariantCulture),
+            Label = marks ? (n == 1 ? "mark on file" : "marks on file") : (n == 1 ? "personal record" : "personal records") + (old > 0 ? " since 2020–21" : "")
         };
     }
 
@@ -191,7 +200,8 @@ public static class AthletePageBuilder
             Detail = teammates.Count > 0 ? $"With {JoinNames(teammates)}{(achievement ? $", {date}" : "")}" : DateAndMeet(r.Date, r.MeetName),
             Mark = Primes(r.Performance),
             Note = note,
-            NoteIsAchievement = achievement
+            NoteIsAchievement = achievement,
+            IsSchoolRecord = r.IsSchoolRecord
         };
     }
 
