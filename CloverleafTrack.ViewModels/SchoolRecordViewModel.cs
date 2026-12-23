@@ -9,6 +9,8 @@ public class SchoolRecordViewModel
     public string RecordHolderFirstName { get; set; } = string.Empty;
     public string RecordHolderLastName { get; set; } = string.Empty;
     public string RecordHolder => $"{RecordHolderFirstName} {RecordHolderLastName}";
+    /// <summary>False for relay records, which have no single athlete: don't render a holder or a roster link.</summary>
+    public bool HasRecordHolder => !string.IsNullOrWhiteSpace(RecordHolder);
     public string RecordHolderSlug
     {
         get

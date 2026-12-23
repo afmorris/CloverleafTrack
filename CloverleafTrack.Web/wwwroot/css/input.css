@@ -206,7 +206,7 @@ details[open] .details-arrow {
 /* Mark cell percentile tint (issue #21; reused site-wide — was previously duplicated as a
    page-local <style> block on Leaderboard/Details.cshtml, now shared). Inline style carries the
    actual color per row; forced-colors/high-contrast mode strips the tint but leaves the numeral
-   (and its inline ink color, which forced-colors also overrides via its own UA stylesheet) legible. */
+   legible. */
 @media (forced-colors: active) {
     .pct-tint-td { background-color: Canvas !important; box-shadow: none !important; }
 }

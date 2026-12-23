@@ -89,10 +89,11 @@
                                         @GetGenderIcon(record.Gender)
                                     </div>
                                     <div class="flex-1">
-                                        <div class="text-gray-900 dark:text-white font-medium">@record.EventName - 
-                                        <a class="underline" asp-controller="Roster" asp-action="Details" asp-route-slug="@record.RecordHolderSlug">
-                                            @record.RecordHolder
-                                        </a>
+                                        <div class="text-gray-900 dark:text-white font-medium">@record.EventName
+                                        @if (record.HasRecordHolder)
+                                        {
+                                            <text>- <a class="underline" asp-controller="Roster" asp-action="Details" asp-route-slug="@record.RecordHolderSlug">@record.RecordHolder</a></text>
+                                        }
                                         </div>
                                         <div class="text-sm text-gray-600 dark:text-gray-400">@record.Performance</div>
                                     </div>
@@ -117,10 +118,11 @@
                                         @GetGenderIcon(record.Gender)
                                     </div>
                                     <div class="flex-1">
-                                        <div class="text-gray-900 dark:text-white font-medium">@record.EventName - 
-                                        <a class="underline" asp-controller="Roster" asp-action="Details" asp-route-slug="@record.RecordHolderSlug">
-                                            @record.RecordHolder
-                                        </a>
+                                        <div class="text-gray-900 dark:text-white font-medium">@record.EventName
+                                        @if (record.HasRecordHolder)
+                                        {
+                                            <text>- <a class="underline" asp-controller="Roster" asp-action="Details" asp-route-slug="@record.RecordHolderSlug">@record.RecordHolder</a></text>
+                                        }
                                         </div>
                                         <div class="text-sm text-gray-600 dark:text-gray-400">@record.Performance</div>
                                     </div>
