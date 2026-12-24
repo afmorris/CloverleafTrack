@@ -45,7 +45,7 @@ public static class MeetPageBuilder
             PersonalRecords = PersonalRecords(meet, all),
             Marks = all.Count(e => e.Result.HasMark),
             WhenAndWhere = unknown ? null : WhenAndWhere(meet),
-            ResultsHost = Uri.TryCreate(meet.OfficialResultsUrl, UriKind.Absolute, out var url) ? url.Host.Replace("www.", "") : null,
+            OfficialLinkText = OfficialLinkText(meet, today),
             // Pointless for a single result, and marks from a meet that isn’t on file may not share a day.
             Best = unknown || all.Count < 2 ? [] : Best(all),
             SeriesNote = SeriesNote(all),
@@ -72,6 +72,11 @@ public static class MeetPageBuilder
     /// <summary>Older seasons only have scoring results, so most marks would count as a PR. The share cards leave those counts out too.</summary>
     private static int PersonalRecords(MeetDetailsViewModel meet, List<Entry> all) =>
         MeetScoreCalculator.IsCompleteEra(meet.Date) ? all.Count(e => e.Result.IsPersonalBest) : 0;
+
+    /// <summary>Until the day of the meet the linked page has no results, only the meet's details.</summary>
+    private static string? OfficialLinkText(MeetDetailsViewModel meet, DateTime today) =>
+        !Uri.TryCreate(meet.OfficialResultsUrl, UriKind.Absolute, out var url) ? null
+        : $"{(meet.Date.Date > today.Date ? "Meet page" : "Official results")} on {url.Host.Replace("www.", "")}";
 
     private static string Lede(MeetDetailsViewModel meet, List<Entry> all, bool unknown, DateTime today)
     {

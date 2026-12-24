@@ -42,7 +42,7 @@
     <p class="ct-lede">@Model.Lede</p>
     <p class="ct-where">@Model.WhenAndWhere
         @if (Model.Teams.Count > 0 && (Model.Best.Count > 0 || meet.SummaryHtml != null)) { <a class="ct-link" href="#results">Go to results</a> }
-        @if (meet.OfficialResultsUrl != null) { <a class="ct-link" href="@meet.OfficialResultsUrl" target="_blank" rel="noopener noreferrer">Official results on @Model.ResultsHost</a> }
+        @if (meet.OfficialResultsUrl != null) { <a class="ct-link" href="@meet.OfficialResultsUrl" target="_blank" rel="noopener noreferrer">@Model.OfficialLinkText</a> }
     </p>
 </header>
 
