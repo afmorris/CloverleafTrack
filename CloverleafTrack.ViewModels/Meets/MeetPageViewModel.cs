@@ -12,7 +12,8 @@ public class MeetPageViewModel
     public string? WhenAndWhere { get; set; }
 
     /// <summary>"athletic.net", for the official results link.</summary>
-    public string? ResultsHost { get; set; }
+    /// <summary>Text for the link to the meet's page on another site; null when there is no link.</summary>
+    public string? OfficialLinkText { get; set; }
 
     /// <summary>Records since broken count too.</summary>
     public int SchoolRecords { get; set; }

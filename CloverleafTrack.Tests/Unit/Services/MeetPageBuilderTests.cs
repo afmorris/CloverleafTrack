@@ -74,6 +74,25 @@ public class MeetPageBuilderTests
         MeetPageBuilder.Build(meet, Today).Lede.Should().Be("1 result on file.");
     }
 
+    [Theory]
+    [InlineData(2026, "https://www.athletic.net/TrackAndField/meet/637822", "Official results on athletic.net")]
+    [InlineData(2027, "https://www.athletic.net/TrackAndField/meet/677230", "Meet page on athletic.net")]
+    [InlineData(2027, null, null)]
+    public void TheOfficialLink_OnlyPromisesResultsOnceTheMeetHasHappened(int year, string? url, string? text)
+    {
+        var meet = Meet(year: year);
+        meet.OfficialResultsUrl = url;
+        MeetPageBuilder.Build(meet, Today).OfficialLinkText.Should().Be(text);
+    }
+
+    [Fact]
+    public void TheOfficialLink_SaysResultsFromTheDayOfTheMeet()
+    {
+        var meet = Meet();
+        meet.OfficialResultsUrl = "https://oh.milesplit.com/meets/698212";
+        MeetPageBuilder.Build(meet, meet.Date.Date).OfficialLinkText.Should().Be("Official results on oh.milesplit.com");
+    }
+
     [Fact]
     public void WithoutResults_ItSaysWhy()
     {
