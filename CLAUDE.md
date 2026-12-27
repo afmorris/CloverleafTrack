@@ -582,7 +582,7 @@ A 0-100 quality score per meet, **computed on read** (no stored column) by the p
 
 `/Admin/DataQuality` (`DataQualityReportBuilder`, pure and tested; one query in `DataQualityRepository`). Worked out each time it is opened. It checks: results after June 30 of the class year, relays more than 25% outside the middle half of their event's marks (events with 8 or more), the wrong gender for the event, the same result twice, a better mark with a worse place, and approved recaps with `SummaryFactCheck` problems.
 
-- **It never fixes anything, and a finding may be right.** 4x400M relays between 7:00 and 8:30 are the fun "4x4" relays at duals: real, and never listed.
+- **It never fixes anything, and a finding may be right.** 4x400M relays between 7:00 and 8:30 are the fun "4x4" relays at duals: real, never listed, and they count as personal records like any other mark (Tony, December 27, 2026).
 - Places come from the final, so a finalist is compared by the time in the final (`PerformanceRounds`), not a faster prelim. A finalist and someone with no final on file are not compared.
 
 ---
