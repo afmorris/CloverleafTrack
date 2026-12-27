@@ -19,7 +19,7 @@ UNION ALL SELECT r.PerformanceId, pa.AthleteId FROM #R r INNER JOIN PerformanceA
 
 -- B2. 2024 New London Dual, 4x400M relays of 7:17 to 8:03. These can't be 4x800Ms: the girls' 7:17 would beat the women's world record (7:50.17), and the
 -- meet has its own 4x800M rows (girls 11:15.70, boys 9:33.30). Tony said on 2026-10-17 that times near 8:00 are real, from the fun "4x4" relays
--- at this meet. So nothing is moved here. The open question is whether they should count as personal records.
+-- at this meet. So nothing is moved here, and they count as personal records like any other mark (Tony, 2026-12-27).
 SELECT 'B2' AS Item, PerformanceId, EventKey, Mark, Who, Places FROM #R WHERE Meet = N'2024 New London Dual' AND MeetDate = '2024-04-29' AND (EventName LIKE '4x400M%' OR EventName LIKE '4x800M%') ORDER BY EventKey, Mark;
 
 -- B5. Athletes with a result after June 30 of their class year. No class year is changed; confirm each.

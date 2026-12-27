@@ -10,6 +10,7 @@
 --   B4  2025 Nikki Reynolds, boys 4x200M 1:53.79 (113.79; Myers, Smith, Kilgore, Kovach): deleted. It is the girls time; the boys ran 1:38.48, which stays.
 --       2025 Ravenna-Streetsboro, boys 4x100M 52.13 (Neill, Jordan, Pamer, Davis): deleted. It is the girls time; the boys ran 48.56, which stays.
 --   B7  Vince Beebe (class of 2000) 400M 49.93: was at the 2010 State meet (2010-06-04), moves to the 2000 State meet (2000-06-03).
+--       Confirmed: 11th in the preliminaries on 2000-06-02 (oh.milesplit.com/meets/191285/results/344597/raw). He is not in OHSAA's 2010 results.
 --       He ran 49.66 at the 2000 Regional a week earlier. No result sheet for either State meet is saved here, so check this one.
 --   B9  Brooklynn Crist, standing copies of seated results, deleted; the seated rows stay:
 --       2019 Cowen Redbird 100M 21.18, 400M 1:20.52 (80.52), 800M 2:56.71 (176.71), shot put 15-00.00 (180); 2019 PTC shot put 13-01.00 (157).
