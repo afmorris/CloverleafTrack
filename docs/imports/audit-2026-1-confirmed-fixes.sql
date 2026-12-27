@@ -11,7 +11,7 @@
 --       2025 Ravenna-Streetsboro, boys 4x100M 52.13 (Neill, Jordan, Pamer, Davis): deleted. It is the girls time; the boys ran 48.56, which stays.
 --   B7  Vince Beebe (class of 2000) 400M 49.93: was at the 2010 State meet (2010-06-04), moves to the 2000 State meet (2000-06-03).
 --       Confirmed: 11th in the preliminaries on 2000-06-02 (oh.milesplit.com/meets/191285/results/344597/raw). He is not in OHSAA's 2010 results.
---       He ran 49.66 at the 2000 Regional a week earlier.
+--       He ran 49.66 at the 2000 Regional a week earlier. He gets no place, because 11th was in the preliminaries (Tony); any place on the row is deleted.
 --   B9  Brooklynn Crist, standing copies of seated results, deleted; the seated rows stay:
 --       2019 Cowen Redbird 100M 21.18, 400M 1:20.52 (80.52), 800M 2:56.71 (176.71), shot put 15-00.00 (180); 2019 PTC shot put 13-01.00 (157).
 --       Bridgette Donahue, 2019 Ravenna-Streetsboro 100M 1:05.40 (65.4; places 1 and 1) and shot put 7-00.00 (84; places 16 and 18): moved to the
@@ -93,8 +93,7 @@ BEGIN
     FROM Performances p INNER JOIN #Fix f ON f.Id = p.Id WHERE f.Change <> 'delete';
     UPDATE me SET EventId = COALESCE(f.NewEventId, me.EventId), MeetId = COALESCE(f.NewMeetId, me.MeetId)
     FROM MeetEntries me INNER JOIN #Fix f ON f.Id = me.PerformanceId WHERE f.Change <> 'delete';
-    UPDATE mp SET MeetId = f.NewMeetId FROM MeetPlacings mp INNER JOIN #Fix f ON f.Id = mp.PerformanceId WHERE f.NewMeetId IS NOT NULL;
-    DELETE mp FROM MeetPlacings mp INNER JOIN #Fix f ON f.Id = mp.PerformanceId WHERE f.Change = 'delete' OR f.Item = 'B9';
+    DELETE mp FROM MeetPlacings mp INNER JOIN #Fix f ON f.Id = mp.PerformanceId WHERE f.Change = 'delete' OR f.Item IN ('B7', 'B9');
     DELETE mea FROM MeetEntryAthletes mea INNER JOIN MeetEntries me ON me.Id = mea.MeetEntryId INNER JOIN #Fix f ON f.Id = me.PerformanceId WHERE f.Change = 'delete';
     DELETE me FROM MeetEntries me INNER JOIN #Fix f ON f.Id = me.PerformanceId WHERE f.Change = 'delete';
     DELETE pa FROM PerformanceAthletes pa INNER JOIN #Fix f ON f.Id = pa.PerformanceId WHERE f.Change = 'delete';
