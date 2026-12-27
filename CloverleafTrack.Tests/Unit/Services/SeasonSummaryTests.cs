@@ -25,7 +25,7 @@ public class SeasonSummaryTests
                 Mark = "10.89", MeetName = "MAC Championships", MeetSlug = "mac", Date = new DateTime(2026, 5, 9), TimesBroken = 2, StillRecord = true
             }
         },
-        Standouts = { new WrapStandout { Athlete = new WrapPerson { Name = "Ann Lee", Slug = "ann-lee" }, EventLabel = "Shot Put", Mark = "40' 2\"", AllTimeRank = 14, MeetName = "Meet A", Date = new DateTime(2026, 4, 8) } }
+        Standouts = { new WrapStandout { Athlete = new WrapPerson { Name = "Ann Lee", Slug = "ann-lee" }, EventLabel = "Shot Put", Mark = "40-02.00", AllTimeRank = 14, MeetName = "Meet A", Date = new DateTime(2026, 4, 8) } }
     };
 
     [Fact]
@@ -34,7 +34,7 @@ public class SeasonSummaryTests
         var json = SeasonSummaryPrompt.BuildFactSheet(Wrap());
 
         json.Should().Contain("\"season\":\"2025-2026\"").And.Contain("\"personalRecords\":120").And.Contain("\"athlete\":\"Ann Lee\"");
-        json.Should().Contain("\"mark\":\"10.89\"").And.Contain("\"holders\":[\"Sam Runner\"]").And.Contain("first-ever mark");
+        json.Should().Contain("\"mark\":\"0-10.89").And.Contain("\"holders\":[\"Sam Runner\"]").And.Contain("first-ever mark");
         json.Should().NotContain("sam-runner").And.NotContain("Existing text");
     }
 

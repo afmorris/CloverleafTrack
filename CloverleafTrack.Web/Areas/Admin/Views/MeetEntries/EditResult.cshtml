@@ -52,9 +52,9 @@
         {
             <div class="form-group">
                 <label asp-for="DistanceInput">Distance</label>
-                <input asp-for="DistanceInput" placeholder="e.g., 42' 6.5&quot; or 42-06.5" autocomplete="off" />
+                <input asp-for="DistanceInput" placeholder="e.g., 42-06.5" autocomplete="off" />
                 <span asp-validation-for="DistanceInput" class="text-danger"></span>
-                <p class="hint">Formats: 42'6.5" or 42-06.5 or total inches (510.5)</p>
+                <p class="hint">Formats: 42-06.5 or 42'6.5" or total inches (510.5)</p>
             </div>
         }
         else

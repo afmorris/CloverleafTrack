@@ -65,7 +65,7 @@ public class AthleteService(
                             .FirstOrDefault();
 
                         return best != null
-                            ? FormatDistance(best.Performance.DistanceInches!.Value)
+                            ? PageText.Distance(best.Performance.DistanceInches!.Value)
                             : "N/A";
                     }
                     else
@@ -188,7 +188,7 @@ public class AthleteService(
                             .FirstOrDefault();
 
                         return bestDistance != null
-                            ? FormatDistance(bestDistance.Performance.DistanceInches!.Value)
+                            ? PageText.Distance(bestDistance.Performance.DistanceInches!.Value)
                             : "N/A";
                     }
 
@@ -280,7 +280,7 @@ public class AthleteService(
         var summary = await summaryRepository.GetForAthleteAsync(details.AthleteId);
         if (summary is { Status: SummaryStatus.Approved })
         {
-            details.SummaryText = summary.SummaryText;
+            details.SummaryText = PageText.StandardDistances(summary.SummaryText);
             details.SummaryHtml = summaryLinker == null ? null
                 : await summaryLinker.LinkifyAsync(details, summary.SummaryText, "ct-link");
         }
@@ -681,7 +681,7 @@ public class AthleteService(
         _ => className
     };
 
-    /// <summary>Formats an unsigned magnitude delta with an explicit sign — "+2' 6.25&quot;"/"-0.43s" for an improvement, "2' 6.25&quot;"/"0.43s" (no sign) for a gap-to-record.</summary>
+    /// <summary>Formats an unsigned magnitude delta with an explicit sign — "+2-06.25"/"-0.43s" for an improvement, "2-06.25"/"0.43s" (no sign) for a gap-to-record.</summary>
     private static string FormatDelta(double delta, bool isField, bool improvement)
     {
         // Improvement is signed by the direction of the mark on the number line: a longer jump is "+", a faster (smaller) time is "-".
@@ -689,9 +689,7 @@ public class AthleteService(
         var sign = !improvement ? "" : isField ? "+" : "-";
         if (isField)
         {
-            var feet = (int)(delta / 12);
-            var inches = delta % 12;
-            return feet > 0 ? $"{sign}{feet}' {inches:0.##}\"" : $"{sign}{inches:0.##}\"";
+            return $"{sign}{PageText.Distance(delta)}";
         }
 
         var ts = TimeSpan.FromSeconds(delta);
@@ -706,7 +704,7 @@ public class AthleteService(
         }
         else if (distanceInches.HasValue)
         {
-            return FormatDistance(distanceInches.Value);
+            return PageText.Distance(distanceInches.Value);
         }
         else
         {
@@ -789,13 +787,6 @@ public class AthleteService(
         EventType.ThrowsRelay  => true,
         _                      => false  // Running and RunningRelay use time
     };
-
-    private string FormatDistance(double inches)
-    {
-        var feet = Math.Floor(inches / 12);
-        var remaining = inches % 12;
-        return $"{feet:0}' {remaining:0.##}\"";
-    }
 
     private string FormatTime(double seconds)
     {

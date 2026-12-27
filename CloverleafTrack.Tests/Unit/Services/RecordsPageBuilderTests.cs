@@ -88,7 +88,7 @@ public class RecordsPageBuilderTests
 
         page.Groups.Select(g => g.List.Title).Should().Equal("Sprints", "Relays", "Throws");
         Rows(page, "boys", "outdoor", "sprints").Select(r => r.Name).Should().Equal("100M", "200M");
-        Rows(page, "boys", "outdoor", "throws").Single().Mark.Should().Be("41′ 8″");
+        Rows(page, "boys", "outdoor", "throws").Single().Mark.Should().Be("41-08.00");
     }
 
     [Fact]

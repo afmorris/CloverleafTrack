@@ -194,7 +194,7 @@ public static class MeetPageBuilder
         People = People(e),
         Event = eventName,
         EventHref = EventHref(e.Event.EventKey),
-        Mark = e.Result.HasMark ? Primes(e.Result.Performance) : e.Result.ResultStatus switch
+        Mark = e.Result.HasMark ? e.Result.Performance : e.Result.ResultStatus switch
         {
             ResultStatus.NoMark => "No mark",
             ResultStatus.NoHeight => "No height",

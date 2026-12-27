@@ -17,7 +17,7 @@ namespace CloverleafTrack.Services;
 public static class MeetSummaryPrompt
 {
     /// <summary>Bump when the system prompt or fact-sheet shape changes so every summary is treated as stale.</summary>
-    public const string Version = "5";
+    public const string Version = "6";
 
     public const string SystemPrompt = """
         You write short recaps of high school track & field meets for the Cloverleaf track & field results website.

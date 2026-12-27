@@ -56,7 +56,7 @@
         @if (row.SummaryId.HasValue)
         {
             <partial name="_SummaryProblems" model="row.Problems" />
-            <div class="summary @(approved ? "approved" : "")">@row.SummaryText</div>
+            <div class="summary @(approved ? "approved" : "")">@CloverleafTrack.Services.PageText.StandardDistances(row.SummaryText)</div>
             <div class="actions">
                 <form asp-action="Approve" method="post">
                     <input type="hidden" name="id" value="@row.SummaryId" /><input type="hidden" name="approved" value="@(approved ? "false" : "true")" />

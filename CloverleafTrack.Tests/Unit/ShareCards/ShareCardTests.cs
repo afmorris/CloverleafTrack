@@ -35,7 +35,7 @@ public class ShareCardTests
         // Longest plausible text everywhere, plus an unbreakable word: must clamp, never spill onto a second page.
         new ShareCard(new string('K', 80), string.Join(" ", Enumerable.Repeat("Invitational", 20)), string.Join(" ", Enumerable.Repeat("Stadium", 40)),
             string.Join(" ", Enumerable.Repeat("Label", 40)), new string('9', 60), string.Join(" / ", Enumerable.Repeat("Bartholomew Featherstonehaugh", 8))),
-        new ShareCard("Athlete", "Wolfeschlegelsteinha", "x", "x", "152' 3.25\"", "x"),
+        new ShareCard("Athlete", "Wolfeschlegelsteinha", "x", "x", "152-03.25", "x"),
         new ShareCard("Athlete", new string('W', 200), "x", "x", "x", "x")
     };
 

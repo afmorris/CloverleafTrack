@@ -160,7 +160,7 @@ public class MeetServiceTests
 
         var all = result!.BoysEvents.SelectMany(g => g.Performances).ToList();
         all.Should().OnlyContain(p => p.IsPersonalBest);
-        all.Select(p => p.PreviousBest).Should().BeEquivalentTo(new string?[] { "11.90", "15' 10\"", null });
+        all.Select(p => p.PreviousBest).Should().BeEquivalentTo(new string?[] { "11.90", "15-10.00", null });
     }
 
     [Fact]

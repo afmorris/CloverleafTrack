@@ -65,10 +65,10 @@ public class AthleteWrapPageBuilderTests
     [Fact]
     public void FieldGains_AreLengths()
     {
-        var page = Build(Winter, [Record(1, "Long Jump", "18' 0\"", 4)], Season("2025-2026", G(1, "Long Jump", true, P("15' 0\"", 180, "2026-04-01", pr: true), P("18' 0\"", 216, "2026-05-01", pr: true))));
+        var page = Build(Winter, [Record(1, "Long Jump", "18-00.00", 4)], Season("2025-2026", G(1, "Long Jump", true, P("15-00.00", 180, "2026-04-01", pr: true), P("18-00.00", 216, "2026-05-01", pr: true))));
 
-        page.Lede.Should().Be("A mark in the all-time top 10, 3′ 0″ added in the long jump, and two personal records in one season.");
-        page.Improvements.Single().Achievement.Should().Be("+3′ 0″");
+        page.Lede.Should().Be("A mark in the all-time top 10, 3-00.00 added in the long jump, and two personal records in one season.");
+        page.Improvements.Single().Achievement.Should().Be("+3-00.00");
         page.Bests.Single().Rows.Single().Achievement.Should().Be("4th all-time");
     }
 
@@ -126,10 +126,10 @@ public class AthleteWrapPageBuilderTests
     [Fact]
     public void AGainInsideOneSeason_IsNotSpreadOverTheCareer()
     {
-        var gain = Season("2025-2026", G(1, "Discus", true, P("50' 0\"", 600, "2026-04-01", pr: true), P("74' 8\"", 896, "2026-05-20", pr: true)));
-        var other = Season("2024-2025", G(2, "Shot Put", true, P("20' 0\"", 240, "2025-04-01")));
+        var gain = Season("2025-2026", G(1, "Discus", true, P("50-00.00", 600, "2026-04-01", pr: true), P("74-08.00", 896, "2026-05-20", pr: true)));
+        var other = Season("2024-2025", G(2, "Shot Put", true, P("20-00.00", 240, "2025-04-01")));
 
-        Build(Winter, [], gain, other).Lede.Should().StartWith("24′ 8″ added in the discus in one season");
+        Build(Winter, [], gain, other).Lede.Should().StartWith("24-08.00 added in the discus in one season");
     }
 
     [Fact]

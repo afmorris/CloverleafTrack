@@ -80,7 +80,7 @@ public static class RecordsPageBuilder
             Href = EventHref(record.EventKey),
             Name = EventName(record),
             Detail = Holder(record),
-            Mark = record.TimeSeconds.HasValue ? Time(record.TimeSeconds.Value) : Inches(record.DistanceInches!.Value),
+            Mark = record.TimeSeconds.HasValue ? Time(record.TimeSeconds.Value) : Distance(record.DistanceInches!.Value),
             Note = isNew ? $"New in {record.MeetDate.Year}" : $"{record.MeetDate.Year}",
             NoteIsAchievement = isNew
         };

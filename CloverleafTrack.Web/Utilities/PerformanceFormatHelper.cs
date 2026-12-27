@@ -1,3 +1,4 @@
+using CloverleafTrack.Services;
 using System.Text.RegularExpressions;
 
 namespace CloverleafTrack.Web.Utilities;
@@ -103,12 +104,7 @@ public static class PerformanceFormatHelper
     /// <summary>
     /// Format inches to display string (feet and inches)
     /// </summary>
-    public static string FormatDistance(double inches)
-    {
-        var feet = Math.Floor(inches / 12);
-        var remaining = inches % 12;
-        return $"{feet:0}' {remaining:0.##}\"";
-    }
+    public static string FormatDistance(double inches) => PageText.Distance(inches);
     
     /// <summary>
     /// Format performance based on whether it's time or distance
@@ -152,15 +148,11 @@ public static class PerformanceFormatHelper
             var diff = currentDistance.Value - previousDistance.Value;
             if (diff > 0)
             {
-                var feet = Math.Floor(Math.Abs(diff) / 12);
-                var inches = Math.Abs(diff) % 12;
-                return $"+{feet:0}' {inches:0.##}\" farther";
+                return $"+{FormatDistance(Math.Abs(diff))} farther";
             }
             else
             {
-                var feet = Math.Floor(Math.Abs(diff) / 12);
-                var inches = Math.Abs(diff) % 12;
-                return $"-{feet:0}' {inches:0.##}\" shorter";
+                return $"-{FormatDistance(Math.Abs(diff))} shorter";
             }
         }
         

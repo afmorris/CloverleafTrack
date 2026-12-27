@@ -127,16 +127,14 @@ public static class AthleteWrapCalculator
 
     /// <summary>
     /// Change in the mark itself, signed by direction: a faster time is "-3.40s" (the time went down), a longer throw or jump is
-    /// "+2' 1"". The career chart's own "improvement" string is unsigned in meaning ("+3.40s" = 3.40s faster) and reads as a slower
+    /// "+2-01.00". The career chart's own "improvement" string is unsigned in meaning ("+3.40s" = 3.40s faster) and reads as a slower
     /// time on a wrap, so it is not reused. BRAIN.md [C128].
     /// </summary>
     public static string FormatChange(double gain, bool isField)
     {
         if (isField)
         {
-            var feet = (int)(gain / 12);
-            var inches = gain % 12;
-            return feet > 0 ? $"+{feet}' {inches:0.##}\"" : $"+{inches:0.##}\"";
+            return $"+{PageText.Distance(gain)}";
         }
 
         var ts = TimeSpan.FromSeconds(gain);

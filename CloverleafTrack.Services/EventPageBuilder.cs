@@ -280,7 +280,7 @@ public static partial class EventPageBuilder
                 Total = relay.Mark,
                 IsRecord = ReferenceEquals(relay, record),
                 Width = relay.Value / record.Value * 100,
-                Legs = legs.Select(l => new RelayLegViewModel(l.Name, Inches(l.Inches!.Value), l.Inches!.Value)).ToList()
+                Legs = legs.Select(l => new RelayLegViewModel(l.Name, Distance(l.Inches!.Value), l.Inches!.Value)).ToList()
             };
         }
 
@@ -327,7 +327,7 @@ public static partial class EventPageBuilder
 
     private static string Slug(string text) => new SlugHelper().GenerateSlug(text);
 
-    private static string FormatMark(double? seconds, double? inches) => seconds.HasValue ? Time(seconds.Value) : Inches(inches ?? 0);
+    private static string FormatMark(double? seconds, double? inches) => seconds.HasValue ? Time(seconds.Value) : Distance(inches ?? 0);
 
     [GeneratedRegex(@"^\d-Person (.+) Relay$", RegexOptions.IgnoreCase)]
     private static partial Regex MultiPerson();
@@ -346,11 +346,11 @@ public static partial class EventPageBuilder
 
         public bool IsBetter(double a, double b) => IsField ? a > b : a < b;
 
-        /// <summary>"6.28 seconds" in a race, "10.5″" in a field event.</summary>
+        /// <summary>"6.28 seconds" in a race, "0-10.50" in a field event.</summary>
         public string Gap(Entry a, Entry b)
         {
             var gap = Math.Abs(a.Value - b.Value);
-            return !IsField ? TimeGap(gap) : gap >= 12 ? Inches(gap) : ShortInches(gap);
+            return !IsField ? TimeGap(gap) : Distance(gap);
         }
 
         /// <summary>Some graduates are still flagged active, so the graduation year has to agree.</summary>
@@ -364,7 +364,7 @@ public static partial class EventPageBuilder
             Dto = dto;
             Members = members;
             Value = (isField ? dto.DistanceInches : dto.TimeSeconds)!.Value;
-            Mark = isField ? Inches(Value) : Time(Value);
+            Mark = isField ? Distance(Value) : Time(Value);
             var relay = dto.AthleteId is null;
             FullNames = relay
                 ? members.Count > 0 ? members.Select(m => $"{m.FirstName} {m.LastName}").ToList() : ["Names not on file"]

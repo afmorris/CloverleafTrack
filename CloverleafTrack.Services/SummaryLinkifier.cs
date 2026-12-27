@@ -30,6 +30,7 @@ public static class SummaryLinkifier
     {
         var classAttr = string.IsNullOrEmpty(linkClass) ? string.Empty : $" class=\"{WebUtility.HtmlEncode(linkClass)}\"";
         if (string.IsNullOrEmpty(text)) return string.Empty;
+        text = PageText.StandardDistances(text);
 
         // Phrase -> athlete. Full names always; a bare surname only when it identifies exactly one athlete in the meet.
         var athleteByPhrase = new Dictionary<string, LinkableAthlete>(StringComparer.Ordinal);

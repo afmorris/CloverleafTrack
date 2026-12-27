@@ -71,7 +71,7 @@ public class AthleteServiceTests
         var result = await service.GetActiveAthletesGroupedByEventCategoryAsync(2024);
 
         var athlete = result[EventCategory.Throws].First();
-        athlete.EventsInCategory.First().PersonalRecord.Should().Be("42' 6\"");
+        athlete.EventsInCategory.First().PersonalRecord.Should().Be("42-06.00");
     }
 
     [Fact]
@@ -415,13 +415,13 @@ public class AthleteServiceTests
         var result = await service.GetAthleteDetailsAsync("jane-doe", 2024);
 
         result!.PersonalRecords.Should().HaveCount(1);
-        result.PersonalRecords.Single().Performance.Should().Be("75' 0\"");
+        result.PersonalRecords.Single().Performance.Should().Be("75-00.00");
         var season = result.Seasons.Single();
         season.PRCount.Should().Be(1);
         var discus = season.EventGroups.Single(g => g.EventName == "Discus");
         discus.IsFieldEvent.Should().BeTrue();
-        discus.PersonalRecordPerformance.Should().Be("75' 0\"", "the season best ignores the no-mark row");
-        discus.Performances.Select(p => p.Performance).Should().Contain(new[] { "75' 0\"", "NM" });
+        discus.PersonalRecordPerformance.Should().Be("75-00.00", "the season best ignores the no-mark row");
+        discus.Performances.Select(p => p.Performance).Should().Contain(new[] { "75-00.00", "NM" });
         discus.Performances.Single(p => p.ResultStatus == ResultStatus.NoMark).RawValue.Should().BeNull();
         var dash = season.EventGroups.Single(g => g.EventName == "100m");
         dash.IsFieldEvent.Should().BeFalse();

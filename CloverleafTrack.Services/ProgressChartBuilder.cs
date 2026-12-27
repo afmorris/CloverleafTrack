@@ -62,7 +62,7 @@ public static class ProgressChartBuilder
         {
             var y = Y(median.Value);
             chart.MedianY = y;
-            chart.MedianLabel = "School median, " + (isField ? PageText.Primes(FormatInches(median.Value)) : FormatTime(median.Value));
+            chart.MedianLabel = "School median, " + (isField ? PageText.Distance(median.Value) : FormatTime(median.Value));
             // The label sits under its line at whichever end has the dots farther away from it.
             var labelWidth = chart.MedianLabel.Length * CharWidth;
             double Clearance(Func<ProgressPointViewModel, bool> near) =>
@@ -89,11 +89,7 @@ public static class ProgressChartBuilder
 
     internal static string TickLabel(double value, bool isField)
     {
-        if (isField)
-        {
-            var inches = (int)Math.Round(value);
-            return inches % 12 == 0 ? $"{inches / 12}′" : $"{inches / 12}′ {inches % 12}″";
-        }
+        if (isField) return PageText.Distance(value)[..^3]; // Ticks are whole inches, and the margin is narrow: "14-06".
 
         // Whole seconds drop the hundredths, so "10:05" fits the margin.
         var text = FormatTime(value);
@@ -128,12 +124,6 @@ public static class ProgressChartBuilder
         "Senior" => "Sr",
         _ => label
     };
-
-    private static string FormatInches(double inches)
-    {
-        var rounded = Math.Round(inches, 2);
-        return string.Create(CultureInfo.InvariantCulture, $"{Math.Floor(rounded / 12):0}' {rounded % 12:0.##}\"");
-    }
 
     private static string FormatTime(double seconds)
     {

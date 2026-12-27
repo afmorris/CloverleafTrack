@@ -108,13 +108,13 @@ public class SeasonWrapPageBuilderTests
     {
         WrapSchoolRecord Record(string name, bool relay, int broken, bool still, params string[] who) => new()
         {
-            EventName = name, EventKey = "BOYS_X", IsRelay = relay, Gender = Gender.Male, Environment = Environment.Indoor, Mark = "5' 8\"", TimesBroken = broken, StillRecord = still,
+            EventName = name, EventKey = "BOYS_X", IsRelay = relay, Gender = Gender.Male, Environment = Environment.Indoor, Mark = "5-08.00", TimesBroken = broken, StillRecord = still,
             Holders = who.Select(w => new WrapPerson { Name = w, Slug = w.ToLowerInvariant().Replace(' ', '-') }).ToList()
         };
         var page = Build(Wrap(w => w.SchoolRecords = [Record("High Jump", false, 2, true, "Grady Pamer"), Record("4x200M Relay", true, 1, false, "A Neill", "B Pamer"), Record("4x400M Relay", true, 1, true)]));
 
         page.RecordsNote.Should().Be("One individual, two relays.");
-        page.IndividualRecords.Select(r => (r.Name, r.Detail, r.Mark, r.Href)).Should().Equal(("Grady Pamer", "Boys indoor high jump, broken twice", "5′ 8″", "/roster/grady-pamer"));
+        page.IndividualRecords.Select(r => (r.Name, r.Detail, r.Mark, r.Href)).Should().Equal(("Grady Pamer", "Boys indoor high jump, broken twice", "5-08.00", "/roster/grady-pamer"));
         page.RelayRecords.Select(r => (r.Name, r.Detail, r.Href)).Should().Equal(
             ("Neill, Pamer", "Boys indoor 4x200M relay, since broken", "/events/boys_x"), ("Names not on file", "Boys indoor 4x400M relay", "/events/boys_x"));
     }
@@ -122,11 +122,11 @@ public class SeasonWrapPageBuilderTests
     [Fact]
     public void Jumps_ReadLikeAClock_OrATape()
     {
-        WrapImprovement Jump(bool field, double difference) => new() { Athlete = new() { Name = "A B", Slug = "a-b" }, EventName = "Shot Put", Gender = Gender.Female, Environment = Environment.Outdoor, IsField = field, Difference = difference, Before = "8' 0\"", After = "11' 6\"" };
+        WrapImprovement Jump(bool field, double difference) => new() { Athlete = new() { Name = "A B", Slug = "a-b" }, EventName = "Shot Put", Gender = Gender.Female, Environment = Environment.Outdoor, IsField = field, Difference = difference, Before = "8-00.00", After = "11-06.00" };
         var page = Build(Wrap(w => w.Improvements = [Jump(true, 42), Jump(true, 6.5), Jump(false, 62.69)]));
 
-        page.Jumps[0].Detail.Should().Be("Girls shot put, 8′ 0″ to 11′ 6″");
-        page.Jumps.Select(j => j.Achievement).Should().Equal("+3′ 6″", "+6.5″", "1:02.69 faster");
+        page.Jumps[0].Detail.Should().Be("Girls shot put, 8-00.00 to 11-06.00");
+        page.Jumps.Select(j => j.Achievement).Should().Equal("+3-06.00", "+0-06.50", "1:02.69 faster");
     }
 
     [Fact]

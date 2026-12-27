@@ -88,19 +88,12 @@ public class LeaderboardService(
         }
         else if (distanceInches.HasValue)
         {
-            return FormatDistance(distanceInches.Value);
+            return PageText.Distance(distanceInches.Value);
         }
         else
         {
             return string.Empty;
         }
-    }
-
-    private static string FormatDistance(double inches)
-    {
-        var feet = Math.Floor(inches / 12);
-        var remaining = inches % 12;
-        return $"{feet:0}' {remaining:0.##}\"";
     }
 
     private static string FormatTime(double seconds)

@@ -42,8 +42,8 @@ public static class AthleteWrapPageBuilder
         {
             Href = EventHref(i.EventKey),
             Name = EventLabel(i.EventName, i.Environment, suffix: true),
-            Detail = $"{Primes(i.First)} to {Primes(i.Best)}",
-            Achievement = i.IsField ? $"+{Length(i.Gain)}" : $"{TimeGap(i.Gain)} faster"
+            Detail = $"{i.First} to {i.Best}",
+            Achievement = i.IsField ? $"+{Distance(i.Gain)}" : $"{TimeGap(i.Gain)} faster"
         }).ToList();
         page.Seasons = wrap.SeasonRows.Select(s => new HomeRowViewModel
         {
@@ -67,7 +67,7 @@ public static class AthleteWrapPageBuilder
         if (wrap.Improvements.FirstOrDefault() is { } jump)
         {
             var name = LowerFirst(EventLabel(jump.EventName, jump.Environment));
-            var gain = jump.IsField ? $"{Length(jump.Gain)} added in the {name}" : $"{TimeGap(jump.Gain)} taken off the {name}";
+            var gain = jump.IsField ? $"{Distance(jump.Gain)} added in the {name}" : $"{TimeGap(jump.Gain)} taken off the {name}";
             // The sentence ends with the length of the career. A gain that came faster than that has to say so itself.
             parts.Add(jump.Seasons == wrap.Seasons ? gain : $"{gain} in {Seasons(jump.Seasons)}");
             endsWithOwnSpan = jump.Seasons != wrap.Seasons;
@@ -101,8 +101,6 @@ public static class AthleteWrapPageBuilder
         Mark = best.Mark,
         Achievement = best.NoteIsAchievement ? best.Note : null
     };
-
-    private static string Length(double inches) => inches >= 12 ? Inches(inches) : ShortInches(inches);
 
     private static string Text(int n) => n.ToString("N0", CultureInfo.InvariantCulture);
 

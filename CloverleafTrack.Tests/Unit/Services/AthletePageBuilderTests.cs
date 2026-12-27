@@ -89,7 +89,7 @@ public class AthletePageBuilderTests
     [Fact]
     public void AttemptWithoutAMark_IsUnrecorded_NotAFoul()
     {
-        var perf = Perf(1512, "126' 0\"", Day1);
+        var perf = Perf(1512, "126-00.00", Day1);
         perf.AttemptSeries = new PerformanceAttemptSeriesViewModel
         {
             Attempts = [new() { IsPass = true }, new() { IsFoul = true }, new() { DistanceInches = 1512, IsBest = true }]
@@ -97,7 +97,7 @@ public class AthletePageBuilderTests
         var page = AthletePageBuilder.Build(Athlete(Group(1, "Discus", true, perf)));
 
         var series = page.SeasonMeets.Single().Marks.Single().Series;
-        series.Select(s => s.Text).Should().Equal("–", "Foul", "126′ 0″");
+        series.Select(s => s.Text).Should().Equal("–", "Foul", "126-00.00");
         series.Select(s => s.IsUnrecorded).Should().Equal(true, false, false);
         page.SeasonHasUnrecordedAttempts.Should().BeTrue();
     }
@@ -108,8 +108,8 @@ public class AthletePageBuilderTests
         var details = Athlete(
             Group(1, "100M", false, Perf(12.8, "12.80", Day1)),
             Group(2, "4x100M Relay", false, Perf(47, "47.00", Day1), Perf(46.4, "46.40", Day1.AddDays(3), "2026 Metro")),
-            Group(3, "Discus", true, Perf(1512, "126' 0\"", Day1)));
-        details.PersonalRecords = [Record(1, "100M", "12.80", percentile: 40), Record(2, "4x100M Relay", "46.40", relay: "Adam Gray|~|Josh Powers"), Record(3, "Discus", "126' 0\"", rank: 1)];
+            Group(3, "Discus", true, Perf(1512, "126-00.00", Day1)));
+        details.PersonalRecords = [Record(1, "100M", "12.80", percentile: 40), Record(2, "4x100M Relay", "46.40", relay: "Adam Gray|~|Josh Powers"), Record(3, "Discus", "126-00.00", rank: 1)];
 
         var page = AthletePageBuilder.Build(details);
 
@@ -121,7 +121,7 @@ public class AthletePageBuilderTests
     public void Bests_RunnerAndThrower_GetsAListForEach()
     {
         var details = Athlete();
-        details.PersonalRecords = [Record(1, "100M", "12.80"), Record(3, "Discus", "126' 0\"", percentile: 83), Record(4, "3-Person Discus Relay", "316' 9\"", relay: "Jacob Atkinson|~|Adam Gray|~|Ethan Martin")];
+        details.PersonalRecords = [Record(1, "100M", "12.80"), Record(3, "Discus", "126-00.00", percentile: 83), Record(4, "3-Person Discus Relay", "316-09.00", relay: "Jacob Atkinson|~|Adam Gray|~|Ethan Martin")];
 
         var bests = AthletePageBuilder.Build(details).Bests;
 

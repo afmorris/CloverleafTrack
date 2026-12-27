@@ -250,15 +250,15 @@ Covers `GetMeetDetailsAsync` and `GetMeetsIndexAsync`:
 
 **`FormatDistance(double)`** → `string`
 
-Canonical output format is always `"F' I\""` with a space after the apostrophe.
+Same as `PageText.Distance`: feet, a dash, then inches with two digits and two decimals.
 
 | Input (inches) | Result |
 |---|---|
-| `232.0` | `"19' 4\""` |
-| `232.5` | `"19' 4.5\""` |
-| `144.0` | `"12' 0\""` |
+| `232.0` | `"19-04.00"` |
+| `232.5` | `"19-04.50"` |
+| `144.0` | `"12-00.00"` |
 
-**Note on round-trips:** `ParseDistance` accepts compact input (`"19'4"`) but `FormatDistance` always outputs the canonical spaced form (`"19' 4\""`). These two formats are not identical — round-trip tests assert against the canonical formatted output, not the original input string.
+**Note on round-trips:** `ParseDistance` accepts compact input (`"19'4"`) but `FormatDistance` always outputs `"19-04.00"`. These two formats are not identical — round-trip tests assert against the canonical formatted output, not the original input string.
 
 **`FormatPerformance(double? timeSeconds, double? distanceInches)`** → `string`
 - Time present → `FormatTime(timeSeconds.Value)`
@@ -268,8 +268,8 @@ Canonical output format is always `"F' I\""` with a space after the apostrophe.
 **`FormatImprovement(double? newTime, double? prevTime, double? newDist, double? prevDist)`** → `string`
 - Time improved (new < prev): `"-0.50s faster"`
 - Time worsened (new > prev): `"+0.50s slower"`
-- Distance improved (new > prev): `"+1' 0\" farther"`
-- Distance worsened (new < prev): `"-1' 0\" shorter"`
+- Distance improved (new > prev): `"+1-00.00 farther"`
+- Distance worsened (new < prev): `"-1-00.00 shorter"`
 - All null: `""`
 
 ---

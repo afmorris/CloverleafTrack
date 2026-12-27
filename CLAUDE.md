@@ -557,6 +557,7 @@ A 0-100 quality score per meet, **computed on read** (no stored column) by the p
 - **Relay all-time places** come from `GetRelayRanksForMeetAsync` (best mark per set of athletes, as on the event page), because `Leaderboards` only holds rank 1 for relays.
 - "Best of the day" never cuts a school record. It is left out for a single result and for an "Unknown Meet", which also shows no date.
 - **A gap between two times is `PageText.TimeGap`**: "0.57 seconds", or "1:02.69" from a minute up. Never print it as a clock time.
+- **Every length is `PageText.Distance`**, a mark or a gain: feet, a dash, then inches with two digits and two decimals (`18-03.50`, `0-10.50`, `102-07.00`). No quote marks anywhere. Only chart axis ticks drop the decimals. The entry forms and the import still read the old `18' 3.5"`. Recaps written before this keep the old style in the database; `PageText.StandardDistances` changes it when they are shown or checked.
 - **Times are rounded, never cut** (`PageText.Time`). 104.73 can be stored as 104.72999999999999, and `TimeSpan` formatting printed 1:44.72.
 
 ---
@@ -652,7 +653,7 @@ CloverleafTrack.Tests/Unit/
 - All service tests mock repository interfaces — no real DB.
 - `GetCurrentSeasonAsync()` returns `EndDate.Year`, not the season `Id` — assert accordingly.
 - Relay `PersonalBest` and `SchoolRecord` flags are unreliable — tests verify the service uses best-per-event and `AllTimeRank == 1` instead.
-- `FormatDistance` always outputs `"F' I\""` with a space after the apostrophe — round-trip test input uses compact format but the formatted output is canonical.
+- `FormatDistance` is `PageText.Distance` (`"19-04.00"`) — round-trip test input also covers the old `19'4` style, which the parser still reads.
 - `SlugHelper` keeps periods but strips apostrophes — tests for slug behavior use apostrophes as the special-char example, not periods.
 - `SeasonProgressViewModel.PercentComplete` uses integer division (truncates, not rounds) — tests explicitly cover 1/3 and 2/3 cases.
 - Run with: `dotnet test CloverleafTrack.Tests/CloverleafTrack.Tests.csproj`

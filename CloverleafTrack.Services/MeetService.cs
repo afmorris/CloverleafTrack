@@ -160,7 +160,7 @@ public class MeetService(
             MeetType = meet.MeetType,
             OfficialResultsUrl = IsHttpUrl(meet.OfficialResultsUrl) ? meet.OfficialResultsUrl : null,
             MeetScore = scores.GetValueOrDefault(meet.Id),
-            SummaryText = approvedSummary?.SummaryText,
+            SummaryText = PageText.StandardDistances(approvedSummary?.SummaryText),
             SummaryHtml = approvedSummary == null ? null
                 : MeetSummaryLinkService.Linkify(approvedSummary.SummaryText, performances, "ct-link"),
             Participants = participants,
@@ -405,9 +405,7 @@ public class MeetService(
     {
         if (distanceInches.HasValue)
         {
-            var feet = Math.Floor(distanceInches.Value / 12);
-            var remaining = distanceInches.Value % 12;
-            return $"{feet:0}' {remaining:0.##}\"";
+            return PageText.Distance(distanceInches.Value);
         }
 
         if (timeSeconds.HasValue)
