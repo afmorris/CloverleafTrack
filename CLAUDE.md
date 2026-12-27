@@ -239,6 +239,7 @@ Slug generation uses the `Slugify` NuGet package (`SlugHelper`). `Meet.Slug` is 
 | Controller | Route | Purpose |
 |---|---|---|
 | `DashboardController` | `/Admin/Dashboard` | Stats overview, data quality issues |
+| `DataQualityController` | `/Admin/DataQuality` | Read-only list of data that is probably wrong, with links to fix it; `List` returns it as JSON. See "Data Quality Report" |
 | `AthletesController` | `/Admin/Athletes` | CRUD athletes |
 | `MeetsController` | `/Admin/Meets` | CRUD meets (now includes MeetType, participants) |
 | `PerformancesController` | `/Admin/Performances` | Performance entry form + CRUD |
@@ -577,6 +578,15 @@ A 0-100 quality score per meet, **computed on read** (no stored column) by the p
 
 ---
 
+## Data Quality Report
+
+`/Admin/DataQuality` (`DataQualityReportBuilder`, pure and tested; one query in `DataQualityRepository`). Worked out each time it is opened. It checks: results after June 30 of the class year, relays more than 25% outside the middle half of their event's marks (events with 8 or more), the wrong gender for the event, the same result twice, a better mark with a worse place, and approved recaps with `SummaryFactCheck` problems.
+
+- **It never fixes anything, and a finding may be right.** 4x400M relays between 7:00 and 8:30 are the fun "4x4" relays at duals: real, and never listed.
+- Places come from the final, so a finalist is compared by the time in the final (`PerformanceRounds`), not a faster prelim. A finalist and someone with no final on file are not compared.
+
+---
+
 ## Meet Schedule Calendar File
 
 `/meets/schedule.ics` (`MeetsController.Schedule` + `Services/MeetCalendarBuilder.cs`): upcoming meets as all-day events, to import once. It is a snapshot on purpose, so no `webcal:` link and no refresh hints. A place that is still "Unknown Location" is left out. A two-day meet is on the schedule as two meets, the first named "… Day 1"; its results go on the last day, and only the last day is counted (`MeetsPageBuilder.CountMeets`). Schedules are loaded with a script like `docs/imports/2027-schedule.sql`. From 2027 on, meets use the name on athletic.net; earlier meets keep theirs, because the name is the page address. Meets are picked by date, not by current season. With no upcoming meets the route is 404 and `/meets` hides the link. Practices are not included: the site has no practice schedule.
@@ -732,6 +742,8 @@ Curated traps that still apply. A `[C#]` citation points to the full story in `B
 **Services & tests**
 - Athlete wrap ([C126]) is a reshape of `AthleteDetailsViewModel` (no SQL of its own): anything it shows must stay consistent with the athlete page. Since the redesign its PR count is the athlete page's (`TotalPRs`, first-ever marks included), so the two pages and the season wrap agree. [C126]
 - Any query that loads `MeetParticipant` must join `Schools` or `SchoolName` is blank (it reads `School.Name`). Bulk writes must not call the per-row repository methods (each rebuilds leaderboards, ~3 s): use `IAdminMeetImportRepository`-style transactions and rebuild once. `docs/schema.sql` is not one runnable batch (no `GO` before most procs). [C122]
+- **`SRAtTime` is 1 on the first mark ever on file in an event**, which beat nothing. Anything that says a record "fell" or was "broken", or counts records set over a season or career, must use `BrokeRecord`. Only one meet's chips and count use `SRAtTime` as it is. (PR #157)
+- **A meet's top 10 and personal record totals are defined once, by the first sentence of the meet page.** Relays count in the top 10, and a debut counts as a personal record (`firstMark` in the fact sheet). The recap's fact sheet must carry those same totals: when it worked out its own, recaps disagreed with the page above them. (PR #157)
 - `PRAtTime`/`SRAtTime` need `docs/migration_record_history.sql` applied before deploy; pre-2021 counts are inflated because an athlete's first mark in the DB counts as a PR even when earlier results are missing. [C118]
 - `PersonalBest` is current-best only, so it exists mainly for 2025-26; PR counts/chips now come from `PRAtTime` ([C118]) and cover all seasons (inflated before 2021, see above). `AthleteSummaryPrompt` still omits PR counts; revisit before quoting them. School records (`AllTimeRank == 1`) are reliable. [C52, C118]
 - AI summaries are written in chat by Opus subagents via the `generate-meet-summary` / `generate-season-summaries` skills (`.claude/skills/`: `generate-meet-summary`, `generate-season-summaries`, `generate-athlete-summary`, `generate-season-summary` for the season wrap text — needs `docs/migration_season_summaries.sql` applied before deploy, and only appears publicly after approval **and** a `ctf` export; [C124]), imported as Drafts, approved by the owner in `/Admin/MeetSummaries`. Bump `MeetSummaryPrompt.Version` when the prompt/fact sheet changes; the model sees only the fact sheet (corrected flags); only `Approved` text may render publicly (`MeetService` enforces it). Events must be written with site names or links silently fail. The three admin pages compare each Approved text with today's fact sheet (`SummaryFactCheck`: marks, all-time places, records, personal bests, counts) and badge it "Needs regeneration" with the reasons; `List` returns them as `problems`. It reads the usual wordings only, so no badge is not proof. The API path (`ClaudeSummaryTextGenerator`, `Anthropic:ApiKey`) is no longer used by any UI. [C50, C51]

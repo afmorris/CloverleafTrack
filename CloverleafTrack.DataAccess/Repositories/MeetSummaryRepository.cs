@@ -14,6 +14,12 @@ public class MeetSummaryRepository(IDbConnectionFactory connectionFactory) : IMe
             "SELECT * FROM MeetSummaries WHERE MeetId = @MeetId", new { MeetId = meetId });
     }
 
+    public async Task<List<MeetSummary>> GetAllAsync()
+    {
+        using var connection = connectionFactory.CreateConnection();
+        return (await connection.QueryAsync<MeetSummary>("SELECT * FROM MeetSummaries ORDER BY MeetId")).ToList();
+    }
+
     public async Task<List<MeetSummary>> GetForMeetsAsync(IEnumerable<int> meetIds)
     {
         var ids = meetIds.ToList();

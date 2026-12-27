@@ -80,6 +80,8 @@ builder.Services.AddScoped<ISeasonSummaryService, SeasonSummaryService>();
 builder.Services.AddScoped<IAthleteSummaryService, AthleteSummaryService>();
 builder.Services.AddScoped<IAthleteSummaryLinker, AthleteSummaryLinker>();
 builder.Services.AddScoped<IAthleteSummaryLinkService, AthleteSummaryLinkService>();
+builder.Services.AddScoped<IDataQualityRepository, DataQualityRepository>();
+builder.Services.AddScoped<IDataQualityService, DataQualityService>();
 
 var app = builder.Build();
 

@@ -14,6 +14,12 @@ public class AthleteSummaryRepository(IDbConnectionFactory connectionFactory) : 
             "SELECT * FROM AthleteSummaries WHERE AthleteId = @AthleteId", new { AthleteId = athleteId });
     }
 
+    public async Task<List<AthleteSummary>> GetAllAsync()
+    {
+        using var connection = connectionFactory.CreateConnection();
+        return (await connection.QueryAsync<AthleteSummary>("SELECT * FROM AthleteSummaries ORDER BY AthleteId")).ToList();
+    }
+
     public async Task<List<AthleteSummary>> GetForAthletesAsync(IEnumerable<int> athleteIds)
     {
         var ids = athleteIds.ToList();
