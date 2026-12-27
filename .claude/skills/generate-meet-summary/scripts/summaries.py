@@ -11,7 +11,7 @@ The admin area has no authentication, so no credentials are involved. BASE is th
 """
 import argparse, html, json, os, re, sys, urllib.error, urllib.parse, urllib.request
 
-MARK = re.compile(r"\d+:\d\d(?:\.\d\d)?|\d+\.\d+|\d+'\s?\d*\.?\d*\"?")
+MARK = re.compile(r"\d+-\d\d\.\d\d|\d+:\d\d(?:\.\d\d)?|\d+\.\d+|\d+'\s?\d*\.?\d*\"?")
 NAME = re.compile(r"\b([A-Z][a-z]+(?:-[A-Z][a-z]+)? [A-Z][a-z]+(?:-[A-Z][a-z]+)?)\b")
 
 

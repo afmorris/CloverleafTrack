@@ -25,7 +25,7 @@ public class SeasonSummaryTests
                 Mark = "10.89", MeetName = "MAC Championships", MeetSlug = "mac", Date = new DateTime(2026, 5, 9), TimesBroken = 2, StillRecord = true
             }
         },
-        Standouts = { new WrapStandout { Athlete = new WrapPerson { Name = "Ann Lee", Slug = "ann-lee" }, EventLabel = "Shot Put", Mark = "40' 2\"", AllTimeRank = 14, MeetName = "Meet A", Date = new DateTime(2026, 4, 8) } }
+        Standouts = { new WrapStandout { Athlete = new WrapPerson { Name = "Ann Lee", Slug = "ann-lee" }, EventLabel = "Shot Put", Mark = "40-02.00", AllTimeRank = 14, MeetName = "Meet A", Date = new DateTime(2026, 4, 8) } }
     };
 
     [Fact]

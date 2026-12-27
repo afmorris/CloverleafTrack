@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using CloverleafTrack.Models.Enums;
@@ -42,13 +43,21 @@ public static partial class PageText
 
     internal static string Count(int n, string noun) => $"{n.ToString("N0", CultureInfo.InvariantCulture)} {noun}{(n == 1 ? "" : "s")}";
 
-    internal static string Primes(string mark) => mark.Replace('\'', '′').Replace('"', '″');
-
     internal static string JoinNames(IReadOnlyList<string> names) =>
         names.Count < 2 ? string.Concat(names) : $"{string.Join(", ", names.Take(names.Count - 1))} and {names[^1]}";
 
-    internal static string Inches(double inches) =>
-        string.Create(CultureInfo.InvariantCulture, $"{Math.Floor(inches / 12):0}′ {inches % 12:0.##}″");
+    /// <summary>Every length on the site, a mark or a gain: feet, a dash, then inches with two digits and two decimals. "18-03.50", "0-10.50".</summary>
+    public static string Distance(double inches)
+    {
+        inches = Math.Round(inches, 2, MidpointRounding.AwayFromZero);
+        var feet = Math.Floor(inches / 12);
+        return string.Create(CultureInfo.InvariantCulture, $"{feet:0}-{inches - feet * 12:00.00}");
+    }
+
+    /// <summary>Recaps written before the site used <see cref="Distance"/> say 18' 3.5". They are shown the new way; the stored text isn't changed.</summary>
+    [return: NotNullIfNotNull(nameof(text))]
+    public static string? StandardDistances(string? text) => text == null ? null : FeetAndInches().Replace(text, m =>
+        Distance(int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture) * 12 + double.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture)));
 
     internal static string Time(double seconds) => seconds >= 60
         ? string.Create(CultureInfo.InvariantCulture, $"{(int)(seconds / 60)}:{seconds % 60:00.00}")
@@ -58,6 +67,9 @@ public static partial class PageText
 
     internal static string UpperFirst(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     internal static string LowerFirst(string s) => s.Length > 1 && char.IsLower(s[1]) && !s.StartsWith("Swedish", StringComparison.Ordinal) ? char.ToLowerInvariant(s[0]) + s[1..] : s;
+
+    [GeneratedRegex("""(\d+)['′’] ?(\d+(?:\.\d+)?)["″”]""")]
+    private static partial Regex FeetAndInches();
 
     [GeneratedRegex(@"^(19|20)\d\d\s+")]
     private static partial Regex LeadingYear();
@@ -110,8 +122,6 @@ public static partial class PageText
         seconds = Math.Round(seconds, 2);
         return seconds < 60 ? $"{Time(seconds)} seconds" : Time(seconds);
     }
-
-    internal static string ShortInches(double inches) => string.Create(CultureInfo.InvariantCulture, $"{inches:0.##}″");
 
     /// <summary>The OHSAA outdoor meet, seated division included. Kent State and Ohio State host ordinary meets.</summary>
     internal static bool IsStateMeet(string meetName) => StateMeet().IsMatch(MeetLabel(meetName).Trim());

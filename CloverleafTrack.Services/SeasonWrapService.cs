@@ -52,7 +52,7 @@ public class SeasonWrapService(
 
         vm.PreviousSeasonName = previous;
         vm.NextSeasonName = next;
-        vm.SummaryText = await summaryRepository.GetApprovedTextAsync(season.Id);
+        vm.SummaryText = PageText.StandardDistances(await summaryRepository.GetApprovedTextAsync(season.Id));
         return vm;
     }
 

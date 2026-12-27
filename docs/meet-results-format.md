@@ -11,7 +11,7 @@ Read by **Admin → Meets → Import** (`/Admin/MeetImport?meetId=N`, also an "I
   "results": [
     { "gender": "Boys", "event": "100M", "athlete": "Isaac Smith", "mark": "11.23",
       "placings": [ { "opponent": "Field", "place": 1 }, { "opponent": "Coventry", "place": 2 } ] },
-    { "gender": "Boys", "event": "Shot Put", "athlete": "Tim Shores", "mark": "38' 8\"", "place": 2 },
+    { "gender": "Boys", "event": "Shot Put", "athlete": "Tim Shores", "mark": "38-08.00", "place": 2 },
     { "gender": "Boys", "event": "Long Jump", "athlete": "Cal Quick", "status": "NM" },
     { "gender": "Boys", "event": "4x100M Relay", "athletes": ["Isaac Smith", "Sam Runner", "Ben Fast", "Cal Quick"], "mark": "46.10" }
   ],
@@ -29,7 +29,7 @@ Read by **Admin → Meets → Import** (`/Admin/MeetImport?meetId=N`, also an "I
 | `event` | The site's event name for that gender and the meet's environment: `100M`, `4x100M Relay`, `Shot Put`, `Pole Vault`. Loose spellings (`100`, `100 m`, `4x100`, `shot`) are accepted. `GET /Admin/MeetImport/Context?meetId=N` lists the exact names. |
 | `athlete` | Individual events: `First Last` (or `Last, First`). Must be an exact match for one athlete; near misses become a pick-list on the review screen. |
 | `athletes` | Relays: one name per leg, exactly the event's athlete count. |
-| `mark` | Times: `11.23`, `2:05.40` (a bare JSON number is read as seconds). Field: `38' 8"`, `38-8`, `15' 10.25"`. Leave out when `status` is set. |
+| `mark` | Times: `11.23`, `2:05.40` (a bare JSON number is read as seconds). Field: `38-08.00`, `15-10.25` (`38-8` and `38' 8"` also work). Leave out when `status` is set. |
 | `status` | `NM`, `NH`, `DNF`, `DQ` instead of a mark (a competed-but-no-mark result). |
 | `place` | Invitational: overall place. Dual with one opponent: the place against that opponent. |
 | `placings` | Dual / double dual: `{ "opponent": "<school>", "place": n }` per opponent (matched to the meet's opponents). Team points come from the meet's scoring template when applied. |

@@ -10,7 +10,7 @@ namespace CloverleafTrack.Services;
 public static class SeasonSummaryPrompt
 {
     /// <summary>Bump when the system prompt or fact-sheet shape changes so every summary is treated as stale.</summary>
-    public const string Version = "2";
+    public const string Version = "3";
 
     public const string SystemPrompt = """
         You write the short "season in words" for the Cloverleaf track & field results website's season wrap page.

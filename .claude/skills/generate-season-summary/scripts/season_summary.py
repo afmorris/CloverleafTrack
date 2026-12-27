@@ -11,7 +11,7 @@ unless --overwrite is given (only after the owner has said yes).
 """
 import argparse, json, os, re, sys, urllib.error, urllib.parse, urllib.request
 
-MARK = re.compile(r"\d+:\d\d(?:\.\d\d)?|\d+\.\d+|\d+'\s?\d*\.?\d*\"?")
+MARK = re.compile(r"\d+-\d\d\.\d\d|\d+:\d\d(?:\.\d\d)?|\d+\.\d+|\d+'\s?\d*\.?\d*\"?")
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 NAME = re.compile(r"\b([A-Z][a-z]+(?:-[A-Z][a-z]+)? [A-Z][a-z]+(?:-[A-Z][a-z]+)?)\b")
 

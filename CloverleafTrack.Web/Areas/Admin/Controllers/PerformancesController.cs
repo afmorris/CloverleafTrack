@@ -708,13 +708,6 @@ public class PerformancesController(
         return null;
     }
 
-    private static string FormatDistance(double inches)
-    {
-        var feet = Math.Floor(inches / 12);
-        var remaining = inches % 12;
-        return $"{feet:0}' {remaining:0.##}\"";
-    }
-
     /// <summary>
     /// Attempt series is only offered for individual field events and field-based relays —
     /// never Running/RunningRelay. Mirrors the existing isFieldEvent Razor/JS convention on

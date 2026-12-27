@@ -67,22 +67,22 @@ public class AthleteWrapCalculatorTests
     {
         var a = Athlete(Season("2025-2026",
             G(1, "400M", false, Environment.Outdoor, P("60.00", 60, "2026-03-01", "A"), P("57.00", 57, "2026-05-01", "B")),        // 5%
-            G(2, "Long Jump", true, Environment.Outdoor, P("15' 0\"", 180, "2026-03-01", "A"), P("18' 0\"", 216, "2026-05-01", "B")))); // 20%
+            G(2, "Long Jump", true, Environment.Outdoor, P("15-00.00", 180, "2026-03-01", "A"), P("18-00.00", 216, "2026-05-01", "B")))); // 20%
 
         var vm = AthleteWrapCalculator.Build(a, "sam-stride");
 
         vm.Improvements.Select(i => i.EventLabel).Should().ContainInOrder("Long Jump", "400M");
-        vm.Improvements[0].First.Should().Be("15' 0\"");
-        vm.Improvements[0].Best.Should().Be("18' 0\"");
-        vm.Improvements[0].Change.Should().Be("+3' 0\"");   // longer is up
+        vm.Improvements[0].First.Should().Be("15-00.00");
+        vm.Improvements[0].Best.Should().Be("18-00.00");
+        vm.Improvements[0].Change.Should().Be("+3-00.00");   // longer is up
         vm.Improvements[1].Change.Should().Be("-3.00s");     // faster time is down, never "+"
     }
 
     [Theory]
     [InlineData(3.4, false, "-3.40s")]
     [InlineData(65.5, false, "-1:05.50")]
-    [InlineData(6, true, "+6\"")]
-    [InlineData(26.25, true, "+2' 2.25\"")]
+    [InlineData(6, true, "+0-06.00")]
+    [InlineData(26.25, true, "+2-02.25")]
     public void FormatChange_is_signed_by_direction_of_the_mark(double gain, bool isField, string expected)
     {
         AthleteWrapCalculator.FormatChange(gain, isField).Should().Be(expected);

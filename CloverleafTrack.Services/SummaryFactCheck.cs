@@ -14,14 +14,14 @@ public static partial class SummaryFactCheck
     private const string NumberWords = "one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve";
     private const string OrdinalWords = "first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth";
     private const string Ordinal = $@"(?:{OrdinalWords}|\d+(?:st|nd|rd|th))";
-    private const string MarkPattern = @"\d+' \d+(?:\.\d+)?""|\d{1,2}:\d\d\.\d\d|(?<![\d.:])\d{1,3}\.\d\d(?!\d)";
+    private const string MarkPattern = @"\d+-\d\d\.\d\d|\d{1,2}:\d\d\.\d\d|(?<![\d.:-])\d{1,3}\.\d\d(?!\d)";
 
     /// <param name="factSheet">Null when there are no results left to summarize.</param>
     public static List<string> Problems(string text, string? factSheet)
     {
         if (factSheet == null) return ["There are no results on file for it any more."];
 
-        text = text.Replace('′', '\'').Replace('’', '\'').Replace('″', '"').Replace('“', '"').Replace('”', '"');
+        text = PageText.StandardDistances(text);
         var sheet = JsonNode.Parse(factSheet)!;
         var strings = new List<string>();
         var facts = new List<Fact>();
@@ -78,7 +78,7 @@ public static partial class SummaryFactCheck
             .Where(mark => about.Any(f => f.Mark == mark) && !about.Any(f => f.Mark == mark && f.PersonalBest))
             .Select(mark => $"{mark} is called a personal best and has no PR on the page.");
 
-    /// <summary>"Opened at 6' 6"" and "improved by 4' 2"": the mark can be on file somewhere else and still be the wrong one.</summary>
+    /// <summary>"Opened at 6-06.00" and "improved by 4-02.00": the mark can be on file somewhere else and still be the wrong one.</summary>
     private static IEnumerable<string> Progress(string text, JsonArray arc)
     {
         var first = arc.SelectMany(a => Marks(a!["first"]?["mark"]?.ToString() ?? "")).ToHashSet();

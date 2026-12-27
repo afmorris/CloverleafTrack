@@ -154,20 +154,20 @@ public class PerformanceFormatHelperTests
     public void FormatDistance_FormatsWholeInches()
     {
         // 232 inches = 19 feet 4 inches
-        PerformanceFormatHelper.FormatDistance(232.0).Should().Be("19' 4\"");
+        PerformanceFormatHelper.FormatDistance(232.0).Should().Be("19-04.00");
     }
 
     [Fact]
     public void FormatDistance_FormatsDecimalInches()
     {
-        PerformanceFormatHelper.FormatDistance(232.5).Should().Be("19' 4.5\"");
+        PerformanceFormatHelper.FormatDistance(232.5).Should().Be("19-04.50");
     }
 
     [Fact]
     public void FormatDistance_FormatsExactFeet()
     {
         // 144 inches = exactly 12 feet
-        PerformanceFormatHelper.FormatDistance(144.0).Should().Be("12' 0\"");
+        PerformanceFormatHelper.FormatDistance(144.0).Should().Be("12-00.00");
     }
 
     // -------------------------------------------------------------------------
@@ -183,7 +183,7 @@ public class PerformanceFormatHelperTests
     [Fact]
     public void FormatPerformance_FormatsDistance_WhenDistanceProvided()
     {
-        PerformanceFormatHelper.FormatPerformance(null, 232.0).Should().Be("19' 4\"");
+        PerformanceFormatHelper.FormatPerformance(null, 232.0).Should().Be("19-04.00");
     }
 
     [Fact]
@@ -217,7 +217,7 @@ public class PerformanceFormatHelperTests
     {
         // previous 228 inches (19'0"), current 240 inches (20'0") → +12 inches = +1'0" farther
         PerformanceFormatHelper.FormatImprovement(null, null, 240.0, 228.0)
-            .Should().Be("+1' 0\" farther");
+            .Should().Be("+1-00.00 farther");
     }
 
     [Fact]
@@ -225,7 +225,7 @@ public class PerformanceFormatHelperTests
     {
         // previous 240 inches, current 228 inches → -12 inches = -1'0" shorter
         PerformanceFormatHelper.FormatImprovement(null, null, 228.0, 240.0)
-            .Should().Be("-1' 0\" shorter");
+            .Should().Be("-1-00.00 shorter");
     }
 
     [Fact]
@@ -250,9 +250,9 @@ public class PerformanceFormatHelperTests
     // ParseDistance / FormatDistance round-trip
     // Input uses compact format (no space), FormatDistance always outputs "F' I\"" (with space)
     [Theory]
-    [InlineData("19'4", 232.0, "19' 4\"")]
-    [InlineData("42'6", 510.0, "42' 6\"")]
-    [InlineData("12'0", 144.0, "12' 0\"")]
+    [InlineData("19'4", 232.0, "19-04.00")]
+    [InlineData("42'6", 510.0, "42-06.00")]
+    [InlineData("12'0", 144.0, "12-00.00")]
     public void ParseDistance_RoundTrip_WithFormatDistance(string input, double expectedInches, string expectedFormatted)
     {
         var parsed = PerformanceFormatHelper.ParseDistance(input);

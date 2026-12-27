@@ -12,7 +12,7 @@ namespace CloverleafTrack.Services;
 public static class AthleteSummaryPrompt
 {
     /// <summary>Bump when the system prompt or fact-sheet shape changes so every summary is treated as stale.</summary>
-    public const string Version = "2";
+    public const string Version = "3";
 
     public const string SystemPrompt = """
         You write short career recaps of high school track & field athletes for the Cloverleaf track & field results website.

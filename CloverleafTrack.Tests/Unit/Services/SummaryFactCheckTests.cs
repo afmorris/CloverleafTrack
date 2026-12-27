@@ -8,14 +8,14 @@ public class SummaryFactCheckTests
     private const string Meet = """
         {"meet":"2026 Metro","totals":{"top10AllTimeMarks":6,"schoolRecords":1,"personalRecords":46},
          "girls":[{"event":"100M","results":[{"athlete":"Ada Fast","mark":"13.10","pr":true,"allTimeRank":9},{"athlete":"New Kid","mark":"14.00","firstMark":true},{"athlete":"Old Hand","mark":"14.20"}]},
-                  {"event":"Pole Vault","results":[{"athlete":"Vi Vault","mark":"10' 8\"","sr":true,"allTimeRank":1}]},
+                  {"event":"Pole Vault","results":[{"athlete":"Vi Vault","mark":"10-08.00","sr":true,"allTimeRank":1}]},
                   {"event":"4x100M Relay","results":[{"relayTeam":["A","B"],"mark":"50.71","allTimeRank":4,"rounds":["Prelim 51.02"]}]}]}
         """;
 
     private const string Athlete = """
         {"athlete":"Vi Vault","totals":{"schoolRecords":2},
          "highlights":[{"event":"100M","environment":"outdoor","mark":"12.98","allTimeRank":7},{"event":"200M","environment":"outdoor","mark":"26.21","allTimeRank":4}],
-         "careerArc":[{"event":"Pole Vault","environment":"outdoor","first":{"mark":"6' 0\""},"best":"10' 8\"","improvement":"4' 8\" (farther)"},{"event":"High Jump","environment":"outdoor","first":{"mark":"4' 2\""},"best":"6' 6\""}]}
+         "careerArc":[{"event":"Pole Vault","environment":"outdoor","first":{"mark":"6-00.00"},"best":"10-08.00","improvement":"4-08.00 (farther)"},{"event":"High Jump","environment":"outdoor","first":{"mark":"4-02.00"},"best":"6-06.00"}]}
         """;
 
     [Theory]
@@ -40,7 +40,7 @@ public class SummaryFactCheckTests
     {
         SummaryFactCheck.Problems("Vi opened at 6' 0\" and improved by 4' 8\".", Athlete).Should().BeEmpty();
         SummaryFactCheck.Problems("Vi opened at 6' 6\" and improved by 4' 2\".", Athlete).Should().Equal(
-            "6' 6\" is called a first mark and isn’t the first on file in any event.", "An improvement of 4' 2\" doesn’t match any event.");
+            "6-06.00 is called a first mark and isn’t the first on file in any event.", "An improvement of 4-02.00 doesn’t match any event.");
     }
 
     [Fact]

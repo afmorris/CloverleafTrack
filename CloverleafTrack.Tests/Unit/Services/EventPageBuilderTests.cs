@@ -72,8 +72,8 @@ public class EventPageBuilderTests
     }
 
     [Theory]
-    [InlineData("High Jump", "10.5″ higher")]
-    [InlineData("Discus", "10.5″ farther")]
+    [InlineData("High Jump", "0-10.50 higher")]
+    [InlineData("Discus", "0-10.50 farther")]
     public void History_FieldGapsReadLikeATape(string name, string expected) =>
         Build(Mark(3, 80.5, "2026-05-01", name: name, field: true), Mark(2, 70, "2025-05-01", name: name, field: true), Mark(1, 60, "2024-05-01", name: name, field: true))
             .History!.Rows[0].Note.Should().Be(expected);
@@ -164,9 +164,9 @@ public class EventPageBuilderTests
 
         page.AddsUpNote.Should().Be("Each jumper’s best that day, added together.");
         page.AddsUp.Should().HaveCount(2);
-        page.AddsUp[0].Legs.Select(l => $"{l.Name} {l.Mark}").Should().Equal("Jordan 35′ 3″", "Sewalish 32′ 11″");
+        page.AddsUp[0].Legs.Select(l => $"{l.Name} {l.Mark}").Should().Equal("Jordan 35-03.00", "Sewalish 32-11.00");
         page.AddsUp[1].Width.Should().BeApproximately(98.72, .01);
-        page.Lede.Should().Be("10.5″ farther than the record from 2025.");
+        page.Lede.Should().Be("0-10.50 farther than the record from 2025.");
         page.Record.HolderLine.Should().Be("F1 Jordan, F2 Sewalish");
         page.Related!.Rows.Should().ContainSingle().Which.Href.Should().Be("/events/boys_3p");
         page.Related.Rows[0].Name.Should().Be("Boys 3-person");

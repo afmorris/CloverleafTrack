@@ -62,8 +62,8 @@ public static class SeasonWrapPageBuilder
         {
             Href = $"/roster/{i.Athlete.Slug}",
             Name = i.Athlete.Name,
-            Detail = $"{Event(i.Gender, i.EventName, i.Environment)}, {Primes(i.Before)} to {Primes(i.After)}",
-            Achievement = i.IsField ? $"+{(i.Difference >= 12 ? Inches(i.Difference) : ShortInches(i.Difference))}" : $"{TimeGap(i.Difference)} faster"
+            Detail = $"{Event(i.Gender, i.EventName, i.Environment)}, {i.Before} to {i.After}",
+            Achievement = i.IsField ? $"+{Distance(i.Difference)}" : $"{TimeGap(i.Difference)} faster"
         }).ToList();
         page.Points = Leaders(wrap.GirlsLeaders, "Girls").Concat(Leaders(wrap.BoysLeaders, "Boys"))
             .OrderByDescending(l => l.Points).Select(l => l.Row).ToList();
@@ -135,7 +135,7 @@ public static class SeasonWrapPageBuilder
             Href = r.IsRelay || names.Count == 0 ? EventHref(r.EventKey) : $"/roster/{r.Holders[0].Slug}",
             Name = names.Count == 0 ? "Names not on file" : r.IsRelay ? string.Join(", ", LastNames(names)) : names[0],
             Detail = Event(r.Gender, r.EventName, r.Environment) + note,
-            Mark = Primes(r.Mark)
+            Mark = r.Mark
         };
     }
 

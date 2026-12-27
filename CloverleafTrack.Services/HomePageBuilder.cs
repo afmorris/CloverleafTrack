@@ -304,13 +304,13 @@ public static class HomePageBuilder
 
     private static string Href(string? athlete, string eventKey) => athlete == null ? EventHref(eventKey) : $"/roster/{new SlugHelper().GenerateSlug(athlete)}";
 
-    private static string Mark(double? time, double? distance) => time.HasValue ? Time(time.Value) : Inches(distance ?? 0);
+    private static string Mark(double? time, double? distance) => time.HasValue ? Time(time.Value) : Distance(distance ?? 0);
 
     private static string Verb(RecordBreakDto r) => r.TimeSeconds.HasValue ? "ran" : IsVertical(r) ? "cleared" : r.EventCategory == EventCategory.Throws || r.EventType == EventType.ThrowsRelay ? "threw" : "jumped";
 
     private static bool IsVertical(RecordBreakDto r) => r.EventName.Contains("High Jump", StringComparison.OrdinalIgnoreCase) || r.EventName.Contains("Vault", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>"2.69 seconds faster" in a race, "10.5″ farther" in a field event.</summary>
+    /// <summary>"2.69 seconds faster" in a race, "0-10.50 farther" in a field event.</summary>
     private static string? Gap(RecordBreakDto r)
     {
         if (r is { TimeSeconds: { } time, OldTimeSeconds: { } oldTime })
@@ -321,6 +321,6 @@ public static class HomePageBuilder
 
         if (r is not { DistanceInches: { } distance, OldDistanceInches: { } oldDistance } || distance <= oldDistance) return null;
         var more = distance - oldDistance;
-        return $"{(more >= 12 ? Inches(more) : ShortInches(more))} {(IsVertical(r) ? "higher" : "farther")}";
+        return $"{Distance(more)} {(IsVertical(r) ? "higher" : "farther")}";
     }
 }

@@ -35,7 +35,7 @@ public static class AthletePageBuilder
             Lede = Lede(details, hero),
             Hero = hero.Select(r => new AthleteHeroStatViewModel
                 {
-                    Value = Primes(r.Performance),
+                    Value = r.Performance,
                     Label = LowerFirst(EventLabel(r.EventName, r.Environment)) + (r.IsSchoolRecord ? ", school record" : ""),
                     IsSchoolRecord = r.IsSchoolRecord
                 })
@@ -94,7 +94,7 @@ public static class AthletePageBuilder
         var marks = history.Meets
             .Where(m => m.Top.RawValue.HasValue)
             .OrderBy(m => m.Top.Date)
-            .Select(m => new ProgressMark(ShortDateLabel(m.Top.Date, m.Top.MeetName), m.Top.RawValue!.Value, Primes(m.Top.Performance), YearLabel(details.GraduationYear, m.Top.Date)))
+            .Select(m => new ProgressMark(ShortDateLabel(m.Top.Date, m.Top.MeetName), m.Top.RawValue!.Value, m.Top.Performance, YearLabel(details.GraduationYear, m.Top.Date)))
             .ToList();
         var median = !group.IsRelay && group.EventMarkCount >= MedianNeedsMarks ? group.MedianValue : null;
 
@@ -118,7 +118,7 @@ public static class AthletePageBuilder
         return new AthleteResultViewModel
         {
             EventLabel = RosterBuilder.ShortEventName(group.EventName),
-            Mark = Primes(top.Performance),
+            Mark = top.Performance,
             NoMarkReason = top.HasMark ? null : top.ResultDescription,
             IsBest = best.HasValue && top.RawValue.Equals(best) && meet.IsFirstBest,
             IsSchoolRecord = top.IsSchoolRecord,
@@ -140,12 +140,12 @@ public static class AthletePageBuilder
         if (attempts.HasAttempts)
             return attempts.Attempts.Select(a => new SeriesItemViewModel
             {
-                Text = a.IsFoul ? "Foul" : a.IsValid ? Inches(a.DistanceInches!.Value) : "–",
+                Text = a.IsFoul ? "Foul" : a.IsValid ? Distance(a.DistanceInches!.Value) : "–",
                 IsBest = a.IsBest,
                 IsUnrecorded = !a.IsFoul && !a.IsValid
             }).ToList();
         if (bars.HasBars)
-            return bars.Bars.Select(b => new SeriesItemViewModel { Text = $"{Inches(b.HeightInches)} {b.Outcome}", IsBest = b.IsBest }).ToList();
+            return bars.Bars.Select(b => new SeriesItemViewModel { Text = $"{Distance(b.HeightInches)} {b.Outcome}", IsBest = b.IsBest }).ToList();
         if (rounds.HasRounds)
             return rounds.Rounds.Select(r => new SeriesItemViewModel { Text = $"{r.Label} {Time(r.TimeSeconds)}", IsBest = r.IsBest }).ToList();
         return [];
@@ -198,7 +198,7 @@ public static class AthletePageBuilder
             EventKey = r.EventKey,
             Name = EventLabel(r.EventName, r.Environment, suffix: true),
             Detail = teammates.Count > 0 ? $"With {JoinNames(teammates)}{(achievement ? $", {date}" : "")}" : DateAndMeet(r.Date, r.MeetName),
-            Mark = Primes(r.Performance),
+            Mark = r.Performance,
             Note = note,
             NoteIsAchievement = achievement,
             IsSchoolRecord = r.IsSchoolRecord,
@@ -234,7 +234,7 @@ public static class AthletePageBuilder
 
     private static string Kind(PersonalRecordViewModel r)
     {
-        if (!r.Performance.Contains('\'')) return "Running";
+        if (!r.Performance.Contains('-')) return "Running"; // Only a length has a dash: "18-03.50".
         return r.EventName.Contains("jump", StringComparison.OrdinalIgnoreCase) || r.EventName.Contains("vault", StringComparison.OrdinalIgnoreCase)
             ? "Jumping" : "Throwing";
     }
