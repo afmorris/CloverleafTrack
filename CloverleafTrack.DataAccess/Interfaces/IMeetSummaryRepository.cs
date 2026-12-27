@@ -6,6 +6,7 @@ public interface IMeetSummaryRepository
 {
     Task<MeetSummary?> GetForMeetAsync(int meetId);
     Task<List<MeetSummary>> GetForMeetsAsync(IEnumerable<int> meetIds);
+    Task<List<MeetSummary>> GetAllAsync();
 
     /// <summary>Inserts or replaces the summary for a meet. Always resets Status to Draft (new text needs a new review).</summary>
     Task SaveDraftAsync(int meetId, string text, string inputHash, string model);
