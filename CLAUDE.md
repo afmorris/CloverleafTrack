@@ -656,6 +656,7 @@ CloverleafTrack.Tests/Unit/
 - `SlugHelper` keeps periods but strips apostrophes — tests for slug behavior use apostrophes as the special-char example, not periods.
 - `SeasonProgressViewModel.PercentComplete` uses integer division (truncates, not rounds) — tests explicitly cover 1/3 and 2/3 cases.
 - Run with: `dotnet test CloverleafTrack.Tests/CloverleafTrack.Tests.csproj`
+- Every pull request runs them on GitHub (`.github/workflows/test.yml`). On Tony's Windows PC, Smart App Control often blocks a freshly built DLL (0x800711C7): read the result there instead, and leave the control on.
 
 See `docs/testing.md` for full test strategy and coverage details.
 
