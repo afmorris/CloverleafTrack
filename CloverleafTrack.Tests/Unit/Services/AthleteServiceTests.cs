@@ -534,7 +534,7 @@ public class AthleteServiceTests
                     SeasonName = "2023-2024", SeasonStartDate = new DateTime(2024, 1, 1), Environment = Environment.Outdoor },
             // current best; broke the school record when set, since passed
             new() { PerformanceId = 3, EventId = 1, EventName = "100m", EventType = EventType.Running, TimeSeconds = 11.5, PersonalBest = true, PRAtTime = true, PreviousBest = 12.0,
-                    SRAtTime = true, AllTimeRank = 4, MeetName = "Finale", MeetDate = new DateTime(2024, 5, 1),
+                    SRAtTime = true, BrokeRecord = true, AllTimeRank = 4, MeetName = "Finale", MeetDate = new DateTime(2024, 5, 1),
                     SeasonName = "2023-2024", SeasonStartDate = new DateTime(2024, 1, 1), Environment = Environment.Outdoor },
             // slower than the best, not a PR
             new() { PerformanceId = 4, EventId = 1, EventName = "100m", EventType = EventType.Running, TimeSeconds = 11.8,
@@ -557,6 +557,25 @@ public class AthleteServiceTests
         rows.Select(p => p.PreviousBest).Should().Equal(null, "12.50", "12.00", null);
         rows[2].WasSchoolRecord.Should().BeTrue();
         rows[2].IsSchoolRecord.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task ATiedIndoorBest_BelongsToTheFirstMeet_AndTheHeroSaysIndoor()
+    {
+        var mockRepo = new Mock<IAthleteRepository>();
+        AthletePerformanceDto Mark(int id, int month, bool pr, int? rank) => new()
+        {
+            PerformanceId = id, EventId = 1, EventName = "800M", EventType = EventType.Running, TimeSeconds = 129.27, PersonalBest = true, PRAtTime = pr,
+            AllTimeRank = rank, MeetName = $"Meet {id}", MeetDate = new DateTime(2023, month, 1), SeasonName = "2022-2023", SeasonStartDate = new DateTime(2022, 12, 1), Environment = Environment.Indoor
+        };
+        mockRepo.Setup(r => r.GetBySlugWithBasicInfoAsync("jane-doe")).ReturnsAsync(new Athlete { Id = 1, FirstName = "Jane", LastName = "Doe", GraduationYear = 2025, Gender = Gender.Female });
+        mockRepo.Setup(r => r.GetAllPerformancesForAthleteAsync(1)).ReturnsAsync([Mark(2, 2, false, 3), Mark(1, 1, true, null)]);
+
+        var result = await new AthleteService(mockRepo.Object).GetAthleteDetailsAsync("jane-doe", 2024);
+
+        result!.PersonalRecords.Single().Should().Match<PersonalRecordViewModel>(r => r.MeetName == "Meet 1" && r.AllTimeRank == 3);
+        result.Seasons.Single().EventGroups.Single().Performances.Single(p => p.AllTimeRank != null).MeetName.Should().Be("Meet 1");
+        result.TopSprintEvent!.Label.Should().Be("Indoor 800M");
     }
 
     [Fact]

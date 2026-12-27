@@ -103,6 +103,8 @@ public static class SeasonWrapCalculator
     private static List<WrapSchoolRecord> SchoolRecords(IReadOnlyList<SeasonWrapMarkDto> marks) =>
         marks.Where(m => m.SRAtTime)
             .GroupBy(m => m.EventId)
+            // The first mark on file in an event looks like a record only because nothing older is on file. It counts while it stands.
+            .Where(g => g.Any(m => m.BrokeRecord || m.AllTimeRank == 1))
             .Select(g =>
             {
                 var best = g.OrderByDescending(Score).ThenBy(m => m.MeetDate).First();

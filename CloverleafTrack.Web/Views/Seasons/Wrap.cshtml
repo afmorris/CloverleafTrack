@@ -11,12 +11,12 @@
     {
         ImagePath = $"/seasons/{wrap.Name}/card.png",
         Description = CloverleafTrack.Web.Utilities.SeoHelper.Truncate($"Cloverleaf track and field, {Model.Label}. {Model.Lede}"),
-        CanonicalPath = wrap.Url,
+        CanonicalPath = wrap.CanonicalUrl,
         Breadcrumbs = new List<SeoBreadcrumbViewModel>
         {
             new() { Name = "Home", Path = "/" },
             new() { Name = "Seasons", Path = "/seasons" },
-            new() { Name = Model.Label, Path = wrap.Url }
+            new() { Name = Model.Label, Path = wrap.CanonicalUrl }
         }
     };
 }

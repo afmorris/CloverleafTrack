@@ -58,7 +58,7 @@ public static class MeetPageBuilder
     {
         public bool IsRelay => Event.EventType is EventType.RunningRelay or EventType.FieldRelay or EventType.JumpRelay or EventType.ThrowsRelay;
         public bool IsFieldRelay => Event.EventType is EventType.FieldRelay or EventType.JumpRelay or EventType.ThrowsRelay;
-        public int? TopTen => (Result.AllTimeRank ?? Result.RelayRank) is { } rank and <= 10 ? rank : null;
+        public int? TopTen => Result.TopTenRank;
 
         /// <summary>The place in the whole meet. Beating one other school in a dual is not the same thing as winning at an invitational.</summary>
         public int? Place => Result.Placings is [{ OpponentSchoolName: null } only] ? only.Place : null;

@@ -474,7 +474,8 @@ public class MeetServiceTests
 
         var result = await _service.GetMeetDetailsAsync("spring-invitational");
 
-        result!.GirlsEvents.SelectMany(e => e.Performances).ToDictionary(p => p.PerformanceId, p => p.RelayRank).Should().Equal(new Dictionary<int, int?> { [6] = null, [5] = 4 });
+        result!.TopTenAllTimeCount.Should().Be(1, "a relay's all-time place counts, as in the page's first sentence");
+        result.GirlsEvents.SelectMany(e => e.Performances).ToDictionary(p => p.PerformanceId, p => p.RelayRank).Should().Equal(new Dictionary<int, int?> { [6] = null, [5] = 4 });
     }
 
     // -------------------------------------------------------------------------

@@ -310,13 +310,13 @@ public static class HomePageBuilder
 
     private static bool IsVertical(RecordBreakDto r) => r.EventName.Contains("High Jump", StringComparison.OrdinalIgnoreCase) || r.EventName.Contains("Vault", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>Race gaps read like a clock ("0:02.69 faster"), field gaps like a tape ("10.5″ farther").</summary>
+    /// <summary>"2.69 seconds faster" in a race, "10.5″ farther" in a field event.</summary>
     private static string? Gap(RecordBreakDto r)
     {
         if (r is { TimeSeconds: { } time, OldTimeSeconds: { } oldTime })
         {
             var gap = Math.Round(oldTime - time, 2);
-            return gap <= 0 ? null : $"{Clock(gap)} faster";
+            return gap <= 0 ? null : $"{TimeGap(gap)} faster";
         }
 
         if (r is not { DistanceInches: { } distance, OldDistanceInches: { } oldDistance } || distance <= oldDistance) return null;

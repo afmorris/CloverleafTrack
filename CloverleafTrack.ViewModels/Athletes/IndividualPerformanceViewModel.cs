@@ -21,6 +21,8 @@ public class IndividualPerformanceViewModel
     public bool IsSchoolRecord { get; set; }
     /// <summary>Broke the school record when it was set but is no longer the record.</summary>
     public bool WasSchoolRecord { get; set; }
+    /// <summary>Beat an earlier school record. The first mark on file in an event was a record too, but it beat nothing.</summary>
+    public bool BrokeRecord { get; set; }
     public bool IsSeasonBest { get; set; }
     public int? AllTimeRank { get; set; }
     /// <summary>Raw numeric value for charting: TimeSeconds for running events, DistanceInches for field events.</summary>

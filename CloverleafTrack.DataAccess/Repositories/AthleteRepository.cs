@@ -131,6 +131,11 @@ ORDER BY a.LastName, a.FirstName;
                                     p.PRAtTime,
                                     p.PreviousBest,
                                     p.SRAtTime,
+                                    CAST(CASE WHEN p.SRAtTime = 1 AND EXISTS (SELECT 1
+                                                                              FROM Performances q
+                                                                              INNER JOIN Meets qm ON qm.Id = q.MeetId
+                                                                              WHERE q.EventId = p.EventId AND q.ResultStatus = 0 AND qm.Date < m.Date)
+                                         THEN 1 ELSE 0 END AS BIT) as BrokeRecord,
                                     p.SchoolRecord,
                                     p.SeasonBest,
                                     (SELECT MIN(lb.Rank)
@@ -176,6 +181,11 @@ ORDER BY a.LastName, a.FirstName;
                                     p.PRAtTime,
                                     p.PreviousBest,
                                     p.SRAtTime,
+                                    CAST(CASE WHEN p.SRAtTime = 1 AND EXISTS (SELECT 1
+                                                                              FROM Performances q
+                                                                              INNER JOIN Meets qm ON qm.Id = q.MeetId
+                                                                              WHERE q.EventId = p.EventId AND q.ResultStatus = 0 AND qm.Date < m.Date)
+                                         THEN 1 ELSE 0 END AS BIT) as BrokeRecord,
                                     p.SchoolRecord,
                                     p.SeasonBest,
                                     (SELECT MIN(lb.Rank)

@@ -30,7 +30,7 @@ AI never runs inside the site: an Opus subagent writes the text here in chat, a 
 - The writing rules are `SeasonSummaryPrompt.SystemPrompt` in `CloverleafTrack.Services/SeasonSummaryPrompt.cs`. If you change the rules or the fact-sheet shape, bump `SeasonSummaryPrompt.Version` and tell the user existing drafts were written under the old rules.
 - Data rules the writer must respect (they are also in the fact sheet's `notes`): the headline PR count counts a first-ever mark as a PR (generous); only "breakouts" / "biggest jumps" are real improvements; a school record whose `stillRecord` is false has since been broken; seated events never score for the team.
 - Never edit the database directly, never mark anything Approved, never call the Anthropic API.
-- The text can go stale if results change after it was written (the season is in progress, or marks are edited). Nothing detects this; regenerate when asked.
+- The text can go stale if results change after it was written (the season is in progress, or marks are edited). The admin page badges an approved text "Needs regeneration" and says why, and `list` returns the reasons as `problems`.
 
 ## Related
 

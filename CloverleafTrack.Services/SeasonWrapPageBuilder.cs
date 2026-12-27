@@ -55,7 +55,7 @@ public static class SeasonWrapPageBuilder
         page.IndividualRecords = wrap.SchoolRecords.Where(r => !r.IsRelay).Select(Record).ToList();
         page.RelayRecords = wrap.SchoolRecords.Where(r => r.IsRelay).Select(Record).ToList();
         if (page.IndividualRecords.Count > 0 && page.RelayRecords.Count > 0)
-            page.RecordsNote = $"{UpperFirst(NumberWord(page.IndividualRecords.Count))} individual, {NumberWord(page.RelayRecords.Count)} relay.";
+            page.RecordsNote = $"{UpperFirst(NumberWord(page.IndividualRecords.Count))} individual, {NumberWord(page.RelayRecords.Count)} {(page.RelayRecords.Count == 1 ? "relay" : "relays")}.";
 
         page.JumpsNote = over ? "Best before the season, then best during it." : "Best before the season, then best so far.";
         page.Jumps = wrap.Improvements.Select(i => new HomeRowViewModel
@@ -63,7 +63,7 @@ public static class SeasonWrapPageBuilder
             Href = $"/roster/{i.Athlete.Slug}",
             Name = i.Athlete.Name,
             Detail = $"{Event(i.Gender, i.EventName, i.Environment)}, {Primes(i.Before)} to {Primes(i.After)}",
-            Achievement = i.IsField ? $"+{(i.Difference >= 12 ? Inches(i.Difference) : ShortInches(i.Difference))}" : $"{Clock(i.Difference)} faster"
+            Achievement = i.IsField ? $"+{(i.Difference >= 12 ? Inches(i.Difference) : ShortInches(i.Difference))}" : $"{TimeGap(i.Difference)} faster"
         }).ToList();
         page.Points = Leaders(wrap.GirlsLeaders, "Girls").Concat(Leaders(wrap.BoysLeaders, "Boys"))
             .OrderByDescending(l => l.Points).Select(l => l.Row).ToList();
@@ -92,10 +92,14 @@ public static class SeasonWrapPageBuilder
         if (State(statePlaces) is { } state) parts.Add(state);
 
         // The first break of the season in an event is the one that ended the old record.
-        var oldest = breaks.GroupBy(b => b.EventId).Select(g => g.First()).Where(b => b.OldDate != null).MinBy(b => b.OldDate);
+        var broken = breaks.GroupBy(b => b.EventId).Select(g => g.First()).Where(b => b.OldDate != null).ToList();
+        var oldest = broken.MinBy(b => b.OldDate);
         if (oldest != null && oldest.MeetDate.Year - oldest.OldDate!.Value.Year >= LongStanding)
-            parts.Add($"a {LowerFirst(Event(oldest.Gender, oldest.EventName, oldest.Environment))} record from {oldest.OldDate.Value.Year} broken");
-        else if (wrap.SchoolRecordsSet > 0) // "Set", not "broken": some are the first mark on file in an event.
+        {
+            var others = broken.Count == 1 ? "" : broken.Count == 2 ? " and one other" : $" and {NumberWord(broken.Count - 1)} others";
+            parts.Add($"a {LowerFirst(Event(oldest.Gender, oldest.EventName, oldest.Environment))} record from {oldest.OldDate.Value.Year}{others} broken");
+        }
+        else if (wrap.SchoolRecordsSet > 0) // "Set", not "broken": some are the first mark on file in an event, and still stand.
             parts.Add(wrap.SchoolRecordsSet == 1 ? "a school record set" : $"{NumberWord(wrap.SchoolRecordsSet)} school records set");
 
         if (!wrap.IsPartialData && wrap.AthletesWithPRs > 0)

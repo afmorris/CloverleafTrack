@@ -51,7 +51,8 @@ public static class AthleteWrapCalculator
             IsPartial = IsPartial(s.SeasonName),
             Results = s.EventGroups.Sum(g => g.Performances.Count(p => p.HasMark)),
             PRs = IsPartial(s.SeasonName) ? 0 : s.EventGroups.Sum(g => g.Performances.Count(p => p.IsPersonalBest && !p.IsRelay)),
-            SchoolRecords = s.EventGroups.Count(g => g.Performances.Any(p => p.IsSchoolRecord || p.WasSchoolRecord))
+            SchoolRecords = s.EventGroups.Count(g => g.Performances.Any(p => p.IsSchoolRecord || p.BrokeRecord)),
+            SchoolRecordsSinceBroken = s.EventGroups.Count(g => g.Performances.Any(p => p.BrokeRecord) && !g.Performances.Any(p => p.IsSchoolRecord))
         }).ToList();
 
         vm.Bests = d.PersonalRecords
@@ -115,7 +116,9 @@ public static class AthleteWrapCalculator
                 EventKey = byEvent.First().EventKey,
                 Environment = byEvent.Key.Environment,
                 IsField = isField,
-                Gain = gain
+                Gain = gain,
+                Seasons = all.Select(x => x.Season).Distinct()
+                    .Count(s => SeasonSortKey(s.SeasonName) >= SeasonSortKey(first.Season.SeasonName) && SeasonSortKey(s.SeasonName) <= SeasonSortKey(best.Season.SeasonName))
             });
         }
 

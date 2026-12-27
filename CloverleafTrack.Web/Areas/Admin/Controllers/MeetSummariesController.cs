@@ -1,4 +1,6 @@
 using CloverleafTrack.DataAccess.Interfaces;
+using CloverleafTrack.Models;
+using CloverleafTrack.Models.Enums;
 using CloverleafTrack.Services;
 using CloverleafTrack.Services.Interfaces;
 using CloverleafTrack.ViewModels.Admin.MeetSummaries;
@@ -45,7 +47,8 @@ public class MeetSummariesController(
                 Status = s?.Status,
                 Model = s?.Model,
                 GeneratedAt = s?.GeneratedAt,
-                ReviewedAt = s?.ReviewedAt
+                ReviewedAt = s?.ReviewedAt,
+                Problems = await ProblemsAsync(s)
             });
         }
 
@@ -71,25 +74,23 @@ public class MeetSummariesController(
 
         var meets = (await meetRepository.GetFilteredAsync(null, season.Id, null, null)).OrderBy(m => m.Date).ToList();
         var summaries = (await summaryRepository.GetForMeetsAsync(meets.Select(m => m.Id))).ToDictionary(s => s.MeetId);
-        return Json(new
+        var rows = new List<object>();
+        foreach (var m in meets)
         {
-            seasonId = season.Id,
-            seasonName = season.Name,
-            meets = meets.Select(m =>
+            summaries.TryGetValue(m.Id, out var s);
+            rows.Add(new
             {
-                summaries.TryGetValue(m.Id, out var s);
-                return new
-                {
-                    meetId = m.Id,
-                    name = m.Name,
-                    date = m.Date.ToString("yyyy-MM-dd"),
-                    level = m.MeetLevel.ToString(),
-                    hasSummary = s != null,
-                    status = s?.Status.ToString(),
-                    model = s?.Model
-                };
-            })
-        });
+                meetId = m.Id,
+                name = m.Name,
+                date = m.Date.ToString("yyyy-MM-dd"),
+                level = m.MeetLevel.ToString(),
+                hasSummary = s != null,
+                status = s?.Status.ToString(),
+                model = s?.Model,
+                problems = await ProblemsAsync(s)
+            });
+        }
+        return Json(new { seasonId = season.Id, seasonName = season.Name, meets = rows });
     }
 
     /// <summary>Raw fact sheet JSON for a meet — lets a Claude Code session (or you) read exactly what the model is given.</summary>
@@ -138,4 +139,7 @@ public class MeetSummariesController(
         await summaryRepository.DeleteAsync(id);
         return RedirectToAction(nameof(Index), new { seasonId });
     }
+
+    private async Task<List<string>> ProblemsAsync(MeetSummary? s) =>
+        s is { Status: SummaryStatus.Approved } ? SummaryFactCheck.Problems(s.SummaryText, await summaryService.GetFactSheetAsync(s.MeetId)) : [];
 }

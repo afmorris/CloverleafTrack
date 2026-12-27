@@ -1,0 +1,9 @@
+@model List<string>
+@* What an approved summary says that today's data doesn't. Shown above the text on the three summary pages. *@
+@if (Model.Count > 0)
+{
+    <div style="background:#fdecea; border-left:3px solid #dc3545; color:#8a1f2b; padding:10px 14px; border-radius:4px; font-size:14px; margin:10px 0;">
+        <b>Needs regeneration</b>
+        <ul style="margin:4px 0 0 18px;">@foreach (var problem in Model) { <li>@problem</li> }</ul>
+    </div>
+}

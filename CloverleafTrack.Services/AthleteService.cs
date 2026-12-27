@@ -318,17 +318,16 @@ public class AthleteService(
         var individualPRs = performances
             .Where(p => p.PersonalBest && p.RelayAthletes == null)
             .GroupBy(p => p.EventId)
-            // A best matched later is flagged twice, but only one of the two holds the all-time place: show that one.
-            .Select(g => g.OrderBy(p => p.AllTimeRank ?? int.MaxValue).ThenByDescending(p => p.MeetDate).First());
+            .Select(FirstOfEqual);
 
         // Relay bests — compute best per relay event (fastest time / farthest distance)
         // since the PersonalBest flag is not reliably set on relay performances
         var relayBests = performances
             .Where(p => p.RelayAthletes != null)
             .GroupBy(p => p.EventId)
-            .Select(g => g.First().TimeSeconds.HasValue
-                ? g.OrderBy(p => p.TimeSeconds).ThenBy(p => p.AllTimeRank ?? int.MaxValue).First()
-                : g.OrderByDescending(p => p.DistanceInches).ThenBy(p => p.AllTimeRank ?? int.MaxValue).First());
+            .Select(g => FirstOfEqual(g.First().TimeSeconds.HasValue
+                ? g.Where(p => p.TimeSeconds == g.Min(x => x.TimeSeconds))
+                : g.Where(p => p.DistanceInches == g.Max(x => x.DistanceInches))));
 
         var personalRecords = individualPRs
             .Concat(relayBests)
@@ -399,7 +398,7 @@ public class AthleteService(
             {
                 SeasonName = seasonGroup.Key.SeasonName,
                 PRCount = seasonGroup.Count(p => p.PRAtTime),
-                SchoolRecordCount = seasonGroup.Count(p => p.SRAtTime || p.AllTimeRank == 1),
+                SchoolRecordCount = seasonGroup.Count(p => p.BrokeRecord || p.AllTimeRank == 1),
                 EventGroups = seasonGroup
                     .GroupBy(p => new { p.EventId, p.EventName, p.EventCategorySortOrder, p.EventSortOrder, p.Environment })
                     .OrderBy(eg => eg.Key.EventCategorySortOrder)
@@ -447,6 +446,7 @@ public class AthleteService(
                                     PreviousBest = p.PRAtTime ? MeetService.FormatPreviousBest(p.PreviousBest, isFieldEvent) : null,
                                     IsSchoolRecord = p.AllTimeRank == 1,
                                     WasSchoolRecord = p.SRAtTime && p.AllTimeRank != 1,
+                                    BrokeRecord = p.BrokeRecord,
                                     IsSeasonBest = p.SeasonBest,
                                     AllTimeRank = p.AllTimeRank,
                                     RawValue = p.DistanceInches ?? p.TimeSeconds,
@@ -475,6 +475,7 @@ public class AthleteService(
             TopSprintEvent = topSprintEvent != null ? new AthleteTopEventViewModel
             {
                 EventName = topSprintEvent.EventName,
+                Label = PageText.EventLabel(topSprintEvent.EventName, topSprintEvent.Environment),
                 Performance = topSprintEvent.Performance,
                 AllTimeRank = topSprintEvent.AllTimeRank,
                 Environment = topSprintEvent.Environment
@@ -482,6 +483,7 @@ public class AthleteService(
             TopFieldEvent = topFieldEvent != null ? new AthleteTopEventViewModel
             {
                 EventName = topFieldEvent.EventName,
+                Label = PageText.EventLabel(topFieldEvent.EventName, topFieldEvent.Environment),
                 Performance = topFieldEvent.Performance,
                 AllTimeRank = topFieldEvent.AllTimeRank,
                 Environment = topFieldEvent.Environment
@@ -498,6 +500,19 @@ public class AthleteService(
             Seasons = seasons,
             CareerCharts = await BuildCareerCharts(performances, athlete.GraduationYear)
         };
+    }
+
+    /// <summary>
+    /// A best that was matched later belongs to the first time it was run, as with PRAtTime, and so does its all-time place. A database
+    /// from before migration_leaderboard_ties.sql can have the place on the later one.
+    /// </summary>
+    private static AthletePerformanceDto FirstOfEqual(IEnumerable<AthletePerformanceDto> equal)
+    {
+        var marks = equal.OrderBy(p => p.MeetDate).ThenByDescending(p => p.PRAtTime).ToList();
+        var rank = marks.Min(p => p.AllTimeRank);
+        foreach (var mark in marks) mark.AllTimeRank = null;
+        marks[0].AllTimeRank = rank;
+        return marks[0];
     }
 
     /// <summary>

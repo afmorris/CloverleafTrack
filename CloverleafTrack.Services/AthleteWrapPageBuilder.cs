@@ -28,7 +28,7 @@ public static class AthleteWrapPageBuilder
         page.Lede = Lede(wrap, countPrs, onTeam);
         page.When = $"Class of {wrap.GraduationYear}, {(wrap.Seasons == 1 ? SeasonLabel(wrap.FirstSeason) : $"{SeasonLabel(wrap.FirstSeason)} to {SeasonLabel(wrap.LastSeason)}")}.";
         page.Note = !wrap.HasPartialSeasons ? null
-            : countPrs ? "Only some results from before 2020–21 are on file, so personal records are counted from then on." : "Only some results from these seasons are on file, mostly the ones that scored.";
+            : countPrs ? "Only some results from before 2020–21 are on file, so personal records are counted from then on." : $"Only some results from {(wrap.Seasons == 1 ? "this season" : "these seasons")} are on file, mostly the ones that scored.";
         page.Counts = new[]
         {
             Number(wrap.Seasons, "season"),
@@ -43,7 +43,7 @@ public static class AthleteWrapPageBuilder
             Href = EventHref(i.EventKey),
             Name = EventLabel(i.EventName, i.Environment, suffix: true),
             Detail = $"{Primes(i.First)} to {Primes(i.Best)}",
-            Achievement = i.IsField ? $"+{Length(i.Gain)}" : $"{Clock(i.Gain)} faster"
+            Achievement = i.IsField ? $"+{Length(i.Gain)}" : $"{TimeGap(i.Gain)} faster"
         }).ToList();
         page.Seasons = wrap.SeasonRows.Select(s => new HomeRowViewModel
         {
@@ -51,7 +51,7 @@ public static class AthleteWrapPageBuilder
             Name = SeasonLabel(s.Name),
             Detail = string.Join(", ", new[] { s.Class, Count(s.Meets, "meet"), Count(s.Events, "event") }.Where(p => !string.IsNullOrEmpty(p))),
             Mark = s.IsPartial || s.PRs == 0 ? "" : Count(s.PRs, "PR"),
-            Achievement = s.SchoolRecords == 0 ? null : $"{Count(s.SchoolRecords, "school record")} set"
+            Achievement = s.SchoolRecords == 0 ? null : $"{Count(s.SchoolRecords, "school record")} set{SinceBroken(s)}"
         }).ToList();
         return page;
     }
@@ -60,25 +60,38 @@ public static class AthleteWrapPageBuilder
     private static string Lede(AthleteWrapViewModel wrap, bool countPrs, bool onTeam)
     {
         var parts = new List<string>();
+        var endsWithOwnSpan = false;
         if (wrap.SchoolRecords > 0) parts.Add(wrap.SchoolRecords == 1 ? "a school record" : $"{NumberWord(wrap.SchoolRecords)} school records");
         else if (wrap.TopTenEvents > 0) parts.Add(wrap.TopTenEvents == 1 ? "a mark in the all-time top 10" : $"{NumberWord(wrap.TopTenEvents)} marks in the all-time top 10");
 
         if (wrap.Improvements.FirstOrDefault() is { } jump)
         {
             var name = LowerFirst(EventLabel(jump.EventName, jump.Environment));
-            parts.Add(jump.IsField ? $"{Length(jump.Gain)} added in the {name}" : $"{Clock(jump.Gain)} taken off the {name}");
+            var gain = jump.IsField ? $"{Length(jump.Gain)} added in the {name}" : $"{TimeGap(jump.Gain)} taken off the {name}";
+            // The sentence ends with the length of the career. A gain that came faster than that has to say so itself.
+            parts.Add(jump.Seasons == wrap.Seasons ? gain : $"{gain} in {Seasons(jump.Seasons)}");
+            endsWithOwnSpan = jump.Seasons != wrap.Seasons;
         }
 
-        if (countPrs && wrap.PRs > 0) parts.Add(wrap.PRs == 1 ? "a personal record" : $"{NumberWord(wrap.PRs)} personal records");
+        if (countPrs && wrap.PRs > 0)
+        {
+            endsWithOwnSpan = false;
+            parts.Add(wrap.PRs == 1 ? "a personal record" : $"{NumberWord(wrap.PRs)} personal records");
+        }
         else if (parts.Count == 0) parts.Add(wrap.Results == 1 ? "one mark on file" : $"{NumberWord(wrap.Results)} marks on file");
 
-        var career = $" in {(wrap.Seasons == 1 ? "one season" : $"{NumberWord(wrap.Seasons)} seasons")}{(onTeam ? " so far" : "")}.";
+        var career = endsWithOwnSpan ? "." : $" in {Seasons(wrap.Seasons)}{(onTeam ? " so far" : "")}.";
         return UpperFirst(parts.Count < 3 ? JoinNames(parts) : $"{string.Join(", ", parts.Take(parts.Count - 1))}, and {parts[^1]}") + career;
     }
 
-    /// <summary>Every school record, however many, then the next best up to five.</summary>
+    private static string Seasons(int n) => n == 1 ? "one season" : $"{NumberWord(n)} seasons";
+
+    private static string SinceBroken(AthleteWrapSeason s) =>
+        s.SchoolRecordsSinceBroken == 0 ? "" : s.SchoolRecordsSinceBroken == s.SchoolRecords ? ", since broken" : $", {NumberWord(s.SchoolRecordsSinceBroken)} since broken";
+
+    /// <summary>Every all-time top 10 mark, however many, then the next best up to five. Records and places come first in the list.</summary>
     private static IEnumerable<AthleteBestViewModel> Top(List<AthleteBestViewModel> rows) =>
-        rows.Take(Math.Max(BestsPerList, rows.Count(r => r.IsSchoolRecord)));
+        rows.Take(Math.Max(BestsPerList, rows.Count(r => r.IsSchoolRecord || r.AllTimeRank is <= 10)));
 
     private static HomeRowViewModel Best(AthleteBestViewModel best) => new()
     {

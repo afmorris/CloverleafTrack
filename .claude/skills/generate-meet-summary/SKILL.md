@@ -31,7 +31,7 @@ Generation happens here, in chat: there are no generate buttons and no Anthropic
 
 - The writing rules are `MeetSummaryPrompt.SystemPrompt` in `CloverleafTrack.Services/MeetSummaryPrompt.cs`. If you change the rules or the fact-sheet shape, bump `MeetSummaryPrompt.Version` and tell the user existing drafts were written under the old rules.
 - Never edit the database directly, never mark anything Approved, never call the Anthropic API.
-- A summary can go stale if performances are edited after it was written. Nothing detects this automatically; when the user says a meet's results changed, regenerate it.
+- A summary can go stale if performances are edited after it was written. The admin page badges an approved text "Needs regeneration" and says why, and `list` returns the reasons as `problems`. "Regenerate the stale ones" means every meet with `problems`.
 - Relay members come as arrays of names; relays never carry a `pr` flag, so never claim a relay personal best.
 - No team result in the fact sheet means say nothing about who won the team competition (double duals are scored per opponent and are often not entered).
 

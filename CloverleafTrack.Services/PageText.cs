@@ -104,8 +104,12 @@ public static partial class PageText
         return $"{(gender == Gender.Male ? "Boys" : gender == Gender.Female ? "Girls" : "Mixed")} {LowerFirst(EventLabel(plain, environment))}";
     }
 
-    /// <summary>A gap between two times, read like a clock: "0:02.69".</summary>
-    internal static string Clock(double seconds) => string.Create(CultureInfo.InvariantCulture, $"{(int)(seconds / 60)}:{seconds % 60:00.00}");
+    /// <summary>A gap between two times: "0.57 seconds", or "1:02.69" from a minute up.</summary>
+    internal static string TimeGap(double seconds)
+    {
+        seconds = Math.Round(seconds, 2);
+        return seconds < 60 ? $"{Time(seconds)} seconds" : Time(seconds);
+    }
 
     internal static string ShortInches(double inches) => string.Create(CultureInfo.InvariantCulture, $"{inches:0.##}″");
 
