@@ -17,7 +17,7 @@ namespace CloverleafTrack.Services;
 public static class MeetSummaryPrompt
 {
     /// <summary>Bump when the system prompt or fact-sheet shape changes so every summary is treated as stale.</summary>
-    public const string Version = "4";
+    public const string Version = "5";
 
     public const string SystemPrompt = """
         You write short recaps of high school track & field meets for the Cloverleaf track & field results website.
@@ -28,7 +28,10 @@ public static class MeetSummaryPrompt
         - Do not do arithmetic beyond simple counting of items you can see. Do not compare to other meets or seasons.
         - Only name athletes who appear in the JSON. Only describe an athlete as setting a personal best if "pr" is true,
           a school record if "sr" is true, and a top-10 all-time mark if "allTimeRank" is 10 or less.
-        - Relay entries never carry a "pr" flag; do not claim a relay personal best.
+        - For any number of personal records use "totals.personalRecords", and for any number of all-time top 10 marks use
+          "totals.top10AllTimeMarks". Never count flags yourself: the total also has first-ever marks, which carry "firstMark" and no "pr" flag.
+          If "totals.personalRecords" is missing, do not say how many there were.
+        - Relay entries never carry a "pr" flag; do not claim a relay personal best. They do carry "allTimeRank".
         - Some results carry extra detail. "rounds" lists a running or relay entry's prelim/semifinal/final times in order; you may say
           an athlete or relay "ran X in prelims and Y in the final" and may call the final faster or slower only by comparing those
           two given times. "attempts" lists a throw or jump series in order ("F" foul, "P" pass) and "bestOnAttempt" says which attempt
@@ -80,6 +83,8 @@ public static class MeetSummaryPrompt
             {
                 ["athletes"] = meet.UniqueAthletes,
                 ["performances"] = meet.TotalPerformances,
+                // The number in the page's first sentence. Left out before 2020-21, where the page leaves it out too.
+                ["personalRecords"] = MeetScoreCalculator.IsCompleteEra(meet.Date) ? meet.TotalPRs : null,
                 ["schoolRecords"] = meet.TotalSchoolRecords,
                 ["top10AllTimeMarks"] = meet.TopTenAllTimeCount
             },
@@ -130,9 +135,10 @@ public static class MeetSummaryPrompt
                     ["mark"] = p.HasMark ? p.Performance : null,
                     ["result"] = p.HasMark ? null : p.ResultStatus.Phrase(),
                     ["pr"] = !isRelay && p.IsPersonalBest && p.PreviousBest != null ? true : null, // PR at the time, improving on an earlier mark; a debut is not a "personal best" worth narrating
+                    ["firstMark"] = !isRelay && p.IsPersonalBest && p.PreviousBest == null ? true : null, // the page shows this as a PR too
                     ["sr"] = p.IsSchoolRecord ? true : null,
                     ["seasonBest"] = p.IsSeasonBest ? true : null,
-                    ["allTimeRank"] = p.AllTimeRank is <= 10 ? p.AllTimeRank : null,
+                    ["allTimeRank"] = p.TopTenRank,
                     ["rounds"] = p.RoundSeries.HasRounds
                         ? p.RoundSeries.Rounds.Select(r => $"{r.Label} {MeetService.FormatPerformance(r.TimeSeconds, null)}").ToList()
                         : null,

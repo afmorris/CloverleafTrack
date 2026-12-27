@@ -19,6 +19,8 @@ public class AthletePerformanceDto
     public bool PRAtTime { get; set; }
     public double? PreviousBest { get; set; }
     public bool SRAtTime { get; set; }
+    /// <summary>A school record that beat an earlier one. False for an event's first mark on file, which SRAtTime flags too.</summary>
+    public bool BrokeRecord { get; set; }
     public bool SchoolRecord { get; set; }
     public bool SeasonBest { get; set; }
     /// <summary>Only non-Mark values come from <c>GetNoMarkResultsForAthleteAsync</c>; the main performance query returns marks only.</summary>

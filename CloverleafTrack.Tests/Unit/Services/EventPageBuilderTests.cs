@@ -68,7 +68,7 @@ public class EventPageBuilderTests
         var page = Build(Mark(1, 500, "2026-05-01"), Mark(2, 565.5, "2010-05-01"), Mark(4, 565.5, "2012-05-01"), Mark(3, 571.78, "2000-05-01"));
 
         page.History!.Note.Should().Be("Broken twice since 2000.");
-        page.History.Rows.Select(r => r.Note).Should().Equal("1:05.50 faster", "0:06.28 faster", "First on file");
+        page.History.Rows.Select(r => r.Note).Should().Equal("1:05.50 faster", "6.28 seconds faster", "First on file");
     }
 
     [Theory]
@@ -90,7 +90,7 @@ public class EventPageBuilderTests
         page.Top.Rows.Take(4).Select(r => r.Rank).Should().Equal(1, 2, 2, 4);
         page.Top.Rows.Take(2).Select(r => r.OnTeamNow).Should().Equal(false, true);
         page.Top.Rows[0].Detail.Should().Be("Senior, 2026");
-        page.Top.Rows[1].Detail.Should().Be("Junior, 2026. 0:01.00 back");
+        page.Top.Rows[1].Detail.Should().Be("Junior, 2026. 1.00 seconds back");
         page.All.Should().HaveCount(13);
         page.AllTitle.Should().Be("All 13 races on file");
     }

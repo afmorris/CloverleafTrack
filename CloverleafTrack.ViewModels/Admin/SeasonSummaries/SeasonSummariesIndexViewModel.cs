@@ -18,4 +18,7 @@ public class SeasonSummaryRow
     public string? Model { get; set; }
     public DateTime? GeneratedAt { get; set; }
     public DateTime? ReviewedAt { get; set; }
+
+    /// <summary>What an Approved text says that today's data doesn't (SummaryFactCheck). Not empty means it needs regeneration.</summary>
+    public List<string> Problems { get; set; } = new();
 }

@@ -172,7 +172,7 @@ public class MeetService(
             TotalPRs = performances.Count(p => p.PRAtTime),
             TotalSchoolRecords = performances.Count(p => p.SRAtTime || p.AllTimeRank == 1),
             UniqueAthletes = uniqueAthletes,
-            TopTenAllTimeCount = mappedPerformances.Count(p => p.AllTimeRank is <= 10),
+            TopTenAllTimeCount = mappedPerformances.Count(p => p.TopTenRank.HasValue),
             SeasonBestCount = mappedPerformances.Count(p => p.IsSeasonBest),
             PlacingCount = mappedPerformances.Count(p => p.HasPlacing),
             HasMixedEvents = mixedEvents.Any(),
@@ -187,7 +187,12 @@ public class MeetService(
     /// MeetScore needs every mark in the database (PR detection compares against all earlier meets), so scores are
     /// always computed for all meets together and looked up by meet id. See MeetScoreCalculator / BRAIN.md [C45].
     /// </summary>
-    public async Task<Dictionary<int, MeetScoreViewModel>> GetMeetScoresAsync()
+    public Task<Dictionary<int, MeetScoreViewModel>> GetMeetScoresAsync() => meetScores ??= LoadMeetScoresAsync();
+
+    /// <summary>Kept for the request: checking the approved summaries loads many meets, and each needs the same scores.</summary>
+    private Task<Dictionary<int, MeetScoreViewModel>>? meetScores;
+
+    private async Task<Dictionary<int, MeetScoreViewModel>> LoadMeetScoresAsync()
     {
         var marks = await meetRepository.GetMeetScoreMarksAsync() ?? new List<MeetScoreMark>();
         return MeetScoreCalculator.Calculate(marks).ToDictionary(

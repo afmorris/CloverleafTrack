@@ -1,4 +1,7 @@
 using CloverleafTrack.DataAccess.Interfaces;
+using CloverleafTrack.Models;
+using CloverleafTrack.Models.Enums;
+using CloverleafTrack.Services;
 using CloverleafTrack.Services.Interfaces;
 using CloverleafTrack.ViewModels.Admin.SeasonSummaries;
 using Microsoft.AspNetCore.Mvc;
@@ -17,10 +20,11 @@ public class SeasonSummariesController(
     {
         var seasons = (await seasonRepository.GetAllAsync()).OrderByDescending(s => s.StartDate).ToList();
         var summaries = (await summaryRepository.GetAllAsync()).ToDictionary(s => s.SeasonId);
-        var rows = seasons.Select(season =>
+        var rows = new List<SeasonSummaryRow>();
+        foreach (var season in seasons)
         {
             summaries.TryGetValue(season.Id, out var s);
-            return new SeasonSummaryRow
+            rows.Add(new SeasonSummaryRow
             {
                 SeasonId = season.Id,
                 SeasonName = season.Name,
@@ -30,9 +34,10 @@ public class SeasonSummariesController(
                 Status = s?.Status,
                 Model = s?.Model,
                 GeneratedAt = s?.GeneratedAt,
-                ReviewedAt = s?.ReviewedAt
-            };
-        }).ToList();
+                ReviewedAt = s?.ReviewedAt,
+                Problems = await ProblemsAsync(s)
+            });
+        }
         return View(new SeasonSummariesIndexViewModel { Rows = rows });
     }
 
@@ -42,22 +47,22 @@ public class SeasonSummariesController(
     {
         var seasons = (await seasonRepository.GetAllAsync()).OrderByDescending(s => s.StartDate).ToList();
         var summaries = (await summaryRepository.GetAllAsync()).ToDictionary(s => s.SeasonId);
-        return Json(new
+        var rows = new List<object>();
+        foreach (var season in seasons)
         {
-            seasons = seasons.Select(season =>
+            summaries.TryGetValue(season.Id, out var s);
+            rows.Add(new
             {
-                summaries.TryGetValue(season.Id, out var s);
-                return new
-                {
-                    seasonId = season.Id,
-                    name = season.Name,
-                    current = season.IsCurrentSeason,
-                    hasSummary = s != null,
-                    status = s?.Status.ToString(),
-                    model = s?.Model
-                };
-            })
-        });
+                seasonId = season.Id,
+                name = season.Name,
+                current = season.IsCurrentSeason,
+                hasSummary = s != null,
+                status = s?.Status.ToString(),
+                model = s?.Model,
+                problems = await ProblemsAsync(s)
+            });
+        }
+        return Json(new { seasons = rows });
     }
 
     /// <summary>Raw fact sheet JSON for a season — exactly what the writer is given.</summary>
@@ -112,4 +117,7 @@ public class SeasonSummariesController(
         await summaryRepository.DeleteAsync(id);
         return RedirectToAction(nameof(Index));
     }
+
+    private async Task<List<string>> ProblemsAsync(SeasonSummary? s) =>
+        s is { Status: SummaryStatus.Approved } ? SummaryFactCheck.Problems(s.SummaryText, await summaryService.GetFactSheetAsync(s.SeasonId)) : [];
 }

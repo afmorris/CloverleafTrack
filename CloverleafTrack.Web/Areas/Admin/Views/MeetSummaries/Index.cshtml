@@ -25,6 +25,7 @@
     .badge-draft { background: #fff3cd; color: #856404; }
     .badge-approved { background: #e8f5e9; color: #388e3c; }
     .badge-none { background: #f5f5f5; color: #757575; }
+    .badge-stale { background: #fdecea; color: #b3261e; }
     .badge-jv { background: #e1f5fe; color: #01579b; }
     .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .actions form { display: inline; }
@@ -57,7 +58,7 @@
                 <h3>
                     @row.MeetName
                     @if (row.IsJv) { <span class="badge badge-jv">JV</span> }
-                    @if (row.Status == CloverleafTrack.Models.Enums.SummaryStatus.Approved) { <span class="badge badge-approved">Approved</span> }
+                    @if (row.Status == CloverleafTrack.Models.Enums.SummaryStatus.Approved) { <span class="badge badge-approved">Approved</span> if (row.Problems.Count > 0) { <span class="badge badge-stale">Needs regeneration</span> } }
                     else if (row.Status == CloverleafTrack.Models.Enums.SummaryStatus.Draft) { <span class="badge badge-draft">Draft</span> }
                     else { <span class="badge badge-none">No summary</span> }
                 </h3>
@@ -75,6 +76,7 @@
 
         @if (row.SummaryId.HasValue)
         {
+            <partial name="_SummaryProblems" model="row.Problems" />
             <div class="summary @(row.Status == CloverleafTrack.Models.Enums.SummaryStatus.Approved ? "approved" : "")">@Html.Raw(row.SummaryHtml)</div>
             <div class="actions">
                 @if (row.Status == CloverleafTrack.Models.Enums.SummaryStatus.Approved)

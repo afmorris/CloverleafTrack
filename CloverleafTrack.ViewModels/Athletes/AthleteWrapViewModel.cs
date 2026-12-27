@@ -64,6 +64,8 @@ public class AthleteWrapImprovement
     /// <summary>Relative improvement used only to rank events against each other (seconds and inches are not comparable).</summary>
     public double Percent { get; set; }
     public int Performances { get; set; }
+    /// <summary>The athlete's seasons from the first mark to the best, both included: 1 when it all came in one season.</summary>
+    public int Seasons { get; set; }
 }
 
 public class AthleteWrapBest
@@ -88,6 +90,11 @@ public class AthleteWrapSeason
     public bool IsPartial { get; set; }
     public int Results { get; set; }
     public int PRs { get; set; }
-    /// <summary>Events in which the school record was set that season, even if it has been broken since.</summary>
+    /// <summary>
+    /// Events in which the athlete broke the school record that season, or set one that still stands. The first mark on file in an event
+    /// that has been beaten since is not counted: it only looks like a record because nothing older is on file.
+    /// </summary>
     public int SchoolRecords { get; set; }
+    /// <summary>How many of <see cref="SchoolRecords"/> have been broken since.</summary>
+    public int SchoolRecordsSinceBroken { get; set; }
 }

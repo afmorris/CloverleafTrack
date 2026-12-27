@@ -1,4 +1,5 @@
 using CloverleafTrack.DataAccess.Interfaces;
+using CloverleafTrack.Models;
 using CloverleafTrack.Models.Enums;
 using CloverleafTrack.Services;
 using CloverleafTrack.ViewModels.Admin.AthleteSummaries;
@@ -48,7 +49,8 @@ public class AthleteSummariesController(
                 SummaryHtml = s == null ? null : await linkService.LinkifyAsync(a.Id, s.SummaryText),
                 Status = s?.Status,
                 Model = s?.Model,
-                GeneratedAt = s?.GeneratedAt
+                GeneratedAt = s?.GeneratedAt,
+                Problems = await ProblemsAsync(s)
             };
         }));
 
@@ -72,23 +74,26 @@ public class AthleteSummariesController(
         var competedSenior = await CompetedSeniorYearAsync(year);
         var athletes = classAthletes.Where(a => includeAll || competedSenior.Contains(a.Id)).ToList();
         var summaries = (await summaryRepository.GetForAthletesAsync(athletes.Select(a => a.Id))).ToDictionary(s => s.AthleteId);
+        var rows = new List<object>();
+        foreach (var a in athletes)
+        {
+            summaries.TryGetValue(a.Id, out var s);
+            rows.Add(new
+            {
+                athleteId = a.Id,
+                name = $"{a.FirstName} {a.LastName}",
+                team = a.Gender == Gender.Female ? "girls" : "boys",
+                competedSenior = competedSenior.Contains(a.Id),
+                hasSummary = s != null,
+                status = s?.Status.ToString(),
+                model = s?.Model,
+                problems = await ProblemsAsync(s)
+            });
+        }
         return Json(new
         {
             graduationYear = year,
-            athletes = athletes.Select(a =>
-            {
-                summaries.TryGetValue(a.Id, out var s);
-                return new
-                {
-                    athleteId = a.Id,
-                    name = $"{a.FirstName} {a.LastName}",
-                    team = a.Gender == Gender.Female ? "girls" : "boys",
-                    competedSenior = competedSenior.Contains(a.Id),
-                    hasSummary = s != null,
-                    status = s?.Status.ToString(),
-                    model = s?.Model
-                };
-            }),
+            athletes = rows,
             excluded = classAthletes.Where(a => !competedSenior.Contains(a.Id)).Select(a => $"{a.FirstName} {a.LastName}")
         });
     }
@@ -154,4 +159,7 @@ public class AthleteSummariesController(
         var target = now.Month >= 7 ? now.Year : now.Year - 1;
         return years.Where(y => y <= target).DefaultIfEmpty(years.FirstOrDefault()).Max();
     }
+
+    private async Task<List<string>> ProblemsAsync(AthleteSummary? s) =>
+        s is { Status: SummaryStatus.Approved } ? SummaryFactCheck.Problems(s.SummaryText, await summaryService.GetFactSheetAsync(s.AthleteId)) : [];
 }

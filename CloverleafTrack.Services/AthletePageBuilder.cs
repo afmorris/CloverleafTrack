@@ -201,7 +201,8 @@ public static class AthletePageBuilder
             Mark = Primes(r.Performance),
             Note = note,
             NoteIsAchievement = achievement,
-            IsSchoolRecord = r.IsSchoolRecord
+            IsSchoolRecord = r.IsSchoolRecord,
+            AllTimeRank = r.AllTimeRank
         };
     }
 

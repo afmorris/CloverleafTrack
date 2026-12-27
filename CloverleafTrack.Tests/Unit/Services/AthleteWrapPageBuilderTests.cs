@@ -8,9 +8,9 @@ namespace CloverleafTrack.Tests.Unit.Services;
 
 public class AthleteWrapPageBuilderTests
 {
-    private static IndividualPerformanceViewModel P(string mark, double raw, string date, bool pr = false, string? relay = null, bool sr = false, bool was = false) => new()
+    private static IndividualPerformanceViewModel P(string mark, double raw, string date, bool pr = false, string? relay = null, bool sr = false, bool was = false, bool broke = false) => new()
     {
-        Performance = mark, RawValue = raw, Date = DateTime.Parse(date), MeetName = $"Meet {date}", IsPersonalBest = pr, RelayAthletes = relay, IsSchoolRecord = sr, WasSchoolRecord = was
+        Performance = mark, RawValue = raw, Date = DateTime.Parse(date), MeetName = $"Meet {date}", IsPersonalBest = pr, RelayAthletes = relay, IsSchoolRecord = sr, WasSchoolRecord = was, BrokeRecord = broke
     };
 
     private static EventPerformanceGroupViewModel G(int id, string name, bool field, params IndividualPerformanceViewModel[] perfs) =>
@@ -37,7 +37,7 @@ public class AthleteWrapPageBuilderTests
     private static SeasonPerformanceViewModel[] TwoSeasons =>
     [
         Season("2025-2026", G(1, "400M", false, P("57.00", 57, "2026-05-01", pr: true, sr: true)), G(3, "4x400M Relay", false, P("4:00.00", 240, "2026-05-01", pr: true, relay: "Sam Stride|~|Al Fast", sr: true))),
-        Season("2024-2025", G(1, "400M", false, P("60.00", 60, "2025-04-01", pr: true), P("59.00", 59, "2025-04-08", pr: true, was: true)))
+        Season("2024-2025", G(1, "400M", false, P("60.00", 60, "2025-04-01", pr: true), P("59.00", 59, "2025-04-08", pr: true, was: true, broke: true)))
     ];
 
     [Fact]
@@ -45,7 +45,7 @@ public class AthleteWrapPageBuilderTests
     {
         var records = new List<PersonalRecordViewModel> { Record(1, "400M", "57.00", 1), Record(3, "4x400M Relay", "4:00.00", 1, "Sam Stride|~|Al Fast") };
 
-        Build(Winter, records, TwoSeasons).Lede.Should().Be("Two school records, 0:03.00 taken off the 400M, and three personal records in two seasons.");
+        Build(Winter, records, TwoSeasons).Lede.Should().Be("Two school records, 3.00 seconds taken off the 400M, and three personal records in two seasons.");
         Build(Spring, records, TwoSeasons).Lede.Should().EndWith("in two seasons so far.");
     }
 
@@ -57,9 +57,9 @@ public class AthleteWrapPageBuilderTests
         page.When.Should().Be("Class of 2026, 2024–25 to 2025–26.");
         page.Counts.Select(c => $"{c.Number} {c.Label}").Should().Equal("2 seasons", "3 meets", "3 personal records", "1 school record held");
         page.Seasons.Select(s => (s.Name, s.Detail, s.Mark, s.Achievement)).Should().Equal(
-            ("2024–25", "Junior, 2 meets, 1 event", "2 PRs", "1 school record set"),
+            ("2024–25", "Junior, 2 meets, 1 event", "2 PRs", "1 school record set, since broken"),
             ("2025–26", "Senior, 1 meet, 2 events", "1 PR", "2 school records set"));
-        page.Improvements.Select(i => (i.Name, i.Detail, i.Achievement, i.Href)).Should().Equal(("400M", "60.00 to 57.00", "0:03.00 faster", "/events/key1"));
+        page.Improvements.Select(i => (i.Name, i.Detail, i.Achievement, i.Href)).Should().Equal(("400M", "60.00 to 57.00", "3.00 seconds faster", "/events/key1"));
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public class AthleteWrapPageBuilderTests
 
         page.Lede.Should().Be("One mark on file in one season.");
         page.Counts.Select(c => c.Label).Should().Equal("season", "meet", "mark");
-        page.Note.Should().StartWith("Only some results from these seasons");
+        page.Note.Should().StartWith("Only some results from this season");
         page.Seasons.Single().Mark.Should().BeEmpty();
     }
 
@@ -109,10 +109,35 @@ public class AthleteWrapPageBuilderTests
     [Fact]
     public void Bests_NeverHideASchoolRecord()
     {
-        var records = Enumerable.Range(1, 7).Select(i => Record(i, $"{i}x400M Relay", "4:00.00", i < 7 ? 1 : 5, "Sam Stride|~|Al Fast")).ToList();
+        var records = Enumerable.Range(1, 7).Select(i => Record(i, $"{i}x400M Relay", "4:00.00", i < 7 ? 1 : 11, "Sam Stride|~|Al Fast")).ToList();
         var page = Build(Winter, records, Season("2025-2026", G(1, "1x400M Relay", false, P("4:00.00", 240, "2026-04-01", relay: "Sam Stride|~|Al Fast"))));
 
         page.Bests.Single().Rows.Select(r => r.Achievement).Should().HaveCount(6).And.AllBe("School record");
+    }
+
+    [Fact]
+    public void Bests_NeverHideATopTenMark()
+    {
+        var records = Enumerable.Range(1, 9).Select(i => Record(i, $"{i}00M", "60.00", i <= 7 ? 2 : 11)).ToList();
+
+        Build(Winter, records, Season("2025-2026", G(1, "100M", false, P("60.00", 60, "2026-04-01")))).Bests.Single().Rows.Should().HaveCount(7);
+    }
+
+    [Fact]
+    public void AGainInsideOneSeason_IsNotSpreadOverTheCareer()
+    {
+        var gain = Season("2025-2026", G(1, "Discus", true, P("50' 0\"", 600, "2026-04-01", pr: true), P("74' 8\"", 896, "2026-05-20", pr: true)));
+        var other = Season("2024-2025", G(2, "Shot Put", true, P("20' 0\"", 240, "2025-04-01")));
+
+        Build(Winter, [], gain, other).Lede.Should().StartWith("24′ 8″ added in the discus in one season");
+    }
+
+    [Fact]
+    public void AFirstMarkOnFile_IsARecordSet_OnlyWhileItStands()
+    {
+        var page = Build(Winter, [], Season("1987-1988", G(1, "100M", false, P("14.50", 14.5, "1988-04-01", was: true)), G(2, "200M", false, P("30.30", 30.3, "1988-04-01", sr: true))));
+
+        page.Seasons.Single().Achievement.Should().Be("1 school record set");
     }
 
     [Fact]

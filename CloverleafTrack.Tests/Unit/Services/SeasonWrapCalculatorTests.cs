@@ -51,6 +51,20 @@ public class SeasonWrapCalculatorTests
     }
 
     [Fact]
+    public void A_first_mark_on_file_counts_as_a_record_only_while_it_stands()
+    {
+        var vm = Build(new()
+        {
+            Run("Old", "First", 14.5, sr: true, firstEver: true, eventId: 1),
+            Run("Still", "First", 30.3, sr: true, firstEver: true, rank: 1, eventId: 2),
+            Run("Real", "Break", 60.0, sr: true, eventId: 3)
+        });
+
+        vm.SchoolRecords.SelectMany(r => r.Holders).Select(h => h.Name).Should().BeEquivalentTo("Still First", "Real Break");
+        vm.SchoolRecordsSet.Should().Be(2);
+    }
+
+    [Fact]
     public void Seasons_before_the_complete_data_era_leave_out_pr_based_sections()
     {
         var old = new Season { Id = 2, Name = "2015-2016", StartDate = new DateTime(2015, 12, 1), EndDate = new DateTime(2016, 6, 30) };

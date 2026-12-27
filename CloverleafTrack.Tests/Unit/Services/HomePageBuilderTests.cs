@@ -150,7 +150,7 @@ public class HomePageBuilderTests
         var page = After(new DateTime(2026, 5, day), [Break()], null, (EventCategory.Distance, [Perf("Caleb Neville", sr: true, pr: true), Perf("Gavin Forbes", rank: 5, pr: true)]));
 
         page.Heading.Should().Be($"A record from 1986 fell {when}.");
-        page.Lede.Should().Be("Caleb Neville ran 9:29.91 in the boys 3200M at the Division III District meet, 0:02.69 faster than the old school record.");
+        page.Lede.Should().Be("Caleb Neville ran 9:29.91 in the boys 3200M at the Division III District meet, 2.69 seconds faster than the old school record.");
         page.Best.Should().ContainSingle().Which.People[0].Name.Should().Be("Gavin Forbes");
         page.PersonalRecords.Should().BeEmpty();
         page.Counts.Should().Equal(new("1", "school record", true), new("2", "personal records"), new("2", "marks in the all-time top 10"), new("2", "performances"));

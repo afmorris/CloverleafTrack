@@ -32,7 +32,10 @@ public class SeasonWrapViewModel
     public int AthletesCompeted { get; set; }
     public int PRs { get; set; }
     public int AthletesWithPRs { get; set; }
-    /// <summary>Events in which a school record was set this season (one per event, however often it was broken).</summary>
+    /// <summary>
+    /// Events in which a school record was broken this season, or set for the first time and still standing (one per event, however often it
+    /// fell). A first mark on file that has been beaten since is left out. MeetRepository.GetRecordEventCountsBySeasonAsync has the same rule.
+    /// </summary>
     public int SchoolRecordsSet { get; set; }
     /// <summary>Marks that broke the school record when run; larger than <see cref="SchoolRecordsSet"/> when a record fell more than once.</summary>
     public int SchoolRecordBreaks { get; set; }
@@ -58,6 +61,8 @@ public class SeasonWrapViewModel
     public string? SummaryText { get; set; }
 
     public string Url => $"/seasons/{Name}/wrap";
+    /// <summary>Nothing links to the wrap address until the season has results, so until then it isn't on the static site.</summary>
+    public string CanonicalUrl => HasData ? Url : $"/seasons/{Name}";
     public string PdfUrl => $"/seasons/{Name}/wrap.pdf";
 }
 

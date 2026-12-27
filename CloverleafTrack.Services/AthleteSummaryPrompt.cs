@@ -12,7 +12,7 @@ namespace CloverleafTrack.Services;
 public static class AthleteSummaryPrompt
 {
     /// <summary>Bump when the system prompt or fact-sheet shape changes so every summary is treated as stale.</summary>
-    public const string Version = "1";
+    public const string Version = "2";
 
     public const string SystemPrompt = """
         You write short career recaps of high school track & field athletes for the Cloverleaf track & field results website.
@@ -25,6 +25,7 @@ public static class AthleteSummaryPrompt
         - Do not use gendered pronouns. Use the athlete's name, or "they" sparingly.
         - Call a mark a school record only if its "sr" is true, and a top-10 mark only if "allTimeRank" is present on it.
           Never state a rank that is not in the JSON.
+        - "schoolRecords" in a season counts records broken that season and first marks that still stand.
         - Use "totals.schoolRecords" for the career count of school records. Never state how many personal bests the athlete
           set (those counts are not recorded for older seasons). Do not count or add anything yourself.
         - Describe progress only with marks in the JSON: "first" and "best" in "careerArc", "seasonBest" in "seasons", and the

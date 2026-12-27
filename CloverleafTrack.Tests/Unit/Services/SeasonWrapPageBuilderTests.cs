@@ -43,7 +43,18 @@ public class SeasonWrapPageBuilderTests
     [Fact]
     public void TheSummary_NamesState_TheOldestRecord_AndPersonalRecords() =>
         Build(Wrap(), [Break(1, 2024, "100M"), Break(2, 1986), Break(3, null, "Discus")], [Place(3)]).Lede.Should().Be(
-            "Third place at State in the girls 4x400M relay, a boys 3200M record from 1986 broken, and 75 athletes who set a personal record.");
+            "Third place at State in the girls 4x400M relay, a boys 3200M record from 1986 and one other broken, and 75 athletes who set a personal record.");
+
+    [Fact]
+    public void OtherRecordsBroken_AreCounted_WithoutFirstMarks() =>
+        Build(Wrap(), [.. Enumerable.Range(1, 26).Select(i => Break(i, 1986 + i)), Break(99, null)]).Lede.Should().Contain("record from 1987 and 25 others broken");
+
+    [Fact]
+    public void ASeasonWithoutResults_IsNotCanonicalAtItsWrap()
+    {
+        Wrap(w => { w.Meets = 0; w.Results = 0; }).CanonicalUrl.Should().Be("/seasons/2025-2026");
+        Wrap().CanonicalUrl.Should().Be("/seasons/2025-2026/wrap");
+    }
 
     [Fact]
     public void ARecordBrokenTwice_IsDatedByTheFirstBreak() =>
@@ -102,7 +113,7 @@ public class SeasonWrapPageBuilderTests
         };
         var page = Build(Wrap(w => w.SchoolRecords = [Record("High Jump", false, 2, true, "Grady Pamer"), Record("4x200M Relay", true, 1, false, "A Neill", "B Pamer"), Record("4x400M Relay", true, 1, true)]));
 
-        page.RecordsNote.Should().Be("One individual, two relay.");
+        page.RecordsNote.Should().Be("One individual, two relays.");
         page.IndividualRecords.Select(r => (r.Name, r.Detail, r.Mark, r.Href)).Should().Equal(("Grady Pamer", "Boys indoor high jump, broken twice", "5′ 8″", "/roster/grady-pamer"));
         page.RelayRecords.Select(r => (r.Name, r.Detail, r.Href)).Should().Equal(
             ("Neill, Pamer", "Boys indoor 4x200M relay, since broken", "/events/boys_x"), ("Names not on file", "Boys indoor 4x400M relay", "/events/boys_x"));

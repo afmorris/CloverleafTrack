@@ -428,7 +428,7 @@ BEGIN
                 p.EventId,
                 ROW_NUMBER() OVER (
                     PARTITION BY p.EventId, COALESCE(p.AthleteId, -1)
-                    ORDER BY p.DistanceInches DESC
+                    ORDER BY p.DistanceInches DESC, (SELECT mt.[Date] FROM Meets mt WHERE mt.Id = p.MeetId), p.Id -- a tied best belongs to the first meet it was done at
                 ) AS AthleteRank
             FROM Performances p
             INNER JOIN Events e ON e.Id = p.EventId
@@ -465,7 +465,7 @@ BEGIN
                 p.EventId,
                 ROW_NUMBER() OVER (
                     PARTITION BY p.EventId, COALESCE(p.AthleteId, -1)
-                    ORDER BY p.TimeSeconds ASC
+                    ORDER BY p.TimeSeconds ASC, (SELECT mt.[Date] FROM Meets mt WHERE mt.Id = p.MeetId), p.Id -- a tied best belongs to the first meet it was done at
                 ) AS AthleteRank
             FROM Performances p
             INNER JOIN Events e ON e.Id = p.EventId

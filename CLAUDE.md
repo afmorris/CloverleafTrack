@@ -207,6 +207,10 @@ using Environment = CloverleafTrack.Models.Enums.Environment;
 
 **PR / SR at the time (BRAIN.md [C118]):** `PersonalBest` and `SchoolRecord` mean "current best" and are cleared by later improvements, so they cannot credit growth. `PRAtTime` (beat all earlier marks by that athlete in that event, or their first mark; `PreviousBest` holds the earlier best, NULL on a debut) and `SRAtTime` (beat all earlier marks in the event; the event's first mark counts — it was the record). "Earlier" orders by meet day, meet time, then round (prelim < semi < final), then best-first are permanent and rebuilt by `sp_RebuildRecordHistory` (called from `sp_RebuildLeaderboards`). Meet-page chips, athlete season lists/counts, meet/season/home PR and SR counts use them; the Personal Records table and the row tint / `IsSchoolRecord` still mean the current best / current record. `IsPersonalBest` on the meet and athlete performance view models means PR-at-the-time.
 
+**Counting school records set (December 2026 audit):** a season's or athlete's "school records set" counts an event when a mark beat an earlier one (`BrokeRecord`: `SRAtTime` and an earlier-dated mark in the event) or is still the record. A first mark on file that has since been beaten is not counted. The season wrap, `/seasons`, `/meets`, the home page, the athlete wrap and both fact sheets follow this. One meet's chips and count still use `SRAtTime`.
+
+**A tied best belongs to the first meet it was done at**, all-time badge included: `sp_RebuildLeaderboards` breaks ties by meet date (`docs/migration_leaderboard_ties.sql`) and `AthleteService.FirstOfEqual` picks the same row.
+
 **Field vs. running determination:**
 ```csharp
 // Field events (higher distance is better):
@@ -552,6 +556,7 @@ A 0-100 quality score per meet, **computed on read** (no stored column) by the p
 - **School records**: a season counts events whose record fell, as the season wrap does. A meet counts marks, so a season's meets can add up to more. "School record then" means it has been broken since.
 - **Relay all-time places** come from `GetRelayRanksForMeetAsync` (best mark per set of athletes, as on the event page), because `Leaderboards` only holds rank 1 for relays.
 - "Best of the day" never cuts a school record. It is left out for a single result and for an "Unknown Meet", which also shows no date.
+- **A gap between two times is `PageText.TimeGap`**: "0.57 seconds", or "1:02.69" from a minute up. Never print it as a clock time.
 - **Times are rounded, never cut** (`PageText.Time`). 104.73 can be stored as 104.72999999999999, and `TimeSpan` formatting printed 1:44.72.
 
 ---
@@ -560,7 +565,7 @@ A 0-100 quality score per meet, **computed on read** (no stored column) by the p
 
 `SeasonsPageBuilder` (`/seasons`) and `SeasonWrapPageBuilder` (the wrap) word the pages; both are pure. The wrap's numbers come from `SeasonWrapCalculator`, which the poster, the share card and the written recap's fact sheet also read, so a change there changes all four.
 
-- **A season has one page at two addresses.** `/seasons/{name}` used to be a page of its own; it now serves the wrap, with the canonical link on `/wrap`, because old links must keep working and the static site can't redirect. The season card on `/meets` is the only link to the short address, which is what keeps it in the export: don't point it at `/wrap`. New links go to `/wrap`.
+- **A season has one page at two addresses.** `/seasons/{name}` used to be a page of its own; it now serves the wrap, with the canonical link on `/wrap` (on the season page itself until it has results: `SeasonWrapViewModel.CanonicalUrl`), because old links must keep working and the static site can't redirect. The season card on `/meets` is the only link to the short address, which is what keeps it in the export: don't point it at `/wrap`. New links go to `/wrap`.
 - **Counts match the Meets page**: meets come from the meets index (a meet with no marks still counts), school records are events whose record was broken that season even if it has been broken since.
 - **The summary sentence** is built from the best outdoor OHSAA State place (top 8), the longest-standing record broken (10 years or more, else how many records), and how many set a personal record. Indoor State and "Kent State"/"Ohio State" meets never count as State.
 - **Before 2020-21** the page says only some results are on file, counts marks instead of personal records, and has no jumps.
@@ -591,9 +596,10 @@ A 0-100 quality score per meet, **computed on read** (no stored column) by the p
 
 ### Career wrap (`/roster/{slug}/wrap`)
 
-- `AthleteWrapPageBuilder` (pure) words the page. Numbers come from `AthleteWrapCalculator`, which the poster also reads; the bests are the athlete page's own lists, five each but never fewer than all the school records.
+- `AthleteWrapPageBuilder` (pure) words the page. Numbers come from `AthleteWrapCalculator`, which the poster also reads; the bests are the athlete page's own lists, five each but never fewer than all the school records and all-time top 10 marks.
 - "School records held" counts today's records. A season row's "set" counts events whose record was set that season, even if broken since.
 - **Personal records are counted from 2020-21 on everywhere** (`AthleteDetailsViewModel.TotalPRs`): athlete page, wrap and poster. A career entirely before then counts marks instead.
+- "in N seasons" after an improvement is the span of that improvement, not of the career.
 - An improvement compares two different meets, never a prelim and its final, and skips an "Unknown Meet" in the same year (its date is made up).
 - No charts: they are on the athlete page.
 
@@ -650,6 +656,7 @@ CloverleafTrack.Tests/Unit/
 - `SlugHelper` keeps periods but strips apostrophes — tests for slug behavior use apostrophes as the special-char example, not periods.
 - `SeasonProgressViewModel.PercentComplete` uses integer division (truncates, not rounds) — tests explicitly cover 1/3 and 2/3 cases.
 - Run with: `dotnet test CloverleafTrack.Tests/CloverleafTrack.Tests.csproj`
+- Every pull request runs them on GitHub (`.github/workflows/test.yml`). On Tony's Windows PC, Smart App Control often blocks a freshly built DLL (0x800711C7): read the result there instead, and leave the control on.
 
 See `docs/testing.md` for full test strategy and coverage details.
 
@@ -726,7 +733,7 @@ Curated traps that still apply. A `[C#]` citation points to the full story in `B
 - Any query that loads `MeetParticipant` must join `Schools` or `SchoolName` is blank (it reads `School.Name`). Bulk writes must not call the per-row repository methods (each rebuilds leaderboards, ~3 s): use `IAdminMeetImportRepository`-style transactions and rebuild once. `docs/schema.sql` is not one runnable batch (no `GO` before most procs). [C122]
 - `PRAtTime`/`SRAtTime` need `docs/migration_record_history.sql` applied before deploy; pre-2021 counts are inflated because an athlete's first mark in the DB counts as a PR even when earlier results are missing. [C118]
 - `PersonalBest` is current-best only, so it exists mainly for 2025-26; PR counts/chips now come from `PRAtTime` ([C118]) and cover all seasons (inflated before 2021, see above). `AthleteSummaryPrompt` still omits PR counts; revisit before quoting them. School records (`AllTimeRank == 1`) are reliable. [C52, C118]
-- AI summaries are written in chat by Opus subagents via the `generate-meet-summary` / `generate-season-summaries` skills (`.claude/skills/`: `generate-meet-summary`, `generate-season-summaries`, `generate-athlete-summary`, `generate-season-summary` for the season wrap text — needs `docs/migration_season_summaries.sql` applied before deploy, and only appears publicly after approval **and** a `ctf` export; [C124]), imported as Drafts, approved by the owner in `/Admin/MeetSummaries`. Bump `MeetSummaryPrompt.Version` when the prompt/fact sheet changes; the model sees only the fact sheet (corrected flags); only `Approved` text may render publicly (`MeetService` enforces it). Events must be written with site names or links silently fail. The API path (`ClaudeSummaryTextGenerator`, `Anthropic:ApiKey`) is no longer used by any UI. [C50, C51]
+- AI summaries are written in chat by Opus subagents via the `generate-meet-summary` / `generate-season-summaries` skills (`.claude/skills/`: `generate-meet-summary`, `generate-season-summaries`, `generate-athlete-summary`, `generate-season-summary` for the season wrap text — needs `docs/migration_season_summaries.sql` applied before deploy, and only appears publicly after approval **and** a `ctf` export; [C124]), imported as Drafts, approved by the owner in `/Admin/MeetSummaries`. Bump `MeetSummaryPrompt.Version` when the prompt/fact sheet changes; the model sees only the fact sheet (corrected flags); only `Approved` text may render publicly (`MeetService` enforces it). Events must be written with site names or links silently fail. The three admin pages compare each Approved text with today's fact sheet (`SummaryFactCheck`: marks, all-time places, records, personal bests, counts) and badge it "Needs regeneration" with the reasons; `List` returns them as `problems`. It reads the usual wordings only, so no badge is not proof. The API path (`ClaudeSummaryTextGenerator`, `Anthropic:ApiKey`) is no longer used by any UI. [C50, C51]
 - `LeaderboardService` needs `ISeasonRepository` in test setup; `MeetService` needs `IMeetPlacingRepository` mocked to return an empty list (not null) or `GroupBy` NREs. [C25, C33]
 - `GetCurrentSeasonAsync()` returns a year, not an Id. `SeasonProgressViewModel.PercentComplete` truncates by design. [C13, C14]
 - `MeetScore` PRs are date-derived and differ from `Meet.PRCount` (flag-based) by design; percentiles drift as the all-time population grows. [C45]

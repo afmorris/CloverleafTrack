@@ -176,6 +176,11 @@ public class MeetRepository(IDbConnectionFactory connectionFactory) : IMeetRepos
                               FROM Performances p
                               INNER JOIN Meets m ON m.Id = p.MeetId
                               WHERE p.SRAtTime = 1
+                                AND (EXISTS (SELECT 1
+                                             FROM Performances q
+                                             INNER JOIN Meets qm ON qm.Id = q.MeetId
+                                             WHERE q.EventId = p.EventId AND q.ResultStatus = 0 AND qm.Date < m.Date)
+                                     OR EXISTS (SELECT 1 FROM Leaderboards lb WHERE lb.PerformanceId = p.Id AND lb.Rank = 1))
                               GROUP BY m.SeasonId
                               """;
           var counts = await connection.QueryAsync<(int SeasonId, int Events)>(sql);

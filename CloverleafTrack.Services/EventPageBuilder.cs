@@ -346,13 +346,11 @@ public static partial class EventPageBuilder
 
         public bool IsBetter(double a, double b) => IsField ? a > b : a < b;
 
-        /// <summary>Race gaps read like a clock ("0:06.28"), field gaps like a tape ("10.5″").</summary>
+        /// <summary>"6.28 seconds" in a race, "10.5″" in a field event.</summary>
         public string Gap(Entry a, Entry b)
         {
             var gap = Math.Abs(a.Value - b.Value);
-            if (IsField) return gap >= 12 ? Inches(gap) : string.Create(CultureInfo.InvariantCulture, $"{gap:0.##}″");
-            gap = Math.Round(gap, 2);
-            return string.Create(CultureInfo.InvariantCulture, $"{(int)(gap / 60)}:{gap % 60:00.00}");
+            return !IsField ? TimeGap(gap) : gap >= 12 ? Inches(gap) : ShortInches(gap);
         }
 
         /// <summary>Some graduates are still flagged active, so the graduation year has to agree.</summary>

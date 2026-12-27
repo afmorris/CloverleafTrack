@@ -28,6 +28,12 @@ public class MeetPerformanceViewModel
     /// <summary>A relay's place among every lineup's best in the event, 1 to 10. Null for individuals and when few lineups are on file.</summary>
     public int? RelayRank { get; set; }
 
+    /// <summary>
+    /// The all-time place, relays included, when it is in the top 10. Every count of top 10 marks uses this: the page's first sentence and
+    /// the recap's fact sheet once disagreed.
+    /// </summary>
+    public int? TopTenRank => (AllTimeRank ?? RelayRank) is { } rank and <= 10 ? rank : null;
+
     /// <summary>Empty (HasAttempts == false) unless PerformanceAttempts rows exist for this performance.</summary>
     public PerformanceAttemptSeriesViewModel AttemptSeries { get; set; } = new();
 

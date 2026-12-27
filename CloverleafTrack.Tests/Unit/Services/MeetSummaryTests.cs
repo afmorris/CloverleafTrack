@@ -97,7 +97,26 @@ public class MeetSummaryTests
 
         var nm = json.Split("Pat Thrower")[1];
         nm.Should().Contain("\"result\":\"no mark (fouled out)\"").And.NotContain("\"mark\"");
-        MeetSummaryPrompt.Version.Should().Be("4");
+        MeetSummaryPrompt.Version.Should().Be("5");
+    }
+
+    [Fact]
+    public void FactSheet_gives_the_page_totals_and_ranks_relays()
+    {
+        var details = BuildDetails();
+        details.TotalPRs = 46;
+        details.BoysEvents[0].Performances[1].AllTimeRank = null;
+        details.BoysEvents[0].Performances[1].RelayRank = 4;
+        details.BoysEvents[0].Performances.Add(new MeetPerformanceViewModel { AthleteName = "New Kid", AthleteSlug = "new-kid", Performance = "12.90", IsPersonalBest = true });
+
+        var json = MeetSummaryPrompt.BuildFactSheet(details, MeetLevel.Varsity);
+
+        json.Should().Contain("\"personalRecords\":46");
+        json.Split("relayTeam")[1].Should().Contain("\"allTimeRank\":4");
+        json.Split("New Kid")[1].Should().Contain("\"firstMark\":true").And.NotContain("\"pr\"");
+
+        details.Date = new DateTime(2015, 5, 9);
+        MeetSummaryPrompt.BuildFactSheet(details, MeetLevel.Varsity).Should().NotContain("personalRecords", "the page leaves the count out before 2020-21");
     }
 
     [Fact]

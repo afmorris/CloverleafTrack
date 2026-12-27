@@ -37,7 +37,7 @@ Generation happens in chat: Opus subagents write the text, a script checks it ag
 - Class (Freshman to Senior) for each season comes from the graduation year; it is data, so "Class of 2026" is fine to say.
 - Pronouns are avoided entirely; the data records only the boys/girls team, not how anyone refers to themselves.
 - **Exhibition relays are real.** Odd relay results such as a "4x400M Relay" of about 8:00 are exhibition 4x4 relays the team runs for fun, not data errors. Writers may mention one or leave it out; never treat it as a typo.
-- A summary goes stale if the athlete's performances are edited afterwards. Nothing detects this; regenerate when results change.
+- A summary goes stale if the athlete's performances are edited afterwards. The admin page badges an approved text "Needs regeneration" and says why, and `list` returns the reasons as `problems`.
 
 ## Rules
 

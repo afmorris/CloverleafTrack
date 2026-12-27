@@ -94,6 +94,7 @@ public class AthleteBestViewModel
     public string Mark { get; set; } = string.Empty;
     public string? Note { get; set; }
     public bool IsSchoolRecord { get; set; }
+    public int? AllTimeRank { get; set; }
 
     /// <summary>The note is an achievement (green), not just a date.</summary>
     public bool NoteIsAchievement { get; set; }
