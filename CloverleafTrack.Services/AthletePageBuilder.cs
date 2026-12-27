@@ -234,7 +234,7 @@ public static class AthletePageBuilder
 
     private static string Kind(PersonalRecordViewModel r)
     {
-        if (!r.Performance.Contains('\'')) return "Running";
+        if (!r.Performance.Contains('-')) return "Running"; // Only a length has a dash: "18-03.50".
         return r.EventName.Contains("jump", StringComparison.OrdinalIgnoreCase) || r.EventName.Contains("vault", StringComparison.OrdinalIgnoreCase)
             ? "Jumping" : "Throwing";
     }

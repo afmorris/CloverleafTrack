@@ -34,7 +34,7 @@ public class SeasonSummaryTests
         var json = SeasonSummaryPrompt.BuildFactSheet(Wrap());
 
         json.Should().Contain("\"season\":\"2025-2026\"").And.Contain("\"personalRecords\":120").And.Contain("\"athlete\":\"Ann Lee\"");
-        json.Should().Contain("\"mark\":\"0-10.89").And.Contain("\"holders\":[\"Sam Runner\"]").And.Contain("first-ever mark");
+        json.Should().Contain("\"mark\":\"10.89\"").And.Contain("\"holders\":[\"Sam Runner\"]").And.Contain("first-ever mark");
         json.Should().NotContain("sam-runner").And.NotContain("Existing text");
     }
 

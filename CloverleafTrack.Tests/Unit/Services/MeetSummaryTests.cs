@@ -79,9 +79,9 @@ public class MeetSummaryTests
         var json = MeetSummaryPrompt.BuildFactSheet(details, MeetLevel.Varsity);
 
         json.Should().Contain("\"rounds\":[\"Prelim 4:02.05\",\"Final 3:55.68\"]");
-        json.Should().Contain("\"attempts\":[\"F\",\"19\\u0027 7\\u0022\",\"P\"]").And.Contain("\"bestOnAttempt\":2");
-        json.Should().Contain("4\\u0027 4\\u0022 cleared on the 3rd attempt").And.Contain("\"bestBar\":\"4\\u0027 4\\u0022\"");
-        json.Should().Contain("4\\u0027 6\\u0022 three misses");
+        json.Should().Contain("\"attempts\":[\"F\",\"19-07.00\",\"P\"]").And.Contain("\"bestOnAttempt\":2");
+        json.Should().Contain("4-04.00 cleared on the 3rd attempt").And.Contain("\"bestBar\":\"4-04.00\"");
+        json.Should().Contain("4-06.00 three misses");
     }
 
     [Fact]
@@ -97,7 +97,7 @@ public class MeetSummaryTests
 
         var nm = json.Split("Pat Thrower")[1];
         nm.Should().Contain("\"result\":\"no mark (fouled out)\"").And.NotContain("\"mark\"");
-        MeetSummaryPrompt.Version.Should().Be("5");
+        MeetSummaryPrompt.Version.Should().Be("6");
     }
 
     [Fact]
