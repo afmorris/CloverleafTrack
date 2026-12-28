@@ -1,6 +1,6 @@
 # Times that lost a zero
 
-183 times on file look like the results page time with the zero dropped after the point: 17.08 was saved as 17.80. Found December 27, 2026 by comparing every result with its results page. **Nothing here has been changed yet.**
+183 times on file look like the results page time with the zero dropped after the point: 17.08 was saved as 17.80. Found December 27, 2026 by comparing every result with its results page. **All were corrected on December 27, 2026** with `docs/imports/lost-zero-times-fix.sql`; "On file" is the old value. One differs from the page column: Nuckols, 2012 District 300M Hurdles, is now 46.29, her final (48.05 was the prelim).
 
 Why this is an error and not hand timing:
 
