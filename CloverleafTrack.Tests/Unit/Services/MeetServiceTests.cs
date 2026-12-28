@@ -526,7 +526,7 @@ public class MeetServiceTests
     public async Task GetMeetDetailsAsync_Performance_HasRoundSeries_WhenRoundsRecorded()
     {
         var mockRoundRepo = new Mock<IPerformanceRoundRepository>();
-        var service = new MeetService(_mockRepo.Object, _mockPlacingRepo.Object, null, null, mockRoundRepo.Object);
+        var service = new MeetService(_mockRepo.Object, _mockPlacingRepo.Object, null, mockRoundRepo.Object);
 
         var meet = BuildMeet();
         var perf = BuildPerf(1, "100 Meter Dash", Gender.Male, EventCategory.Sprints, EventType.Running, timeSeconds: 10.94);

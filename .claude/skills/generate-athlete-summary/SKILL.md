@@ -5,7 +5,7 @@ description: Write, check and import AI-written career recaps for CloverleafTrac
 
 # Generate athlete summaries
 
-Writes an 80-140 word career recap per athlete from that athlete's fact sheet and saves it as a **Draft** in the `AthleteSummaries` table. The owner approves drafts in `/Admin/AthleteSummaries`. **Nothing from athlete summaries is shown on public pages yet**; this skill never approves anything.
+Writes an 80-140 word career recap per athlete from that athlete's fact sheet and saves it as a **Draft** in the `AthleteSummaries` table. The owner approves drafts in `/Admin/AthleteSummaries`. **Athlete recaps are not shown on the public site**, even when Approved: the owner prefers the short line under the page title. Tell the user that before writing any. This skill never approves anything.
 
 Generation happens in chat: Opus subagents write the text, a script checks it against the data, and the app's `Import` endpoint saves it. No Anthropic API key is involved. The shape matches `generate-meet-summary`; read that skill for the shared ideas (running app, scratch directory, Opus only, approved-work protection).
 

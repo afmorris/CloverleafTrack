@@ -5,7 +5,7 @@ description: Write, check and import AI-written recaps for one or more Cloverlea
 
 # Generate meet summaries
 
-Writes a 70-120 word recap per meet from that meet's fact sheet and saves it as a **Draft** in the `MeetSummaries` table. The owner approves drafts in `/Admin/MeetSummaries`; only **Approved** text shows on the public meet page (and becomes its meta description). This skill never approves anything.
+Writes a 70-120 word recap per meet from that meet's fact sheet and saves it as a **Draft** in the `MeetSummaries` table. The owner approves drafts in `/Admin/MeetSummaries`; **meet recaps are not shown on the public site**, even when Approved: the owner prefers the short line under the page title. Tell the user that before writing any. This skill never approves anything.
 
 Generation happens here, in chat: there are no generate buttons and no Anthropic API key. Opus subagents write the text; a script checks it against the data; the app's `Import` endpoint saves it.
 
@@ -18,7 +18,7 @@ Generation happens here, in chat: there are no generate buttons and no Anthropic
 ## Steps
 
 1. **Find the meets.** `$S list --base $BASE --season-name 2025-2026` returns each meet's `meetId`, `date`, `level`, and whether it has a summary and its `status` (Draft or Approved). Match the user's wording to meet ids; confirm if ambiguous.
-2. **Protect approved work.** Importing replaces the text and resets the status to **Draft**, which removes a meet's summary from the public page until it is re-approved. If any requested meet is Approved, say so and get a clear yes before overwriting it.
+2. **Protect approved work.** Importing replaces the text and resets the status to **Draft**, which loses the reviewed text. If any requested meet is Approved, say so and get a clear yes before overwriting it.
 3. **Fetch fact sheets.** `$S fetch --base $BASE --out $SCRATCH/fs <ids...>`. A 404 means the meet has no performances; skip it and say so. These JSON files are the only input the writer sees, and they already apply the data rules (school record = all-time rank 1, no relay PR flag, rank shown only if top 10).
 4. **Sanity-check the sheet.** `fetch` prints a WARNING when the listed results do not match `totals.performances` or the `sr` rows do not match `totals.schoolRecords`. A warning means the meet page and fact sheet are dropping data (this is how the medley-relay bug showed up); stop and investigate before writing.
 5. **Write with Opus.** Spawn a writer subagent with `model: "opus"` using `references/subagent-prompt.md` (fill in the facts dir, the meet list, and an output file). Do not write the recaps yourself, and do not use another model, unless the user says so. Its hand-back message is only a status note.

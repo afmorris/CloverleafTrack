@@ -24,9 +24,7 @@ public static class AthleteWrapCalculator
             FullName = d.FullName,
             GraduationYear = d.GraduationYear,
             Gender = d.Gender,
-            Class = d.Class,
-            SummaryText = d.SummaryText,
-            SummaryHtml = d.SummaryHtml
+            Class = d.Class
         };
 
         var chronological = d.Seasons.OrderBy(s => SeasonSortKey(s.SeasonName)).ToList();

@@ -39,14 +39,6 @@
     </section>
 }
 
-@if (!string.IsNullOrWhiteSpace(wrap.SummaryHtml))
-{
-    <section class="ct-card ct-pad ct-recap">
-        <h2>How it went</h2>
-        <p>@Html.Raw(wrap.SummaryHtml)</p>
-    </section>
-}
-
 @if (Model.Bests.Count > 0)
 {
     <div class="ct-pair">

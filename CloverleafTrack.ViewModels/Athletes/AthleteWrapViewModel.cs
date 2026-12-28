@@ -36,9 +36,6 @@ public class AthleteWrapViewModel
     /// <summary>False when the whole career predates full results: nearly every mark would look like a personal record.</summary>
     public bool CountsPersonalRecords => SeasonRows.Any(s => !s.IsPartial);
 
-    public string? SummaryText { get; set; }
-    public string? SummaryHtml { get; set; }
-
     public List<AthleteWrapImprovement> Improvements { get; set; } = new();
     public List<AthleteWrapBest> Bests { get; set; } = new();
     public List<AthleteWrapSeason> SeasonRows { get; set; } = new();
