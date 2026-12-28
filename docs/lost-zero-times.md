@@ -195,3 +195,13 @@ The October comparison treated 27.06 as 27.6, so it counted these as matches. Me
 | 2023-05-19 | 2023 Division I District Track Meet | Girls | 200M | Evans | 26.50 | 26.05 |  |
 | 2023-05-19 | 2023 Division I District Track Meet | Girls | 3200M | Snyder | 12:16.70 | 12:16.07 |  |
 | 2023-05-19 | 2023 Division I District Track Meet | Girls | 3200M | Stoner | 11:37.70 | 11:37.07 |  |
+
+## Three more, found by the data quality report
+
+Corrected on December 27, 2026 by `docs/imports/2015-tallmadge-dual-and-fixes.sql`. They were missed above because these results pages had not been saved, or spell the name differently (Bresnahan).
+
+| Date | Meet | Team | Event | Athlete | Was | Now |
+|---|---|---|---|---|---|---|
+| 2022-05-06 | 2022 Fairless Twilight Invitational | Boys | 100M | Yuravak | 12.90 | 12.09 |
+| 2023-04-04 | 2023 Ravenna-Streetsboro Double Dual | Boys | 200M | Bresnehan | 27.80 | 27.08 |
+| 2023-04-29 | 2023 Nikki Reynolds Invitational | Boys | 200M | Kurtz | 25.60 | 25.06 |
