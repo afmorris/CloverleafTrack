@@ -14,8 +14,6 @@ namespace CloverleafTrack.Services;
 public class AthleteService(
     IAthleteRepository repository,
     IPerformanceAttemptRepository? attemptRepository = null,
-    IAthleteSummaryRepository? summaryRepository = null,
-    IAthleteSummaryLinker? summaryLinker = null,
     IPerformanceRoundRepository? roundRepository = null,
     IPerformanceBarRepository? barRepository = null) : IAthleteService
 {
@@ -272,23 +270,6 @@ public class AthleteService(
     }
 
     public async Task<AthleteDetailsViewModel?> GetAthleteDetailsAsync(string slug, int currentSeason)
-    {
-        var details = await BuildAthleteDetailsAsync(slug, currentSeason);
-        if (details == null || summaryRepository == null) return details;
-
-        // Only reviewed text is ever shown publicly: a Draft summary must not reach the page.
-        var summary = await summaryRepository.GetForAthleteAsync(details.AthleteId);
-        if (summary is { Status: SummaryStatus.Approved })
-        {
-            details.SummaryText = PageText.StandardDistances(summary.SummaryText);
-            details.SummaryHtml = summaryLinker == null ? null
-                : await summaryLinker.LinkifyAsync(details, summary.SummaryText, "ct-link");
-        }
-
-        return details;
-    }
-
-    private async Task<AthleteDetailsViewModel?> BuildAthleteDetailsAsync(string slug, int currentSeason)
     {
         // Get athlete basic info
         var athlete = await repository.GetBySlugWithBasicInfoAsync(slug);

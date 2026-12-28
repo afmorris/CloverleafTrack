@@ -29,7 +29,7 @@ public static class DataQualityReportBuilder
                 Check("Girls and boys mixed up", "A boy in a girls event or a girl in a boys event. Mixed relays are left out.", WrongGender(data, marks)),
                 Check("Same result twice", "The same athlete, or the same relay team, more than once in one event at one meet.", Duplicates(data, people)),
                 Check("Places that contradict the marks", "A better mark with a worse place, at the same meet and in the same event. A time from the final is used when it is on file.", WrongPlaces(data, marks, people)),
-                Check("Recaps that need regeneration", "Approved recaps that no longer match the results.", staleSummaries)
+                Check("Season recaps that need regeneration", "Approved season recaps that no longer match the results. Meet and athlete recaps are not on the public site, so they are left out.", staleSummaries)
             ]
         };
     }

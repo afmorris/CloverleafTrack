@@ -16,11 +16,6 @@
     var athleteDescription = CloverleafTrack.Web.Utilities.SeoHelper.Truncate(
         $"{athlete.FullName}, Class of {athlete.GraduationYear} — Cloverleaf Track & Field.{athleteEventPart} {(athlete.TotalPRs == 0 ? "" : $"{athlete.TotalPRs} personal record{(athlete.TotalPRs == 1 ? "" : "s")}, ")}{athlete.TotalSchoolRecords} school record{(athlete.TotalSchoolRecords == 1 ? "" : "s")}.");
 
-    if (!string.IsNullOrWhiteSpace(athlete.SummaryText))
-    {
-        athleteDescription = CloverleafTrack.Web.Utilities.SeoHelper.Truncate(athlete.SummaryText);
-    }
-
     var athletePath = Context.Request.Path.Value ?? "/roster";
     var athleteAwards = individualRecords
         .Where(r => r.IsSchoolRecord)
@@ -64,14 +59,6 @@ else
             <div><b class="@(stat.IsSchoolRecord ? "ct-good" : null)">@stat.Value</b><span>@stat.Label</span></div>
         }
     </div>
-
-    @if (!string.IsNullOrWhiteSpace(athlete.SummaryHtml))
-    {
-        <section class="ct-card ct-pad ct-recap">
-            <h2>Career so far</h2>
-            <p>@Html.Raw(athlete.SummaryHtml)</p>
-        </section>
-    }
 
     <section class="ct-section" data-progress>
         <div class="ct-head">

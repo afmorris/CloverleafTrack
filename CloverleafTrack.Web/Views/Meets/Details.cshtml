@@ -10,11 +10,6 @@
     var meetDescription = CloverleafTrack.Web.Utilities.SeoHelper.Truncate(
         $"{meet.Name} — {meet.Date:MMM d, yyyy}{meetLocationPart}.{(meet.TotalPerformances == 0 ? "" : $" {meet.TotalPerformances} performance{(meet.TotalPerformances == 1 ? "" : "s")}, {meet.TotalPRs} PR{(meet.TotalPRs == 1 ? "" : "s")}, {meet.TotalSchoolRecords} school record{(meet.TotalSchoolRecords == 1 ? "" : "s")}.")}");
 
-    if (!string.IsNullOrWhiteSpace(meet.SummaryText))
-    {
-        meetDescription = CloverleafTrack.Web.Utilities.SeoHelper.Truncate(meet.SummaryText);
-    }
-
     var meetPath = Context.Request.Path.Value ?? "/meets";
 
     ViewData["Seo"] = new SeoMetadataViewModel
@@ -41,18 +36,10 @@
     <h1>@Model.Heading</h1>
     <p class="ct-lede">@Model.Lede</p>
     <p class="ct-where">@Model.WhenAndWhere
-        @if (Model.Teams.Count > 0 && (Model.Best.Count > 0 || meet.SummaryHtml != null)) { <a class="ct-link" href="#results">Go to results</a> }
+        @if (Model.Teams.Count > 0 && Model.Best.Count > 0) { <a class="ct-link" href="#results">Go to results</a> }
         @if (meet.OfficialResultsUrl != null) { <a class="ct-link" href="@meet.OfficialResultsUrl" target="_blank" rel="noopener noreferrer">@Model.OfficialLinkText</a> }
     </p>
 </header>
-
-@if (!string.IsNullOrWhiteSpace(meet.SummaryHtml))
-{
-    <section class="ct-card ct-pad ct-recap">
-        <h2>How it went</h2>
-        <p>@Html.Raw(meet.SummaryHtml)</p>
-    </section>
-}
 
 @if (Model.Best.Count > 0)
 {
