@@ -717,6 +717,7 @@ Curated traps that still apply. A `[C#]` citation points to the full story in `B
 - `PerformanceRounds` is display-only: PRs, ranks, percentiles, and scoring still use the one `Performances` row per athlete-event-meet (`TimeSeconds` = best round). Do not add multiple Performance rows per athlete-event-meet. [C55]
 - Single-mark events get percentile 100 on purpose; `Tests/TestSupport/PercentileMath.cs` is a test-only mirror of the SQL and must be updated with it. [C31]
 - **Read `27.06` on a results page as 27.06, not a hand-timed 27.6**, when the page has ordinary hundredths for other runners. 186 stored times had lost that zero (17.08 saved as 17.80) and were corrected in December 2026 (`docs/lost-zero-times.md`); meets without a results page may still have some. The scripts in `scripts/crawl/` still treat the two as equal, so they hide it. (PR #163)
+- **Relay runners: the site wins over the results page.** Tony enters late lineup changes here, and they rarely reach the meet management software. Never change who ran a relay to match MileSplit, athletic.net or a Hy-Tek file, and don't report the difference as an error. (Tony, December 27, 2026; PR #163)
 - T-SQL changes (SP, schema) have historically not been run against a real SQL Server in the dev sandbox — verify manually. [C31, C32]
 
 **Routing, SEO & static export**
