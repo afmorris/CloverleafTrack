@@ -24,6 +24,8 @@
     --ct-header: 60px;
     --ct-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Inter, system-ui, sans-serif;
 }
+/* Screen only, so paper is always the light set above. */
+@media screen {
 .dark {
     --ct-page: #131315;
     --ct-card: #1d1d20;
@@ -43,6 +45,7 @@
     --ct-sum: #3d3d44;
     --ct-marker: #dff3e5;
     --ct-marker-ink: #073818;
+}
 }
 
 html { scroll-padding-top: calc(var(--ct-header) + 12px); }
@@ -94,7 +97,7 @@ body.ct-body { background: var(--ct-page); }
 .ct-top .ct-brand:focus-visible, .ct-top .ct-links a:focus-visible, .ct-top .ct-box input:focus-visible { outline-color: #fff; }
 .ct-hits a:focus-visible { outline-offset: -3px; }
 
-@media (max-width: 759px) {
+@media screen and (max-width: 759px) {
     :root { --ct-header: 52px; }
     body.ct-body { padding-bottom: calc(69px + env(safe-area-inset-bottom, 0px)); }
     .ct-find, .ct-links { display: none; }
@@ -157,6 +160,7 @@ body.ct-body { background: var(--ct-page); }
 .ct-people small { display: block; margin-top: 1px; font-size: 13px; line-height: 1.4; color: var(--ct-mute); text-wrap: pretty; }
 .ct-nowrap { white-space: nowrap; }
 .ct-main [hidden] { display: none !important; }
+.ct-print { display: none; }   /* shown by the print styles */
 
 /* ── Athlete page ───────────────────────────────────────────────────────── */
 .ct-good { color: var(--ct-good) !important; font-weight: 650; }
@@ -282,7 +286,7 @@ body.ct-body { background: var(--ct-page); }
 /* Indoor and outdoor are two seasons to the athletes, so each half starts with a rule and a large heading. */
 .ct-half.ct-title:not(.ct-flush) { flex-wrap: nowrap; align-items: baseline; justify-content: flex-start; border-top: 2px solid var(--ct-green); padding: 14px 20px 0; margin-top: 12px; }
 .ct-half.ct-title:not(.ct-flush) h2 { padding: 0; }
-.dark .ct-half { border-top-color: var(--ct-good); }
+@media screen { .dark .ct-half { border-top-color: var(--ct-good); } }
 .ct-half span { color: var(--ct-mute); }
 .ct-dates a > .ct-day:first-child { flex: none; width: 24px; font-weight: 500; color: var(--ct-mute); font-variant-numeric: tabular-nums; align-self: flex-start; }
 .ct-counts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 14px; font-size: 14px; color: var(--ct-mute); white-space: nowrap; }
@@ -338,9 +342,9 @@ body.ct-body { background: var(--ct-page); }
 .ct-duals b { font-weight: 590; }
 .ct-duals a:hover { text-decoration: underline; }
 .ct-duals small { display: block; font-size: 13px; color: var(--ct-mute); }
-@media (min-width: 760px) { .ct-phone { display: none; } }
+@media print, (min-width: 760px) { .ct-phone { display: none; } }
 
-@media (max-width: 759px) {
+@media screen and (max-width: 759px) {
     .ct-main { padding: 32px 20px 40px; gap: 28px; }
     .ct-main h1, .ct-main.ct-home h1 { font-size: 38px; }
     .ct-home { gap: 36px; }
@@ -419,4 +423,113 @@ body.ct-body { background: var(--ct-page); }
     .ct-people.ct-two a { padding: 7px 0; }
 }
 @media (prefers-reduced-motion: reduce) { .ct-theme input, .ct-theme input::after, .ct-all summary svg { transition: none; } }
-@media print { .ct-top, .ct-tabs, .ct-horseshoe, .ct-controls, .ct-theme { display: none !important; } }
+
+/* ── Printing ───────────────────────────────────────────────────────────────
+   Paper gets the light colours, the wide layout and what is chosen on screen (team, season, event, open lists), without the
+   controls. Browsers leave backgrounds out, so nothing here may need one: lines are borders, and no text is white. */
+@page { margin: .5in; }
+@media print {
+    :root { --ct-page: #fff; --ct-card: #fff; --ct-line: #c9c9cf; --ct-mute: #4a4a50; --ct-good: #0b4a21; --ct-dot: #77777f; }
+    *, *::before, *::after { transition: none !important; box-shadow: none !important; }
+    body.ct-body { display: block; min-height: 0; padding: 0; color: var(--ct-ink); }
+    .ct-nav, .ct-top, .ct-tabs, .ct-horseshoe, .ct-back, .ct-chevron, .ct-button, .ct-chips, .ct-segments, .ct-where a, .ct-row, .ct-marker,
+    .ct-all:not([open]), .ct-more:not([open]), .ct-more summary, .ct-all summary svg, .ct-footer-in > :not(:first-child) { display: none !important; }
+
+    /* Plain blocks: they break across pages better than flex columns. */
+    .ct-main { display: block; max-width: none; padding: 0; font-size: 10pt; line-height: 1.35; }
+    .ct-section, .ct-season, .ct-column { display: block; }
+    .ct-main > * + *, .ct-main > [data-records] > *, .ct-main > [data-roster] > *, .ct-season > * + *, .ct-column > * + * { margin-top: 18px; }
+    .ct-section > * + * { margin-top: 6px; }
+    .ct-section > .ct-records-view { margin-top: 12px; }
+    .ct-main h1, .ct-main.ct-home h1, .ct-main.ct-home h1.ct-plain { max-width: none; font-size: 22pt; }
+    .ct-main h2, .ct-title h2, .ct-title.ct-sub h2 { font-size: 13pt; }
+    .ct-main h3 { font-size: 11.5pt; }
+    .ct-lede { margin-top: 4px; font-size: 12pt; max-width: none; }
+    .ct-where { margin-top: 2px; }
+    .ct-main small, .ct-series i, .ct-people i { font-size: 8.5pt; line-height: 1.3; }
+    .ct-main h1, .ct-main h2, .ct-main h3, .ct-head, .ct-title, .ct-group-head { break-after: avoid; }
+    .ct-main li, .ct-main tr, .ct-chart, .ct-hero, .ct-records > *, .ct-members > *, .ct-years > *, .ct-sums > * { break-inside: avoid; }
+    .ct-main p { orphans: 2; widows: 2; }
+    /* Safari ignores break-after, so a heading also carries room for its first row: too little left, and it moves to the next page. */
+    .ct-title:not(.ct-phone), .ct-group-head { display: block; }
+    .ct-half h2, .ct-group-head h2 { display: inline; margin-right: 8px; }
+    .ct-head, .ct-title, .ct-group-head { break-inside: avoid; }
+    .ct-head::after, .ct-title::after, .ct-group-head::after { content: ""; display: block; height: 60px; margin-bottom: -60px; }
+
+    .ct-card, .ct-row { border-radius: 0; }
+    .ct-pad, .ct-chart, .ct-sums, .ct-members a, .ct-years a { padding: 10px 0; }
+    .ct-head, .ct-title:not(.ct-flush), .ct-group-head, .ct-half.ct-title:not(.ct-flush), .ct-js .ct-view-name.ct-keep { padding-left: 0; padding-right: 0; }
+    .ct-half.ct-title:not(.ct-flush) { padding-top: 8px; margin-top: 0; }
+    /* Two columns as floats: Safari cuts rows in half at a page break inside a grid. */
+    .ct-pair, .ct-records-view { display: flow-root; }
+    .ct-pair > *, .ct-column { float: left; width: calc(50% - 12px); }
+    .ct-pair > :nth-child(even), .ct-column ~ .ct-column { float: right; }
+    .ct-pair > :nth-child(odd) { clear: both; }
+    .ct-pair > :only-child { float: none; width: auto; }
+    .ct-main .ct-view-name { margin-bottom: 8px; }
+    .ct-js .ct-view-name { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+
+    .ct-rows a, .ct-dates a, .ct-home .ct-rows a, .ct-records-view .ct-rows a, .ct-results li { min-height: 0; padding: 5px 0; }
+    .ct-rows li + li a, .ct-results li + li, .ct-duals tbody tr { background: none; }
+    .ct-rows li + li, .ct-results li + li, .ct-duals tbody th, .ct-duals tbody td { border-top: 1px solid var(--ct-line); }
+    .ct-mark b, .ct-marks b { font-size: 11pt; }
+    .ct-series i { line-height: 1.5; background: none; border: 1px solid var(--ct-line); border-radius: 4px; }
+    .ct-attempts { gap: 2px; }
+    .ct-attempts i { font-size: 7pt; line-height: 1.7; }
+    .ct-series .ct-hi { border-color: var(--ct-ink); background: none; color: var(--ct-ink); }
+    .ct-people { display: block; padding: 0; }
+    .ct-people li { display: inline-block; width: 31%; margin-right: 1.5%; vertical-align: top; }
+    .ct-people a { padding: 3px 0; }
+    .ct-people b { font-size: 10pt; }
+    .ct-all table { width: 100%; margin: 0; font-size: 9.5pt; }
+    .ct-all td { padding-top: 4px; padding-bottom: 4px; }
+    .ct-all b { font-size: 10pt; }
+    .ct-all summary { min-height: 0; padding: 6px 0; }
+    .ct-all > p { padding: 0 0 6px; }
+    .ct-all > p + p { margin-top: 0; }
+    .ct-duals th, .ct-duals td, .ct-duals thead th { padding-top: 5px; padding-bottom: 5px; }
+    .ct-duals th:first-child { padding-left: 0; }
+
+    .ct-hero { gap: 16px; }
+    .ct-hero > div { flex-basis: 100px; }
+    .ct-hero b { font-size: 20pt; }
+    .ct-banner { background: none; border: solid var(--ct-green); border-width: 2px 0; }
+    .ct-hero.ct-banner b { color: var(--ct-ink); }
+    .ct-hero.ct-banner .ct-record { color: var(--ct-good); }
+    .ct-hero.ct-banner span { color: var(--ct-mute); }
+    .ct-badge { height: auto; padding: 1px 8px; border: 1px solid var(--ct-good); background: none; color: var(--ct-good); }
+    .ct-records strong { margin-top: 8px; font-size: 30pt; }
+    .ct-records .ct-before strong { font-size: 22pt; }
+    .ct-records p { margin-top: 6px; }
+    .ct-sums { gap: 12px; }
+    .ct-sums > div > div { border-radius: 0; }
+    .ct-sums span, .ct-sums span:nth-child(odd) { padding: 5px 8px; background: none; border: 1px solid var(--ct-dot); color: var(--ct-ink); }
+    .ct-sums .ct-sum-record span { border: 2px solid var(--ct-good); }
+    .ct-sums span b { font-size: 12pt; }
+    .ct-members strong { padding-top: 6px; font-size: 16pt; }
+    .ct-years p { margin-top: 6px; }
+    .ct-years p b { font-size: 18pt; }
+    .ct-years i { height: 0; margin: 6px 0; border-top: 3px solid var(--ct-dot); border-radius: 0; background: none; }
+
+    /* What the hidden controls were saying. */
+    .ct-print { display: block; }
+    .ct-season > .ct-row { display: block !important; padding: 0; }
+    .ct-controls { display: block; margin: 0; padding: 0; }
+    [data-roster=team] .ct-segments:has([aria-pressed=true]:not([value=""])) { display: block !important; padding: 0; background: none; }
+    [data-roster=team] .ct-segments button { display: none; }
+    [data-roster=team] .ct-segments [aria-pressed=true] { display: block; min-height: 0; padding: 0; font-size: 13pt; }
+    .ct-search, .ct-select { display: none; }
+    .ct-filters .ct-select:has(option:checked:not([value=""])) { display: inline-block; min-width: 0; height: auto; margin-right: 16px; padding: 0; background: none; font-size: 10pt; }
+    .ct-filters .ct-chips:has([aria-pressed=true]) { display: inline-block !important; }
+    .ct-filters .ct-chips [aria-pressed=true] { min-height: 0; padding: 0; background: none; color: var(--ct-ink); }
+
+    .ct-footer-in { max-width: none; margin-top: 18px; padding: 6px 0 0; font-size: 8.5pt; }
+
+    /* Pages that still have the old look: site.css has its own dark colours, and they all give way here. */
+    .ct-legacy .ct-content { max-width: none; padding: 0; overflow: visible; }
+    .ct-legacy .ct-content * { background: none !important; color: var(--ct-ink) !important; border-color: var(--ct-line) !important; }
+    .ct-legacy .ct-content button:not(.border-blue-600, .bg-blue-600), .ct-legacy .ct-content a[href*="/wrap"], .ct-legacy th[data-sortable]::after { display: none; }
+    .ct-legacy .ct-content .max-w-7xl { max-width: none; padding: 0; }
+    .ct-legacy .ct-content :is(th, td) { padding: 4px 8px; }
+    .ct-legacy tr { break-inside: avoid; }
+}

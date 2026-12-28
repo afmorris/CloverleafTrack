@@ -78,6 +78,7 @@ else
         {
             var ev = Model.Events[i];
             <div class="ct-section" data-event-panel="@i" hidden="@(i > 0)">
+                <h3 class="ct-print">@ev.Label</h3>
                 @if (ev.WideChart != null && ev.NarrowChart != null)
                 {
                     <div class="ct-card ct-chart">
