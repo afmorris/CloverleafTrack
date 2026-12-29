@@ -41,6 +41,9 @@ public class RosterBuilderTests
     [InlineData("4x800M Relay", EventCategory.Distance)]
     [InlineData("Mixed 4x800M Relay", EventCategory.Distance)]
     [InlineData("4x1600M Relay", EventCategory.Distance)]
+    [InlineData("4x440 Yard Relay", EventCategory.Sprints)]
+    [InlineData("880 Yard Medley Relay", EventCategory.Sprints)]
+    [InlineData("4x880 Yard Relay", EventCategory.Distance)]
     [InlineData("4x400M Steeple Relay", EventCategory.Distance)]
     [InlineData("4x100M Shuttle Hurdles", EventCategory.Hurdles)]
     [InlineData("4x300M Shuttle Hurdles", EventCategory.Hurdles)]
@@ -84,6 +87,7 @@ public class RosterBuilderTests
 
     [Theory]
     [InlineData("4x400M Relay", "4x400M")]
+    [InlineData("4x440 Yard Relay", "4x440 yard")]
     [InlineData("Mixed 4x400M Relay", "Mixed 4x400M")]
     [InlineData("Swedish Relay", "Swedish relay")]
     [InlineData("4K Distance Medley", "4K distance medley")]

@@ -328,8 +328,8 @@ public class MeetService(
     };
 
     /// <summary>The athlete's best mark before this PR, formatted for the event type; null on a debut (nothing earlier).</summary>
-    internal static string? FormatPreviousBest(double? previousBest, bool isField) =>
-        previousBest.HasValue ? (isField ? FormatPerformance(null, previousBest) : FormatPerformance(previousBest, null)) : null;
+    internal static string? FormatPreviousBest(double? previousBest, bool isField, string eventName = "") =>
+        previousBest.HasValue ? (isField ? FormatPerformance(null, previousBest) : FormatPerformance(previousBest, null, eventName)) : null;
 
     private static MeetPerformanceViewModel BuildPerformanceViewModel(
         MeetPerformanceDto p,
@@ -345,12 +345,13 @@ public class MeetService(
             AthleteName = p.AthleteName,
             AthleteSlug = isIndividual ? slugHelper.GenerateSlug(p.AthleteName) : null,
             Performance = p.ResultStatus == ResultStatus.Mark
-                ? FormatPerformance(p.TimeSeconds, p.DistanceInches)
+                ? FormatPerformance(p.TimeSeconds, p.DistanceInches, p.EventName)
                 : p.ResultStatus.Abbreviation(),
             ResultStatus = p.ResultStatus,
+            YardNote = YardRaces.About(p.EventName, p.TimeSeconds),
             IsPersonalBest = p.PRAtTime,
             IsCurrentPersonalBest = p.PersonalBest,
-            PreviousBest = p.PRAtTime ? FormatPreviousBest(p.PreviousBest, IsFieldEventType(p.EventType)) : null,
+            PreviousBest = p.PRAtTime ? FormatPreviousBest(p.PreviousBest, IsFieldEventType(p.EventType), p.EventName) : null,
             IsSchoolRecord = p.AllTimeRank == 1,
             WasSchoolRecord = p.SRAtTime && p.AllTimeRank != 1,
             IsSeasonBest = p.SeasonBest,
@@ -393,7 +394,7 @@ public class MeetService(
     private static bool IsHttpUrl(string? url) =>
         Uri.TryCreate(url, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
 
-    internal static string FormatPerformance(double? timeSeconds, double? distanceInches)
+    internal static string FormatPerformance(double? timeSeconds, double? distanceInches, string eventName = "")
     {
         if (distanceInches.HasValue)
         {
@@ -403,7 +404,7 @@ public class MeetService(
         if (timeSeconds.HasValue)
         {
             // Rounded, not cut: 104.73 is stored as 104.72999999999999, and a TimeSpan would print 1:44.72.
-            return PageText.Time(timeSeconds.Value);
+            return YardRaces.Time(eventName, timeSeconds.Value);
         }
 
         return "N/A";

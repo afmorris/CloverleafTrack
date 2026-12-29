@@ -8,6 +8,9 @@ namespace CloverleafTrack.DataAccess.Repositories;
 
 public class AdminEventRepository(IDbConnectionFactory connectionFactory) : IAdminEventRepository
 {
+    /// <summary>Ohio changed to meters event by event around 1978 to 1980.</summary>
+    private const int LastYardYear = 1980;
+
     public async Task<List<Event>> GetAllAsync()
     {
         using var connection = connectionFactory.CreateConnection();
@@ -62,7 +65,7 @@ public class AdminEventRepository(IDbConnectionFactory connectionFactory) : IAdm
         return rowsAffected > 0;
     }
 
-    public async Task<List<Event>> GetByGenderAndEnvironmentAsync(Gender? gender, Environment environment)
+    public async Task<List<Event>> GetByGenderAndEnvironmentAsync(Gender? gender, Environment environment, int? meetYear = null)
     {
         using var connection = connectionFactory.CreateConnection();
         
@@ -77,6 +80,11 @@ public class AdminEventRepository(IDbConnectionFactory connectionFactory) : IAdm
         {
             sql += " AND (Gender = @Gender OR Gender IS NULL)";
             parameters.Add("Gender", gender.Value);
+        }
+        
+        if (meetYear > LastYardYear)
+        {
+            sql += " AND IsLegacy = 0";
         }
         
         sql += " ORDER BY EventCategorySortOrder, SortOrder";

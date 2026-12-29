@@ -19,7 +19,8 @@ public static class RecordsPageBuilder
         ("hurdles", "Hurdles", false),
         ("jumps", "Jumps", false),
         ("throws", "Throws", true),
-        ("field-relays", "Field event relays", true)
+        ("field-relays", "Field event relays", true),
+        ("yards", "Races in yards", true)
     ];
 
     public static RecordsPageViewModel Build(IReadOnlyList<LeaderboardDto> best, IReadOnlyList<Season> seasons, DateTime today)
@@ -65,7 +66,8 @@ public static class RecordsPageBuilder
                 List = new EventListViewModel
                 {
                     Title = g.Name,
-                    Rows = byGroup[g.Key].OrderBy(r => r.EventSortOrder).Select(r => Row(r, newSeasonId)).ToList()
+                    Note = g.Key == "yards" ? "Run until about 1980. The best time on file in each, not a school record." : null,
+                    Rows = byGroup[g.Key].OrderBy(r => g.Key == "yards" && r.EventCategory == EventCategory.Relays).ThenBy(r => r.EventSortOrder).Select(r => Row(r, newSeasonId)).ToList()
                 }
             })
             .Where(g => g.List.Rows.Count > 0)
@@ -80,7 +82,7 @@ public static class RecordsPageBuilder
             Href = EventHref(record.EventKey),
             Name = EventName(record),
             Detail = Holder(record),
-            Mark = record.TimeSeconds.HasValue ? Time(record.TimeSeconds.Value) : Distance(record.DistanceInches!.Value),
+            Mark = record.TimeSeconds.HasValue ? YardRaces.Time(record.EventName, record.TimeSeconds.Value) : Distance(record.DistanceInches!.Value),
             Note = isNew ? $"New in {record.MeetDate.Year}" : $"{record.MeetDate.Year}",
             NoteIsAchievement = isNew
         };
@@ -101,7 +103,7 @@ public static class RecordsPageBuilder
         return names.Length == 0 ? "Names not on file" : string.Join(", ", LastNames(names));
     }
 
-    private static string GroupKey(LeaderboardDto record) => IsFieldRelay(record) ? "field-relays" : record.EventCategory switch
+    private static string GroupKey(LeaderboardDto record) => YardRaces.IsYardRace(record.EventName) ? "yards" : IsFieldRelay(record) ? "field-relays" : record.EventCategory switch
     {
         EventCategory.Sprints => "sprints",
         EventCategory.Distance => "distance",

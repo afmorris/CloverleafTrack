@@ -188,6 +188,7 @@ public static class AthletePageBuilder
             { IsSchoolRecord: true } => ("School record", true),
             { AllTimeRank: <= 10 } => ($"{Ordinal(r.AllTimeRank!.Value)} all-time", true),
             { Percentile: >= 70 } => ($"Top {Math.Max(1, 100 - r.Percentile!.Value)}%", true),
+            { YardNote: { } about } => (UpperFirst(about), false),
             { IsRelay: true } => (date, false),
             _ => ((string?)null, false)
         };
@@ -197,7 +198,7 @@ public static class AthletePageBuilder
         {
             EventKey = r.EventKey,
             Name = EventLabel(r.EventName, r.Environment, suffix: true),
-            Detail = teammates.Count > 0 ? $"With {JoinNames(teammates)}{(achievement ? $", {date}" : "")}" : DateAndMeet(r.Date, r.MeetName),
+            Detail = teammates.Count > 0 ? $"With {JoinNames(teammates)}{(note != date ? $", {date}" : "")}" : DateAndMeet(r.Date, r.MeetName),
             Mark = r.Performance,
             Note = note,
             NoteIsAchievement = achievement,

@@ -84,7 +84,7 @@ public class PerformancesController(
                 viewModel.PerformanceCount = await meetRepository.GetPerformanceCountAsync(meet.Id);
 
                 // Load events for this meet's environment
-                var events = await eventRepository.GetByGenderAndEnvironmentAsync(null, meet.Environment);
+                var events = await eventRepository.GetByGenderAndEnvironmentAsync(null, meet.Environment, meet.Date.Year);
                 viewModel.Events = events.Select(e => new EventOptionViewModel
                 {
                     Id = e.Id,
@@ -317,7 +317,7 @@ public class PerformancesController(
         // Load events for the current meet's environment
         if (meet != null)
         {
-            var events = await eventRepository.GetByGenderAndEnvironmentAsync(null, meet.Environment);
+            var events = await eventRepository.GetByGenderAndEnvironmentAsync(null, meet.Environment, meet.Date.Year);
             viewModel.Events = events.Select(e => new EventOptionViewModel
             {
                 Id = e.Id,
@@ -568,7 +568,7 @@ public class PerformancesController(
             return Json(new List<object>());
         }
 
-        var events = await eventRepository.GetByGenderAndEnvironmentAsync(null, meet.Environment);
+        var events = await eventRepository.GetByGenderAndEnvironmentAsync(null, meet.Environment, meet.Date.Year);
         return Json(events.Select(e => new
         {
             id = e.Id,
@@ -613,7 +613,7 @@ public class PerformancesController(
             var meet = await meetRepository.GetByIdWithDetailsAsync(model.MeetId);
             if (meet != null)
             {
-                var events = await eventRepository.GetByGenderAndEnvironmentAsync(null, meet.Environment);
+                var events = await eventRepository.GetByGenderAndEnvironmentAsync(null, meet.Environment, meet.Date.Year);
                 model.Events = events.Select(e => new EventOptionViewModel
                 {
                     Id = e.Id,

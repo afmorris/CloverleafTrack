@@ -131,6 +131,8 @@ CREATE TABLE [dbo].[Events] (
     [SortOrder]              INT            NULL,
     [EventCategory]          SMALLINT       NULL,       -- See EventCategory enum above
     [EventCategorySortOrder] INT            NULL,
+    -- A race in yards: never ranked, never a school record (docs/migration_yard_events.sql)
+    [IsLegacy]               AS CAST(CASE WHEN ' ' + [Name] + ' ' LIKE '% Yard %' OR ' ' + [Name] + ' ' LIKE '% Yards %' OR ' ' + [Name] + ' ' LIKE '% Mile %' THEN 1 ELSE 0 END AS BIT) PERSISTED NOT NULL,
     PRIMARY KEY CLUSTERED ([Id] ASC),
     CONSTRAINT [UQ_Events_EventKey_Gender_Environment]
         UNIQUE NONCLUSTERED ([EventKey] ASC, [Gender] ASC, [Environment] ASC)
@@ -451,7 +453,7 @@ BEGIN
             INNER JOIN Events e ON e.Id = p.EventId
             INNER JOIN Meets m ON m.Id = p.MeetId
             INNER JOIN Seasons s ON s.Id = m.SeasonId
-            WHERE bap.AthleteRank = 1
+            WHERE bap.AthleteRank = 1 AND e.IsLegacy = 0
         )
         INSERT INTO Leaderboards (EventId, SeasonId, Gender, Environment, PerformanceId, Rank)
         SELECT EventId, SeasonId, Gender, Environment, PerformanceId, Rank
@@ -488,7 +490,7 @@ BEGIN
             INNER JOIN Events e ON e.Id = p.EventId
             INNER JOIN Meets m ON m.Id = p.MeetId
             INNER JOIN Seasons s ON s.Id = m.SeasonId
-            WHERE bap.AthleteRank = 1
+            WHERE bap.AthleteRank = 1 AND e.IsLegacy = 0
         )
         INSERT INTO Leaderboards (EventId, SeasonId, Gender, Environment, PerformanceId, Rank)
         SELECT EventId, SeasonId, Gender, Environment, PerformanceId, Rank
@@ -561,7 +563,7 @@ BEGIN
                     WHEN TotalMarks = 1 THEN 100
                     ELSE CAST(ROUND(100.0 * (TotalMarks - CountBetterOrEqual) / TotalMarks, 0) AS INT)
                 END AS RawPercentile
-            FROM AllPercentileStats
+            FROM AllPercentileStats WHERE PerformanceId NOT IN (SELECT y.Id FROM Performances y INNER JOIN Events ye ON ye.Id = y.EventId WHERE ye.IsLegacy = 1)
         )
         INSERT INTO PerformancePercentiles (PerformanceId, Percentile)
         SELECT
@@ -1206,7 +1208,7 @@ BEGIN
                 ORDER BY MeetDay, MeetDate, RoundSeq, Score DESC, Id
                 ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING
             ) AS PrevScore
-        FROM EventMarks
+        FROM EventMarks WHERE EventId NOT IN (SELECT Id FROM Events WHERE IsLegacy = 1)
     )
     UPDATE p
     SET p.SRAtTime = 1

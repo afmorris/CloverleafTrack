@@ -8,6 +8,8 @@ public class PersonalRecordViewModel
     public string EventName { get; set; } = string.Empty;
     public string EventKey { get; set; } = string.Empty;
     public string Performance { get; set; } = string.Empty;
+    /// <summary>"about 53.8 for 400M" on a race in yards.</summary>
+    public string? YardNote { get; set; }
     public Environment Environment { get; set; }
     public DateTime Date { get; set; }
     public string MeetName { get; set; } = string.Empty;

@@ -15,4 +15,6 @@ public class Event
     public int AthleteCount { get; set; }
     public int SortOrder { get; set; }
     public int EventCategorySortOrder { get; set; }
+    /// <summary>A race in yards. Computed by the database from the name: never ranked, never a school record.</summary>
+    public bool IsLegacy { get; set; }
 }

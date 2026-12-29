@@ -52,6 +52,7 @@ public static partial class EventPageBuilder
             Gender = first.Gender,
             Environment = first.Environment,
             IsRelay = isRelay,
+            IsYardRace = ctx.IsYard,
             Title = Title(first),
             Lede = Lede(ctx, falls),
             Record = Record(record),
@@ -59,7 +60,7 @@ public static partial class EventPageBuilder
             History = falls.Count < 3 ? null : History(ctx, falls),
             Top = listsAll ? EveryMark(ctx) : Top(ctx)
         };
-        if (page.Previous != null && falls.Count == 2) page.Previous.Note = "The first record on file";
+        if (page.Previous != null && falls.Count == 2) page.Previous.Note = ctx.IsYard ? "The first time on file" : "The first record on file";
 
         if (isRelay)
         {
@@ -68,6 +69,8 @@ public static partial class EventPageBuilder
             page.Related = Related(ctx);
             if (!listsAll) page.Together = Together(ctx, record);
         }
+
+        page.Related ??= OtherDistance(ctx);
 
         if (!listsAll)
         {
@@ -108,6 +111,9 @@ public static partial class EventPageBuilder
     private static string Lede(Context ctx, List<Entry> falls)
     {
         var record = falls[^1];
+        if (ctx.IsYard)
+            return (ctx.IsRelay ? $"The best time on file is from {record.Year}." : $"{record.FullNames[0]} has the best time on file, from {record.Year}.") +
+                   $" {YardRaces.Explanation(ctx.First.EventName)}";
         if (ctx.Marks.Count == 1) return $"One mark on file, from {record.Year}.";
         if (falls.Count == 1)
             return ctx.IsRelay ? $"The first mark on file, from {record.Year}, is still the record." : $"{record.FullNames[0]} holds the record, set in {record.Year}.";
@@ -134,13 +140,14 @@ public static partial class EventPageBuilder
         Holders = e.FullNames,
         HolderLine = string.Join(", ", e.FullNames.Count <= 2 ? e.FullNames : e.ShortNames),
         When = DateAndMeet(e.Dto.MeetDate, e.Dto.MeetName),
-        Year = e.Year
+        Year = e.Year,
+        YardNote = e.YardNote
     };
 
     private static EventListViewModel History(Context ctx, List<Entry> falls) => new()
     {
-        Title = "How the record fell",
-        Note = $"Broken {(falls.Count == 3 ? "twice" : $"{NumberWord(falls.Count - 1)} times")} since {falls[0].Year}.",
+        Title = ctx.IsYard ? "How the best time fell" : "How the record fell",
+        Note = $"{(ctx.IsYard ? "Beaten" : "Broken")} {(falls.Count == 3 ? "twice" : $"{NumberWord(falls.Count - 1)} times")} since {falls[0].Year}.",
         Rows = falls.Select((f, i) => new EventRowViewModel
         {
             Href = f.MeetHref,
@@ -167,7 +174,8 @@ public static partial class EventPageBuilder
                 OnTeamNow = !ctx.IsRelay && ctx.OnTeam(m.Dto.IsActive, m.Dto.GraduationYear),
                 Detail = $"{(m.Class == null ? "" : $"{m.Class}, ")}{m.Year}" +
                          (m.Value.Equals(bests[0].Value) ? "" : $". {ctx.Gap(m, bests[0])} back"),
-                Mark = m.Mark
+                Mark = m.Mark,
+                Note = m.YardNote
             }).ToList()
         };
     }
@@ -183,7 +191,8 @@ public static partial class EventPageBuilder
             Name = m.Name,
             OnTeamNow = !ctx.IsRelay && ctx.OnTeam(m.Dto.IsActive, m.Dto.GraduationYear),
             Detail = DateAndMeet(m.Dto.MeetDate, m.Dto.MeetName),
-            Mark = m.Mark
+            Mark = m.Mark,
+            Note = m.YardNote
         }).ToList()
     };
 
@@ -226,7 +235,7 @@ public static partial class EventPageBuilder
                 Slug = Slug($"{p.FirstName}-{p.LastName}"),
                 Status = now == null ? $"Class of {p.GraduationYear}"
                     : record.Dto.SeasonId == ctx.Data.CurrentSeasonId ? now : $"Back as a {now.ToLowerInvariant()}",
-                Mark = best == null ? null : FormatMark(best.TimeSeconds, best.DistanceInches),
+                Mark = best == null ? null : FormatMark(best.TimeSeconds, best.DistanceInches, best.EventName),
                 MarkLabel = best == null ? null : $"{EventLabel(best.EventName, best.Environment)} best",
                 Rank = best?.AllTimeRank is { } rank and <= 10 ? rank == 1 ? "school record" : $"{Ordinal(rank)} all-time" : null
             };
@@ -255,6 +264,7 @@ public static partial class EventPageBuilder
         if (relay.Contains("Weight", StringComparison.OrdinalIgnoreCase)) return "Shot Put";
         if (MultiPerson().Match(relay) is { Success: true } field) return field.Groups[1].Value;
         if (Legs().Match(relay) is not { Success: true } legs || relay.Contains("Steeple", StringComparison.OrdinalIgnoreCase)) return null;
+        if (relay.Contains("Yard", StringComparison.OrdinalIgnoreCase)) return $"{legs.Groups[1].Value}s";
         return legs.Groups[1].Value + (relay.Contains("Hurdles", StringComparison.OrdinalIgnoreCase) ? " Hurdles" : "");
     }
 
@@ -308,6 +318,32 @@ public static partial class EventPageBuilder
         return rows.Count == 0 ? null : new EventListViewModel { Title = $"Other {kind.ToLowerInvariant()} relays", Note = "The school record in each.", Rows = rows };
     }
 
+    /// <summary>A race in yards and the metric race that replaced it link to each other.</summary>
+    private static EventListViewModel? OtherDistance(Context ctx)
+    {
+        var name = ctx.IsYard ? YardRaces.Metric(ctx.First.EventName) : YardRaces.YardsFor(ctx.First.EventName);
+        var other = name == null ? null : ctx.Data.Records.FirstOrDefault(r => r.TimeSeconds.HasValue && r.Gender == ctx.First.Gender &&
+            r.Environment == ctx.First.Environment && r.EventName.Equals(name, StringComparison.OrdinalIgnoreCase));
+        if (other == null) return null;
+        return new EventListViewModel
+        {
+            Title = ctx.IsYard ? "The race that replaced it" : "Before 1980, in yards",
+            Note = ctx.IsYard ? "Its school record." : "The best time on file.",
+            Rows =
+            [
+                new EventRowViewModel
+                {
+                    Href = EventHref(other.EventKey),
+                    Name = TeamEventLabel(other.Gender, other.EventName, other.Environment),
+                    Detail = other.AthleteId > 0 ? $"{other.AthleteFirstName} {other.AthleteLastName}"
+                        : string.Join(", ", LastNames((other.RelayName ?? "").Split("|~|", StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))),
+                    Mark = YardRaces.Time(other.EventName, other.TimeSeconds!.Value),
+                    Note = other.MeetDate.Year.ToString(CultureInfo.InvariantCulture)
+                }
+            ]
+        };
+    }
+
     private static List<EventMarkViewModel> All(Context ctx) => ctx.Marks.Select(m => new EventMarkViewModel
     {
         Rank = Rank(ctx.Marks, m),
@@ -327,17 +363,18 @@ public static partial class EventPageBuilder
 
     private static string Slug(string text) => new SlugHelper().GenerateSlug(text);
 
-    private static string FormatMark(double? seconds, double? inches) => seconds.HasValue ? Time(seconds.Value) : Distance(inches ?? 0);
+    private static string FormatMark(double? seconds, double? inches, string eventName = "") => seconds.HasValue ? YardRaces.Time(eventName, seconds.Value) : Distance(inches ?? 0);
 
     [GeneratedRegex(@"^\d-Person (.+) Relay$", RegexOptions.IgnoreCase)]
     private static partial Regex MultiPerson();
 
-    [GeneratedRegex(@"\b4x(\d+M)\b", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"\b4x(\d+(?:M| Yard))\b", RegexOptions.IgnoreCase)]
     private static partial Regex Legs();
 
     private sealed record Context(EventPageData Data, LeaderboardPerformanceDto First, bool IsField, bool IsRelay, List<Entry> Marks)
     {
         private bool IsVertical { get; } = First.EventName.Contains("High Jump", StringComparison.OrdinalIgnoreCase) || First.EventName.Contains("Vault", StringComparison.OrdinalIgnoreCase);
+        public bool IsYard { get; } = YardRaces.IsYardRace(First.EventName);
         public string Better => !IsField ? "faster" : IsVertical ? "higher" : "farther";
         public string Best => !IsField ? "fastest" : IsVertical ? "highest" : "farthest";
 
@@ -364,7 +401,8 @@ public static partial class EventPageBuilder
             Dto = dto;
             Members = members;
             Value = (isField ? dto.DistanceInches : dto.TimeSeconds)!.Value;
-            Mark = isField ? Distance(Value) : Time(Value);
+            Mark = isField ? Distance(Value) : YardRaces.Time(dto.EventName, Value);
+            YardNote = YardRaces.About(dto.EventName, dto.TimeSeconds) is { } about ? UpperFirst(about) : null;
             var relay = dto.AthleteId is null;
             FullNames = relay
                 ? members.Count > 0 ? members.Select(m => $"{m.FirstName} {m.LastName}").ToList() : ["Names not on file"]
@@ -382,6 +420,7 @@ public static partial class EventPageBuilder
         public List<RelayMemberDto> Members { get; }
         public double Value { get; }
         public string Mark { get; }
+        public string? YardNote { get; }
         public List<string> FullNames { get; }
         /// <summary>Last names for a relay, the full name for one person.</summary>
         public List<string> ShortNames { get; }

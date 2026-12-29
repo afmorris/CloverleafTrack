@@ -39,7 +39,7 @@ public class MeetImportService(
         return new MeetImportContext
         {
             Meet = meet,
-            Events = await eventRepository.GetByGenderAndEnvironmentAsync(null, meet.Environment),
+            Events = await eventRepository.GetByGenderAndEnvironmentAsync(null, meet.Environment, meet.Date.Year),
             Athletes = await athleteRepository.GetAllAsync(),
             Participants = await participantRepository.GetForMeetAsync(meetId),
             Entries = await entryRepository.GetForMeetAsync(meetId),

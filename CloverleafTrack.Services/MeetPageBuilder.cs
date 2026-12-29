@@ -183,6 +183,7 @@ public static class MeetPageBuilder
                 : string.Join(", ", p.Placings.Select(x => $"{Ordinal(x.Place)} against {x.OpponentSchoolName ?? "the other team"}"));
         }
 
+        if (p.YardNote != null) row.Detail = row.Detail == null ? p.YardNote : $"{row.Detail}, {p.YardNote}";
         return row;
     }
 

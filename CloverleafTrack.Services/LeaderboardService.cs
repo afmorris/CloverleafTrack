@@ -42,7 +42,8 @@ public class LeaderboardService(
         {
             // None once the school year has moved on: a record from last season was not set by this team.
             CurrentSeasonId = current?.EndDate.Year == year ? current.Id : null,
-            CurrentSeasonYear = year
+            CurrentSeasonYear = year,
+            Records = await leaderboardRepository.GetTopPerformancePerEventAsync()
         };
         if (marks.Any(m => m.AthleteId is null))
         {
@@ -50,8 +51,7 @@ public class LeaderboardService(
             data = data with
             {
                 Members = members,
-                MemberMarks = await leaderboardRepository.GetIndividualMarksAsync(EventPageBuilder.RecordAthletes(marks, members)),
-                Records = await leaderboardRepository.GetTopPerformancePerEventAsync()
+                MemberMarks = await leaderboardRepository.GetIndividualMarksAsync(EventPageBuilder.RecordAthletes(marks, members))
             };
         }
 
@@ -73,18 +73,18 @@ public class LeaderboardService(
                 AthleteFirstName = p.AthleteFirstName ?? "",
                 AthleteLastName = p.AthleteLastName ?? "",
                 RelayName = p.RelayName ?? "",
-                Performance = FormatPerformance(p.TimeSeconds, p.DistanceInches),
+                Performance = FormatPerformance(p.EventName, p.TimeSeconds, p.DistanceInches),
                 MeetDate = p.PerformanceId > 0 ? p.MeetDate : null,
                 MeetName = p.MeetName ?? ""
             })
             .ToList();
     }
 
-    private static string FormatPerformance(double? timeSeconds, double? distanceInches)
+    private static string FormatPerformance(string eventName, double? timeSeconds, double? distanceInches)
     {
         if (timeSeconds.HasValue)
         {
-            return FormatTime(timeSeconds.Value);
+            return YardRaces.IsYardRace(eventName) ? YardRaces.Time(eventName, timeSeconds.Value) : FormatTime(timeSeconds.Value);
         }
         else if (distanceInches.HasValue)
         {

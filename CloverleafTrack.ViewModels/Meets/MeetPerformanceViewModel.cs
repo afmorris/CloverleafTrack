@@ -9,6 +9,8 @@ public class MeetPerformanceViewModel
     public string AthleteName { get; set; } = string.Empty;
     public string? AthleteSlug { get; set; }
     public string Performance { get; set; } = string.Empty;
+    /// <summary>"about 53.8 for 400M" on a race in yards.</summary>
+    public string? YardNote { get; set; }
     /// <summary>NM / NH / DNF / DQ rows carry the abbreviation in <see cref="Performance"/> and no RawValue.</summary>
     public ResultStatus ResultStatus { get; set; }
     public bool HasMark => ResultStatus == ResultStatus.Mark;

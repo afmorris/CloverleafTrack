@@ -190,7 +190,7 @@ using Environment = CloverleafTrack.Models.Enums.Environment;
 | `MeetEntryAthlete` | Id, MeetEntryId, AthleteId |
 | `MeetPlacing` | Id, MeetId, PerformanceId, MeetParticipantId? (null for invitational), Place, FullPoints, SplitPoints |
 | `Location` | Id, Name, City, State, ZipCode, Country |
-| `Event` | Id, Name, EventKey, EventType, EventCategory, Gender, Environment, AthleteCount, SortOrder, EventCategorySortOrder |
+| `Event` | Id, Name, EventKey, EventType, EventCategory, Gender, Environment, AthleteCount, SortOrder, EventCategorySortOrder, IsLegacy (a race in yards; computed by the database from the name) |
 | `Athlete` | Id, FirstName, LastName, Gender, GraduationYear, IsActive |
 | `Performance` | Id, AthleteId (null for relay), EventId, MeetId, PRAtTime / PreviousBest / SRAtTime (PR / school record **at the time it was set**, permanent — see below), TimeSeconds, DistanceInches, ResultStatus (Mark/NM/NH/DNF/DQ — non-Mark rows have **no** mark, see below), SortedAthleteHash, SchoolRecord, SeasonBest, PersonalBest, AllTimeRank (nullable int, not a DB column — populated by queries that join Leaderboards), Percentile (nullable byte, not a DB column — populated by queries that join PerformancePercentiles) |
 | `PerformanceAthlete` | Id, PerformanceId, AthleteId — relay junction table |
@@ -420,7 +420,7 @@ Field events show a distance input; running events show a time input.
 | `Seasons` | Added `ScoringEnabled BIT` |
 | `Meets` | FK to Seasons, Locations; added `MeetType SMALLINT`, `ScoringTemplateId INT NULL` |
 | `Locations` | |
-| `Events` | Includes SortOrder, EventCategorySortOrder, AthleteCount, Gender (1/2/3), EventKey |
+| `Events` | Computed column `IsLegacy` (races in yards). Includes SortOrder, EventCategorySortOrder, AthleteCount, Gender (1/2/3), EventKey |
 | `Athletes` | |
 | `Performances` | AthleteId nullable (null = relay); SortedAthleteHash nullable |
 | `PerformanceAthletes` | Junction: PerformanceId, AthleteId |
@@ -534,6 +534,24 @@ A 0-100 quality score per meet, **computed on read** (no stored column) by the p
 - A relay team is its set of athletes, whatever order they were entered in.
 - **Grades and "on the team" use `ClassYearCalculator.TeamYear` on every page:** the school year (turning over on August 1), or the current season's if that was set up early. The next season is usually added months after the last one ends. "On the team" also needs `IsActive`: some graduates are still flagged active, and some who left are not graduates.
 - Meets named "Unknown Meet" have a made-up date, so only the year is shown (`PageText.DateLabel`). `PageText` holds the wording shared by redesigned pages: event names, marks, dates, last names.
+
+---
+
+## Races in Yards
+
+Ohio ran yards until about 1980, and changed event by event: take the distance from the source, never from the year. Each yard race
+(`440 Yards`, `Mile`, `120 Yard High Hurdles`, `4x440 Yard Relay` ...) is an `Events` row of its own, added by
+`docs/migration_yard_events.sql`. `Services/YardRaces.cs` holds all the rules (pure, tested).
+
+- **Known by name.** `YardRaces.IsYardRace` and the computed column `Events.IsLegacy` use the same rule: the word Yard, Yards or Mile.
+  Change both together. An event added on the admin page is covered as long as it's named that way.
+- **Never a school record, a top 10 place or a percentile** (Tony, December 29, 2026). `sp_RebuildLeaderboards` and
+  `sp_RebuildRecordHistory` leave them out. PRs still work. Pages say "best on file", never "record".
+- **The printed time is what's stored.** "About 53.8 for 400M" is worked out when the page is built, by the ratio of the distances. There
+  is none for 100 yards (100M is 9% longer), 180 yard low hurdles or 80 yard hurdles.
+- A yard time in tenths shows one decimal (`54.1`), through `YardRaces.Time(eventName, seconds)`.
+- `/events` lists them last, as "Races in yards". A yard race and the metric race that replaced it link to each other.
+- The entry forms and the import offer them only for meets up to 1980.
 
 ---
 
@@ -707,6 +725,7 @@ See `docs/testing.md` for full test strategy and coverage details.
 Curated traps that still apply. A `[C#]` citation points to the full story in `BRAIN.md` (archive); newer ones cite an issue or PR. When a gotcha stops being true, delete it here.
 
 **Data & SQL**
+- Never save a yard time as the metric event. `BOYS_OUTDOOR_180M_LOW_HURDLES` is the 180 yard race; its key keeps the old name because the static site can't redirect. (PR #166)
 - `AllTimeRank` and `Percentile` on `Performance` are C#-only properties, `null` unless the query adds the `Leaderboards` / `PerformancePercentiles` subquery or join. In Dapper multi-mapping the subquery column must sit **after `p.*` and before the next model's `Id` split column**, or it maps to the wrong type. `null` does not mean "no data". [C22, C24, C31]
 - Never combine `m.*` with a hand-written `GROUP BY` column list on `Meets` (or any table that gains columns): adding `MeetLevel` / `OfficialResultsUrl` silently broke every season page with a 500. Use subqueries for counts. [C125]
 - `p.SchoolRecord`, and relay `PersonalBest`, are stale/unreliable — use `AllTimeRank == 1` and best-per-event. `sp_RebuildLeaderboards` fully truncates and rebuilds `Leaderboards`, `PerformancePercentiles`, `EventStatistics`; never update them incrementally. [C8, C9, C17, C19, C31]
@@ -718,7 +737,7 @@ Curated traps that still apply. A `[C#]` citation points to the full story in `B
 - Single-mark events get percentile 100 on purpose; `Tests/TestSupport/PercentileMath.cs` is a test-only mirror of the SQL and must be updated with it. [C31]
 - **Read `27.06` on a results page as 27.06, not a hand-timed 27.6**, when the page has ordinary hundredths for other runners. 186 stored times had lost that zero (17.08 saved as 17.80) and were corrected in December 2026 (`docs/lost-zero-times.md`); meets without a results page may still have some. The scripts in `scripts/crawl/` still treat the two as equal, so they hide it. (PR #163)
 - **Relay runners: the site wins over the results page.** Tony enters late lineup changes here, and they rarely reach the meet management software. Never change who ran a relay to match MileSplit, athletic.net or a Hy-Tek file, and don't report the difference as an error. (Tony, December 27, 2026; PR #163)
-- T-SQL changes (SP, schema) have historically not been run against a real SQL Server in the dev sandbox — verify manually. [C31, C32]
+- Test T-SQL changes on Tony's Windows PC with `(localdb)\MSSQLLocalDB`: load `docs/schema.sql` into a throwaway database (add `GO` around `sp_RebuildLeaderboards`), run the script twice, then drop it. Never test against `DefaultConnection`, which is live. (PR #166)
 
 **Routing, SEO & static export**
 - Public site is a static export (`ctf` script, not live ASP.NET). Absolute URLs come only from `SeoUrls` (`ISeoUrlBuilder`), never `Request.Host`. Anything not linked from HTML (`/sitemap.xml`, `/img/hero-home.jpg`, `/favicon.ico`) is not exported unless the export script requests it. Season pages (`/seasons`, `/seasons/{name}`, wraps) are public and in the export since [C125] (the nav links to them; this reverses the [C44] exclusion). [C44, C125]

@@ -11,7 +11,9 @@
     ViewData["Seo"] = new SeoMetadataViewModel
     {
         ImagePath = $"{path}/card.png",
-        Description = SeoHelper.Truncate($"{Model.Title} school record and all-time list at Cloverleaf Track & Field. The record is {Model.Record.Mark} by {holders} ({Model.Record.Year})."),
+        Description = SeoHelper.Truncate(Model.IsYardRace
+            ? $"{Model.Title}: every time on file at Cloverleaf Track & Field, from the years before metric races. The best is {Model.Record.Mark} by {holders} ({Model.Record.Year})."
+            : $"{Model.Title} school record and all-time list at Cloverleaf Track & Field. The record is {Model.Record.Mark} by {holders} ({Model.Record.Year})."),
         Breadcrumbs = new List<SeoBreadcrumbViewModel>
         {
             new() { Name = "Home", Path = "/" },
@@ -29,9 +31,9 @@
 
 <div class="ct-pair ct-records">
     <div class="ct-card ct-pad">
-        <span class="ct-badge">School record</span>
+        <span class="ct-badge">@Model.RecordLabel</span>
         <strong>@Model.Record.Mark</strong>
-        <p>@Model.Record.HolderLine<br>@Model.Record.When</p>
+        <p>@Model.Record.HolderLine<br>@Model.Record.When@if (Model.Record.YardNote != null) {<br>@Model.Record.YardNote}</p>
     </div>
     @if (Model.Previous is { } before)
     {

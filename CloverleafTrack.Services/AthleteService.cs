@@ -317,7 +317,8 @@ public class AthleteService(
                 EventId = p.EventId,
                 EventName = p.EventName,
                 EventKey = p.EventKey,
-                Performance = FormatPerformance(p.TimeSeconds, p.DistanceInches),
+                Performance = FormatPerformance(p.TimeSeconds, p.DistanceInches, p.EventName),
+                YardNote = YardRaces.About(p.EventName, p.TimeSeconds),
                 Environment = p.Environment,
                 Date = p.MeetDate,
                 MeetName = p.MeetName,
@@ -408,7 +409,7 @@ public class AthleteService(
                             Environment = eventGroup.Key.Environment,
                             IsFieldEvent = isFieldEvent,
                             PersonalRecordPerformance = seasonBest != null
-                                ? FormatPerformance(seasonBest.TimeSeconds, seasonBest.DistanceInches)
+                                ? FormatPerformance(seasonBest.TimeSeconds, seasonBest.DistanceInches, seasonBest.EventName)
                                 : "",
                             PersonalRecordDate = seasonBest?.MeetDate ?? DateTime.MinValue,
                             PersonalRecordRawValue = isFieldEvent ? seasonBest?.DistanceInches : seasonBest?.TimeSeconds,
@@ -417,14 +418,14 @@ public class AthleteService(
                                 .Select(p => new IndividualPerformanceViewModel
                                 {
                                     Performance = p.ResultStatus == ResultStatus.Mark
-                                        ? FormatPerformance(p.TimeSeconds, p.DistanceInches)
+                                        ? FormatPerformance(p.TimeSeconds, p.DistanceInches, p.EventName)
                                         : p.ResultStatus.Abbreviation(),
                                     ResultStatus = p.ResultStatus,
                                     Date = p.MeetDate,
                                     MeetName = p.MeetName,
                                     IsPersonalBest = p.PRAtTime,
                                     IsCurrentPersonalBest = p.PersonalBest,
-                                    PreviousBest = p.PRAtTime ? MeetService.FormatPreviousBest(p.PreviousBest, isFieldEvent) : null,
+                                    PreviousBest = p.PRAtTime ? MeetService.FormatPreviousBest(p.PreviousBest, isFieldEvent, p.EventName) : null,
                                     IsSchoolRecord = p.AllTimeRank == 1,
                                     WasSchoolRecord = p.SRAtTime && p.AllTimeRank != 1,
                                     BrokeRecord = p.BrokeRecord,
@@ -677,11 +678,11 @@ public class AthleteService(
         return ts.TotalMinutes >= 1 ? $"{sign}{ts:m\\:ss\\.ff}" : $"{sign}{delta:0.00}s";
     }
 
-    private string FormatPerformance(double? timeSeconds, double? distanceInches)
+    private string FormatPerformance(double? timeSeconds, double? distanceInches, string eventName = "")
     {
         if (timeSeconds.HasValue)
         {
-            return FormatTime(timeSeconds.Value);
+            return YardRaces.IsYardRace(eventName) ? YardRaces.Time(eventName, timeSeconds.Value) : FormatTime(timeSeconds.Value);
         }
         else if (distanceInches.HasValue)
         {
@@ -748,10 +749,10 @@ public class AthleteService(
         var name = eventName.ToLowerInvariant();
         if (name.Contains("hurdle")) return EventCategory.Hurdles;
         if (name.Contains("weight")) return EventCategory.Throws;   // 4x100M run by the throwers
-        if (name.Contains("sprint medley") || name.Contains("1600m intermediate")) return EventCategory.Sprints;
+        if (name.Contains("sprint medley") || name.Contains("1600m intermediate") || name.Contains("880 yard medley")) return EventCategory.Sprints;
 
         return name.Contains("medley") || name.Contains("dmr") || name.Contains("steeple") || name.Contains("mile") ||
-               name.Contains("x800") || name.Contains("x1500") || name.Contains("x1600") || name.Contains("x3200")
+               name.Contains("x800") || name.Contains("x880") || name.Contains("x1500") || name.Contains("x1600") || name.Contains("x3200")
             ? EventCategory.Distance
             : EventCategory.Sprints;
     }

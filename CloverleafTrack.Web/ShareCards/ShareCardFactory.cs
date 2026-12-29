@@ -67,7 +67,7 @@ public static class ShareCardFactory
     public static ShareCard ForEvent(EventPageViewModel evt)
     {
         var subtitle = Join([evt.GenderLabel, evt.Environment == Environment.Indoor ? "Indoor" : "Outdoor"]);
-        return new ShareCard("All-time leaderboard", evt.EventName, subtitle, $"School record{Dot}{evt.Record.Year}", evt.Record.Mark,
+        return new ShareCard("All-time leaderboard", evt.EventName, subtitle, $"{evt.RecordLabel}{Dot}{evt.Record.Year}", evt.Record.Mark,
             string.Join(" / ", evt.Record.Holders.Select(h => h.Replace(' ', '\u00a0')))); // no line break inside a name
     }
 
