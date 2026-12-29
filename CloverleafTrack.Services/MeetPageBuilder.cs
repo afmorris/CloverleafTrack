@@ -158,7 +158,7 @@ public static class MeetPageBuilder
         var p = e.Result;
         var name = e.IsRelay ? RosterBuilder.ShortEventName(e.Event.EventName) : EventLabel(e.Event.EventName, Environment.Outdoor);
         var row = Row(e, e.Team == "Mixed" ? $"Mixed {LowerFirst(name)}" : name);
-        row.Series = AthletePageBuilder.Series(p.AttemptSeries, p.BarSeries, p.RoundSeries);
+        row.Series = AthletePageBuilder.Series(e.Event.EventName, p.AttemptSeries, p.BarSeries, p.RoundSeries);
         row.SeriesIsAttempts = p.AttemptSeries.HasAttempts;
 
         // A record is a PR and first all-time, so it says neither. A record since broken still has its place today.

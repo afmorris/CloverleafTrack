@@ -6,9 +6,8 @@
 -- Old values: both rows had the event with key BOYS_OUTDOOR_200M. The 1962 time was 21.6. The 1960 time, and both places, don't change.
 -- WHAT IT CHANGES ON THE SITE: 21.60 stops being the boys 200M school record. The record becomes Blake Wilson's 22.59 (2021), and everyone
 -- below moves up one place all-time.
--- Not moved: Heffelfinger's 100M in 10.9 at the "1962 Unknown Meet". It's probably the 10.0 for 100 yards at the same district meet, which
--- comes to 10.9 for 100 meters. Also not moved: Dave Kauf's 100M in 10.9 ("1976 Unknown Meet") and D. Brinker's 110M hurdles in 14.7
--- ("1980 Unknown Meet"), whose sources aren't known.
+-- Heffelfinger's 100M in 10.9 at the "1962 Unknown Meet" is handled by 1962-elyria-district.sql. Not moved: Dave Kauf's 100M in 10.9
+-- ("1976 Unknown Meet") and D. Brinker's 110M hurdles in 14.7 ("1980 Unknown Meet"), whose sources aren't known.
 -- Run docs/migration_yard_events.sql first. Idempotent.
 SET XACT_ABORT ON;
 GO

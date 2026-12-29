@@ -38,6 +38,16 @@ public class MeetPageBuilderTests
         return MeetPageBuilder.Build(meet, Today);
     }
 
+    [Fact]
+    public void Rounds_InAYardRace_KeepTheirTenths()
+    {
+        var mark = Mark(place: 1);
+        mark.RoundSeries = new PerformanceRoundSeriesViewModel { Rounds = [new() { Round = 1, TimeSeconds = 21.7, IsBest = true }, new() { Round = 3, TimeSeconds = 22.3 }] };
+
+        Girls(Event("220 Yards", EventCategory.Sprints, mark)).Teams[0].Groups[0].Results[0].Series.Select(s => s.Text).Should().Equal("Prelim 21.7", "Final 22.3");
+        Row(mark).Series.Select(s => s.Text).Should().Equal("Prelim 21.70", "Final 22.30");
+    }
+
     private static MeetResultViewModel Row(params MeetPerformanceViewModel[] marks) => Girls(Event("200M", EventCategory.Sprints, marks)).Teams[0].Groups[0].Results[0];
 
     [Fact]
