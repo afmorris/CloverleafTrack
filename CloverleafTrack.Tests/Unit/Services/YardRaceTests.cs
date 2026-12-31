@@ -59,6 +59,18 @@ public class YardRaceTests
     private static EventPageViewModel Page(string name, List<LeaderboardDto> records, params LeaderboardPerformanceDto[] marks) =>
         EventPageBuilder.Build(new EventPageData([.. marks]) { CurrentSeasonYear = 2027, Records = records });
 
+    /// <summary>100M is too much longer than 100 yards for an "about" time, but each page still leads to the other.</summary>
+    [Fact]
+    public void EventPage_LinksThe100YardsAndThe100M_WithoutAConvertedTime()
+    {
+        var yards = Page("100 Yards", [Best("100M", 10.9)], Mark(1, 10.1, "1962-05-17", "100 Yards"));
+        (yards.Record.YardNote, yards.Related!.Title, yards.Related.Rows.Single().Href).Should().Be((null, "The race that replaced it", "/events/100m"));
+        yards.Lede.Should().Contain("8.6 meters shorter than the 100M");
+
+        var metric = Page("100M", [Best("100 Yards", 10.1)], Mark(1, 10.9, "2021-04-16", "100M"));
+        (metric.Related!.Title, metric.Related.Rows.Single().Mark).Should().Be(("Before 1980, in yards", "10.1"));
+    }
+
     [Fact]
     public void EventPage_HasABestTime_NeverASchoolRecord_AndLinksToTheMetricRace()
     {

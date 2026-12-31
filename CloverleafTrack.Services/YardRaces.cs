@@ -13,9 +13,13 @@ public static partial class YardRaces
     private const double MetersPerYard = 0.9144;
     private const double Mile = 1609.344;
 
-    /// <summary>The race that replaced each yard race, where the two are close enough to compare. 100 yards is not: 100M is 9% longer.</summary>
+    /// <summary>100M is 9% longer, too far apart for an "about" time. The two pages still link to each other.</summary>
+    private const string NotConverted = "100 Yards";
+
+    /// <summary>The race that replaced each yard race.</summary>
     private static readonly Dictionary<string, (string Metric, double Meters, double YardMeters)> Replacements = new(StringComparer.OrdinalIgnoreCase)
     {
+        [NotConverted] = ("100M", 100, 100 * MetersPerYard),
         ["220 Yards"] = ("200M", 200, 220 * MetersPerYard),
         ["440 Yards"] = ("400M", 400, 440 * MetersPerYard),
         ["880 Yards"] = ("800M", 800, 880 * MetersPerYard),
@@ -41,7 +45,7 @@ public static partial class YardRaces
     /// <summary>"about 53.8 for 400M": the same pace over the metric distance. One decimal, because the watches were read to a tenth.</summary>
     public static string? About(string eventName, double? seconds)
     {
-        if (seconds is not { } time || !Replacements.TryGetValue(eventName, out var r)) return null;
+        if (seconds is not { } time || eventName.Equals(NotConverted, StringComparison.OrdinalIgnoreCase) || !Replacements.TryGetValue(eventName, out var r)) return null;
         return $"about {Tenths(time * r.Meters / r.YardMeters)} for {PageText.LowerFirst(PageText.EventLabel(r.Metric, Models.Enums.Environment.Outdoor))}";
     }
 

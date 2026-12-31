@@ -552,7 +552,8 @@ Ohio ran yards until about 1980, and changed event by event: take the distance f
 - **The printed time is what's stored.** "About 53.8 for 400M" is worked out when the page is built, by the ratio of the distances. There
   is none for 100 yards (100M is 9% longer), 180 yard low hurdles or 80 yard hurdles.
 - A yard time in tenths shows one decimal (`54.1`), through `YardRaces.Time(eventName, seconds)`.
-- `/events` lists them last, as "Races in yards". A yard race and the metric race that replaced it link to each other.
+- `/events` lists them last, as "Races in yards". A yard race and the metric race that replaced it link to each other,
+  100 yards and 100M too.
 - The entry forms and the import offer them only for meets up to 1980. In the import, a bare `100`, `880 relay` or `low hurdles` at such a
   meet means yards; `100M` stays metric.
 
@@ -565,11 +566,15 @@ Meets from the 1960s and 1970s, read from scanned papers at the Medina County Di
 - **`docs/imports/newspapers/*.txt` is the source**; `scripts/newspaper-sql.py` turns each one into the `.sql` next to it, which only adds rows.
   The format and the rules for names are at the top of the first file. A person is added only when a full name is printed somewhere.
   When a paper gives the full name of someone on file with an initial, correct the athlete (Tony, December 30, 2026).
+- **An estimated class year moves later by itself** when a new file names that person in a later season; a class year that isn't an estimate never changes.
+- `docs/imports/newspapers/pages-to-save.md` lists the pages still to read. Don't page through the library's archive automatically: it answers with a human check.
 - **A place without a mark is `ResultStatus` 5** and needs a `MeetPlacing`. Pages show the place, then "Time not on file". It counts nowhere
   marks count. Someone with only places still has a page (no chart, no career wrap link).
 - **An estimated class year** says "Class of 1974 (estimated)", and no grade is worked out from it.
 - **`MeetSources`** (paper, date, page, headline, `Covers`, link) is the meet page's "Where these results come from", linked from the line
-  under the title. `Covers` says in our own words what was printed and what was left out. `ImagePath` can show a clipping. The library is
+  under the title. `Covers` says in our own words what was printed and what was left out. `ImagePath` is a clipping in
+  `wwwroot/img/clippings` (the last field of a `source` line); it is shown on the page and opens in full on our own site (`clipping.js`), with the
+  library link second. The library is
   fine with showing its papers here if they are cited (Tony, December 30, 2026), so never show one without its paper, date, page and link.
 - **No school record "at the time" before December 1978** (`sp_RebuildRecordHistory`): too few meets are on file. All-time ranks still count.
 

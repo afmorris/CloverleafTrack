@@ -7,6 +7,7 @@ from datetime import date
 from pathlib import Path
 
 VIEWER = 'https://mcdl.historyarchives.online/viewer?i=f&d={0}-{0}&k=cloverleaf%20track&m=between&ord=k1&fn={1}&df=1&dt=1&cid=2992'
+CLIPPINGS = Path(__file__).parent.parent / 'CloverleafTrack.Web/wwwroot/img/clippings'
 HELD_BY = 'Medina County District Library'
 GENDER = {'boys': 1, 'girls': 2}
 
@@ -15,6 +16,21 @@ def q(value):
     if value is None or value == '':
         return 'NULL'
     return str(value) if isinstance(value, (int, float)) else "N'" + str(value).replace("'", "''") + "'"
+
+
+def clipping(name):
+    """(address on the site, width, height) of a clipping, read from the start of the WebP file."""
+    if not name:
+        return None, None, None
+    head = (CLIPPINGS / f'{name}.webp').read_bytes()[:30]
+    if head[8:15] == b'WEBPVP8' and head[15:16] == b' ':
+        size = [int.from_bytes(head[i:i + 2], 'little') & 0x3FFF for i in (26, 28)]
+    elif head[8:16] == b'WEBPVP8L':
+        bits = int.from_bytes(head[21:25], 'little')
+        size = [(bits & 0x3FFF) + 1, (bits >> 14 & 0x3FFF) + 1]
+    else:
+        raise ValueError(f'{name}.webp is not a plain WebP file')
+    return f'/img/clippings/{name}.webp', *size
 
 
 def mark(text, event):
@@ -55,11 +71,11 @@ def read(path):
                 m = re.fullmatch(r'score (boys|girls)(?: ([\d.]+)(?:-([\d.]+))?)?(?: place (\d+)(?: of (\d+))?)?', text)
                 meet['scores'].append((GENDER[m[1]], *(float(x) if x else None for x in m.group(2, 3)), *(int(x) if x else None for x in m.group(4, 5))))
             elif text.startswith('source '):
-                paper, day, page, headline, address = [p.strip() for p in text[7:].split('|')]
+                paper, day, page, headline, address, *image = [p.strip() for p in text[7:].split('|')]
                 day = date.fromisoformat(day)
                 if address.split('_')[-1] != page or f'{day:%Y%m%d}' not in address:
                     raise ValueError('the address is for another page')
-                meet['sources'].append((paper, day, page, headline, VIEWER.format(f'{day:%m%d%Y}', address)))
+                meet['sources'].append((paper, day, page, headline, VIEWER.format(f'{day:%m%d%Y}', address), *clipping(*image or [None])))
             elif text.startswith('covers '):
                 meet['covers'] = text[7:]
                 if len(meet['covers']) > 600:
@@ -80,7 +96,7 @@ def read(path):
                     if place is None and r[3] is None:
                         raise ValueError(part)
                     meet['results'].append((GENDER[m[1]], m[2], relay, who, place, seconds, inches))
-        except (TypeError, ValueError, KeyError) as error:
+        except (TypeError, ValueError, KeyError, OSError) as error:
             sys.exit(f'{path.name}:{number}: {error!r}\n  {text}')
     return athletes, meets
 
@@ -103,7 +119,7 @@ def build(path):
         m_rows.append((i, m['name'], str(m['date']), m['opponent'], {'home': 'Cloverleaf High School', 'unknown': 'Unknown Location'}.get(
             m['place'], f"{m['opponent']} High School" if m['place'] == 'away' else m['place']), f'{year - 1}-{year}', year))
         s_rows += [(i, *s) for s in m['scores']]
-        src += [(i, k, *map(str, s[:3]), s[3], m['covers'] if k == 1 else None, s[4]) for k, s in enumerate(m['sources'], 1)]
+        src += [(i, k, *map(str, s[:3]), s[3], m['covers'] if k == 1 else None, *s[4:]) for k, s in enumerate(m['sources'], 1)]
         for gender, event, relay, who, place, seconds, inches in m['results']:
             n += 1
             res.append((n, i, gender, event, None if relay else who[0], place, seconds, inches))
@@ -111,7 +127,8 @@ def build(path):
     text = f"""-- Meets from old newspapers: {len(meets)} meets, {len(res)} results, {len(athletes)} athletes.
 -- Written by scripts/newspaper-sql.py from {path.name}. Change that file, not this one.
 -- Needs docs/migration_yard_events.sql and docs/migration_newspaper_meets.sql first.
--- Adds rows only; no row that is already there is changed. Running it again adds nothing.
+-- Adds rows. The only changes to rows already there: a source gets its clipping, and an estimated class year moves to a later season the
+-- person is now known to have been on the team. Running it again changes nothing.
 SET NOCOUNT ON; SET XACT_ABORT ON;
 
 CREATE TABLE #A (K NVARCHAR(40) COLLATE Latin1_General_CS_AS PRIMARY KEY, FirstName NVARCHAR(100), LastName NVARCHAR(100), Gender SMALLINT, Yr INT, OnFile BIT, Id INT);
@@ -126,7 +143,7 @@ CREATE TABLE #S (N INT, Gender SMALLINT, Ours DECIMAL(8,2), Theirs DECIMAL(8,2),
 INSERT #S VALUES
 {values(s_rows)}
 
-CREATE TABLE #C (N INT, SortOrder INT, Publication NVARCHAR(150), PublishedOn DATE, Page NVARCHAR(20), Headline NVARCHAR(250), Covers NVARCHAR(600), Url NVARCHAR(500));
+CREATE TABLE #C (N INT, SortOrder INT, Publication NVARCHAR(150), PublishedOn DATE, Page NVARCHAR(20), Headline NVARCHAR(250), Covers NVARCHAR(600), Url NVARCHAR(500), ImagePath NVARCHAR(250), ImageWidth INT, ImageHeight INT);
 INSERT #C VALUES
 {values(src)}
 
@@ -148,6 +165,8 @@ IF EXISTS (SELECT 1 FROM #R WHERE EventId IS NULL) BEGIN SELECT DISTINCT Event, 
 SELECT m.Dt AS Day, m.Name, m.Opponent, CASE WHEN m.Id IS NULL THEN 'new' ELSE 'on file' END AS Meet, (SELECT COUNT(*) FROM #R r WHERE r.N = m.N) AS Results FROM #M m ORDER BY m.Dt;
 SELECT FirstName, LastName, Yr AS EstimatedClassYear FROM #A WHERE Id IS NULL ORDER BY Yr, LastName;
 
+SELECT x.FirstName, x.LastName, x.GraduationYear AS EstimateNow, a.Yr AS LaterEstimate FROM #A a JOIN Athletes x ON x.Id = a.Id WHERE x.GraduationYearIsEstimate = 1 AND x.GraduationYear < a.Yr;
+
 BEGIN TRANSACTION;
 
 INSERT Seasons (Name, StartDate, EndDate, IsCurrentSeason, Status)
@@ -158,6 +177,8 @@ INSERT Schools (Name) SELECT DISTINCT Opponent FROM #M WHERE Opponent IS NOT NUL
 INSERT Athletes (FirstName, LastName, Gender, GraduationYear, IsActive, GraduationYearIsEstimate)
 SELECT FirstName, LastName, Gender, Yr, 0, 1 FROM #A WHERE Id IS NULL;
 UPDATE a SET Id = x.Id FROM #A a JOIN Athletes x ON x.FirstName = a.FirstName AND x.LastName = a.LastName AND x.Gender = a.Gender AND x.GraduationYear BETWEEN 1950 AND 1985;
+
+UPDATE x SET GraduationYear = a.Yr FROM #A a JOIN Athletes x ON x.Id = a.Id WHERE x.GraduationYearIsEstimate = 1 AND x.GraduationYear < a.Yr;
 
 INSERT Meets (Name, Date, LocationId, Environment, HandTimed, SeasonId, EntryStatus, MeetType, ScoringTemplateId, MeetLevel)
 SELECT m.Name, m.Dt, COALESCE((SELECT MIN(Id) FROM Locations WHERE Name = m.Place), (SELECT MIN(Id) FROM Locations WHERE Name = 'Unknown Location')),
@@ -175,9 +196,12 @@ INSERT MeetTeamResults (MeetId, Gender, OpponentMeetParticipantId, OurScore, Opp
 SELECT m.Id, s.Gender, m.ParticipantId, s.Ours, s.Theirs, s.Place, s.FieldSize FROM #S s JOIN #M m ON m.N = s.N
 WHERE NOT EXISTS (SELECT 1 FROM MeetTeamResults t WHERE t.MeetId = m.Id AND t.Gender = s.Gender AND t.Deleted = 0);
 
-INSERT MeetSources (MeetId, SortOrder, Publication, PublishedOn, Page, Headline, Covers, Url, HeldBy)
-SELECT m.Id, c.SortOrder, c.Publication, c.PublishedOn, c.Page, c.Headline, c.Covers, c.Url, {q(HELD_BY)} FROM #C c JOIN #M m ON m.N = c.N
+INSERT MeetSources (MeetId, SortOrder, Publication, PublishedOn, Page, Headline, Covers, Url, HeldBy, ImagePath, ImageWidth, ImageHeight)
+SELECT m.Id, c.SortOrder, c.Publication, c.PublishedOn, c.Page, c.Headline, c.Covers, c.Url, {q(HELD_BY)}, c.ImagePath, c.ImageWidth, c.ImageHeight FROM #C c JOIN #M m ON m.N = c.N
 WHERE NOT EXISTS (SELECT 1 FROM MeetSources x WHERE x.MeetId = m.Id AND x.Publication = c.Publication AND x.PublishedOn = c.PublishedOn AND ISNULL(x.Headline, '') = ISNULL(c.Headline, ''));
+UPDATE x SET ImagePath = c.ImagePath, ImageWidth = c.ImageWidth, ImageHeight = c.ImageHeight
+FROM #C c JOIN #M m ON m.N = c.N JOIN MeetSources x ON x.MeetId = m.Id AND x.Publication = c.Publication AND x.PublishedOn = c.PublishedOn AND ISNULL(x.Headline, '') = ISNULL(c.Headline, '')
+WHERE c.ImagePath IS NOT NULL AND (x.ImagePath IS NULL OR x.ImagePath <> c.ImagePath OR x.ImageWidth <> c.ImageWidth OR x.ImageHeight <> c.ImageHeight);
 
 -- A meet has one result per person and event, and one relay per event. A result that is there already is left as it is.
 MERGE Performances AS p
@@ -203,7 +227,8 @@ EXEC sp_RebuildLeaderboards;
 COMMIT;
 
 SELECT m.Dt AS Day, m.Name, (SELECT COUNT(*) FROM Performances p WHERE p.MeetId = m.Id) AS Results, (SELECT COUNT(*) FROM MeetPlacings p WHERE p.MeetId = m.Id) AS Places,
-    (SELECT COUNT(*) FROM MeetTeamResults t WHERE t.MeetId = m.Id) AS Scores, (SELECT COUNT(*) FROM MeetSources c WHERE c.MeetId = m.Id) AS Sources FROM #M m ORDER BY m.Dt;
+    (SELECT COUNT(*) FROM MeetTeamResults t WHERE t.MeetId = m.Id) AS Scores, (SELECT COUNT(*) FROM MeetSources c WHERE c.MeetId = m.Id) AS Sources,
+    (SELECT COUNT(*) FROM MeetSources c WHERE c.MeetId = m.Id AND c.ImagePath IS NOT NULL) AS Clippings FROM #M m ORDER BY m.Dt;
 DROP TABLE #A, #M, #S, #C, #R, #L;
 """
     # Temp tables take tempdb's collation, which may differ from the site's.
