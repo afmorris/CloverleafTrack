@@ -49,6 +49,8 @@ public class AthleteResultViewModel
 
     /// <summary>Spelled out when the result has no mark: "Disqualified". Null otherwise.</summary>
     public string? NoMarkReason { get; set; }
+    /// <summary>The place is all that's on file, so it stands where the mark would be.</summary>
+    public bool IsPlaceOnly { get; set; }
     public bool IsBest { get; set; }
     public bool IsSchoolRecord { get; set; }
     /// <summary>"May 23, 2026", or just "1986" when the meet isn't known.</summary>

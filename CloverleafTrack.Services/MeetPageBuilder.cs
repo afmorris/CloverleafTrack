@@ -50,7 +50,8 @@ public static class MeetPageBuilder
             Best = unknown || all.Count < 2 ? [] : Best(all),
             SeriesNote = SeriesNote(all),
             Teams = new[] { Team("girls", "Girls", girls, opponents), Team("boys", "Boys", boys, opponents) }.Where(t => t.Groups.Count > 0).ToList(),
-            Strength = Strength(meet.MeetScore)
+            Strength = Strength(meet.MeetScore),
+            Sources = meet.Sources.Select(Source).ToList()
         };
     }
 
@@ -65,7 +66,31 @@ public static class MeetPageBuilder
     }
 
     private static List<Entry> Entries(List<MeetEventGroupViewModel> events, string team) =>
-        events.SelectMany(e => e.Performances.Select(p => new Entry(team, e, p))).ToList();
+        events.SelectMany(e => e.Performances
+            // A place with no mark goes below the marks, in the order they finished.
+            .OrderBy(p => p.ResultStatus == ResultStatus.NotOnFile ? p.Placings.Select(x => x.Place).DefaultIfEmpty(int.MaxValue).Min() : 0)
+            .Select(p => new Entry(team, e, p))).ToList();
+
+    private static MeetSourceViewModel Source(MeetSource s)
+    {
+        var date = s.PublishedOn?.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture);
+        var page = string.IsNullOrWhiteSpace(s.Page) ? null : $"page {s.Page}";
+        var issue = string.Join(", ", new[] { date, page }.OfType<string>());
+        return new MeetSourceViewModel
+        {
+            Name = s.Publication,
+            Issue = issue.Length == 0 ? null : UpperFirst(issue),
+            Short = date == null ? s.Publication : $"{s.Publication}, {date}",
+            Headline = s.Headline,
+            Covers = s.Covers,
+            Url = s.Url,
+            LinkText = s.Url == null ? null : s.HeldBy == null ? "See the original" : $"See the page at the {s.HeldBy}",
+            // The clipping is one of the site's own files.
+            ImagePath = s.ImagePath is { } path && path.StartsWith('/') && !path.StartsWith("//", StringComparison.Ordinal) ? path : null,
+            ImageWidth = s.ImageWidth,
+            ImageHeight = s.ImageHeight
+        };
+    }
 
     private static bool IsRecord(Entry e) => e.Result.IsSchoolRecord || e.Result.WasSchoolRecord;
 
@@ -183,6 +208,13 @@ public static class MeetPageBuilder
                 : string.Join(", ", p.Placings.Select(x => $"{Ordinal(x.Place)} against {x.OpponentSchoolName ?? "the other team"}"));
         }
 
+        // Only the place is known, so it stands where the mark would be.
+        if (p.ResultStatus == ResultStatus.NotOnFile && row.Place != null)
+        {
+            row.Mark = row.Place;
+            row.Place = NotOnFile(e.Event.EventName, e.Event.IsFieldEvent);
+        }
+
         if (p.YardNote != null) row.Detail = row.Detail == null ? p.YardNote : $"{row.Detail}, {p.YardNote}";
         return row;
     }
@@ -199,6 +231,7 @@ public static class MeetPageBuilder
         {
             ResultStatus.NoMark => "No mark",
             ResultStatus.NoHeight => "No height",
+            ResultStatus.NotOnFile => NotOnFile(e.Event.EventName, e.Event.IsFieldEvent),
             _ => e.Result.ResultStatus.Description()
         },
         HasMark = e.Result.HasMark

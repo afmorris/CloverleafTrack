@@ -280,6 +280,12 @@ public class MeetRepository(IDbConnectionFactory connectionFactory) : IMeetRepos
           return results.ToList();
      }
 
+     public async Task<List<MeetSource>> GetSourcesForMeetAsync(int meetId)
+     {
+          using var connection = connectionFactory.CreateConnection();
+          return (await connection.QueryAsync<MeetSource>("SELECT * FROM MeetSources WHERE MeetId = @MeetId ORDER BY SortOrder, PublishedOn, Id", new { MeetId = meetId })).ToList();
+     }
+
      public async Task<List<MeetTeamResult>> GetTeamResultsForMeetsAsync(List<int> meetIds)
      {
           if (meetIds.Count == 0) return new List<MeetTeamResult>();

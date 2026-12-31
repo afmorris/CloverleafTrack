@@ -328,4 +328,35 @@ public class MeetImportPlannerTests
     [InlineData("{ not json")]
     public void Bad_files_raise_a_readable_error(string json) =>
         FluentActions.Invoking(() => ResultsFile.Parse(json)).Should().Throw<ResultsFileException>();
+
+    [Theory]
+    [InlineData("100", "100 Yards")]
+    [InlineData("220 yd. dash", "220 Yards")]
+    [InlineData("Mile Run", "Mile")]
+    [InlineData("880 Relay", "4x220 Yard Relay")]
+    [InlineData("Mile Relay", "4x440 Yard Relay")]
+    [InlineData("Low Hurdles", "180 Yard Low Hurdles")]
+    [InlineData("120 Yard High Hurdles", "120 Yard High Hurdles")]
+    [InlineData("100M", "100M")]
+    [InlineData("Shot", "Shot Put")]
+    public void Old_meets_mean_yards_unless_they_say_meters(string name, string expected)
+    {
+        string[] names = ["100M", "200M", "100 Yards", "220 Yards", "Mile", "4x220 Yard Relay", "4x440 Yard Relay", "180 Yard Low Hurdles", "120 Yard High Hurdles", "Shot Put"];
+        MeetImportPlanner.ResolveEvent(Gender.Male, name, names.Select(n => new Event { Name = n, Gender = Gender.Male }), inYards: true)!.Name.Should().Be(expected);
+    }
+
+    [Fact]
+    public void Old_meet_never_falls_back_to_the_metric_race() =>
+        MeetImportPlanner.ResolveEvent(Gender.Male, "100", Context().Events, inYards: true).Should().BeNull();
+
+    [Fact]
+    public void Not_on_file_needs_a_place()
+    {
+        var ctx = Context(MeetType.Dual, "Triway");
+        ResultsFileResult Row(int? place) => new() { Gender = "Boys", Event = "Shot Put", Athlete = "Tim Shores", Status = "not on file", Place = place };
+
+        var row = MeetImportPlanner.Plan(File(Row(2)), ctx).Rows.Single();
+        (row.Status, row.Problems.Count).Should().Be((ResultStatus.NotOnFile, 0));
+        MeetImportPlanner.Plan(File(Row(null)), ctx).Rows.Single().Problems.Should().ContainSingle().Which.Should().Contain("needs a place");
+    }
 }

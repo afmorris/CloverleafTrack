@@ -23,6 +23,7 @@ public static class AthleteWrapCalculator
             Slug = slug,
             FullName = d.FullName,
             GraduationYear = d.GraduationYear,
+            ClassOf = d.ClassOf,
             Gender = d.Gender,
             Class = d.Class
         };
@@ -43,7 +44,7 @@ public static class AthleteWrapCalculator
         vm.SeasonRows = chronological.Select(s => new AthleteWrapSeason
         {
             Name = s.SeasonName,
-            Class = ClassForSeason(d.GraduationYear, s.SeasonName),
+            Class = ClassForSeason(d.KnownGraduationYear, s.SeasonName),
             Events = s.EventGroups.Count,
             Meets = s.EventGroups.SelectMany(g => g.Performances).Select(p => (p.MeetName, p.Date.Date)).Distinct().Count(),
             IsPartial = IsPartial(s.SeasonName),
@@ -152,6 +153,6 @@ public static class AthleteWrapCalculator
 
     private static int SeasonSortKey(string seasonName) => SeasonEndYear(seasonName) ?? 0;
 
-    private static string? ClassForSeason(int graduationYear, string seasonName) =>
+    private static string? ClassForSeason(int? graduationYear, string seasonName) =>
         SeasonEndYear(seasonName) is { } y ? ClassYearCalculator.GetClassAtTimeOfPerformance(graduationYear, new DateTime(y, 3, 1)) : null;
 }

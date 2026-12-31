@@ -30,7 +30,7 @@ Read by **Admin → Meets → Import** (`/Admin/MeetImport?meetId=N`, also an "I
 | `athlete` | Individual events: `First Last` (or `Last, First`). Must be an exact match for one athlete; near misses become a pick-list on the review screen. |
 | `athletes` | Relays: one name per leg, exactly the event's athlete count. |
 | `mark` | Times: `11.23`, `2:05.40` (a bare JSON number is read as seconds). Field: `38-08.00`, `15-10.25` (`38-8` and `38' 8"` also work). Leave out when `status` is set. |
-| `status` | `NM`, `NH`, `DNF`, `DQ` instead of a mark (a competed-but-no-mark result). |
+| `status` | `NM`, `NH`, `DNF`, `DQ` instead of a mark (a competed-but-no-mark result). `not on file` when the source gives the place but no mark; it needs a place. |
 | `place` | Invitational: overall place. Dual with one opponent: the place against that opponent. |
 | `placings` | Dual / double dual: `{ "opponent": "<school>", "place": n }` per opponent (matched to the meet's opponents). Team points come from the meet's scoring template when applied. |
 | `note` | Shown on the review screen, not stored. |

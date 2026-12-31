@@ -18,6 +18,7 @@ public class MeetDetailsViewModel
 
     /// <summary>External official-results link (http/https only); null when none.</summary>
     public string? OfficialResultsUrl { get; set; }
+    public List<CloverleafTrack.Models.MeetSource> Sources { get; set; } = new();
 
     public MeetScoreViewModel? MeetScore { get; set; }
 

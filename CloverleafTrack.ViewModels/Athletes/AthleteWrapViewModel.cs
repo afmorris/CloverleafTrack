@@ -10,6 +10,7 @@ public class AthleteWrapViewModel
     public string Slug { get; set; } = string.Empty;
     public string FullName { get; set; } = string.Empty;
     public int GraduationYear { get; set; }
+    public string ClassOf { get; set; } = string.Empty;
     public Gender Gender { get; set; }
     public string Class { get; set; } = string.Empty;
     public string TeamLabel => Gender == Gender.Male ? "Boys" : "Girls";

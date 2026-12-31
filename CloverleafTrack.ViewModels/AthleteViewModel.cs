@@ -18,6 +18,7 @@ public class AthleteViewModel
         }
     }
     public int GraduationYear { get; set; }
+    public bool GraduationYearIsEstimate { get; set; }
     public Gender Gender { get; set; }
     public string Class { get; set; } = string.Empty;
     public List<EventParticipationViewModel> EventsInCategory { get; set; } = new();

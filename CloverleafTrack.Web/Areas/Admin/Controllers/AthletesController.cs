@@ -61,6 +61,7 @@ public class AthletesController(
             LastName = model.LastName,
             Gender = model.Gender,
             GraduationYear = model.GraduationYear,
+            GraduationYearIsEstimate = model.GraduationYearIsEstimate,
             IsActive = model.IsActive
         };
         
@@ -91,6 +92,7 @@ public class AthletesController(
             LastName = athlete.LastName,
             Gender = athlete.Gender,
             GraduationYear = athlete.GraduationYear,
+            GraduationYearIsEstimate = athlete.GraduationYearIsEstimate,
             IsActive = athlete.IsActive
         };
         
@@ -113,6 +115,7 @@ public class AthletesController(
             LastName = model.LastName,
             Gender = model.Gender,
             GraduationYear = model.GraduationYear,
+            GraduationYearIsEstimate = model.GraduationYearIsEstimate,
             IsActive = model.IsActive
         };
         

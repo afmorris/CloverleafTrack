@@ -77,11 +77,18 @@
         
         <div class="form-group">
             <label asp-for="GraduationYear">Graduation Year <span style="color: #dc3545;">*</span></label>
-            <input asp-for="GraduationYear" type="number" class="form-control" placeholder="e.g., 2027" min="1980" max="2035" />
+            <input asp-for="GraduationYear" type="number" class="form-control" placeholder="e.g., 2027" min="1960" max="2035" />
             <div class="hint">Enter the year this athlete will graduate from high school</div>
             <span asp-validation-for="GraduationYear" class="text-danger"></span>
         </div>
         
+        <div class="form-group">
+            <div class="checkbox-group">
+                <input asp-for="GraduationYearIsEstimate" type="checkbox" />
+                <label asp-for="GraduationYearIsEstimate" style="margin: 0;">The year is an estimate (the last season they appear in)</label>
+            </div>
+        </div>
+
         <div class="form-group">
             <div class="checkbox-group">
                 <input asp-for="IsActive" type="checkbox" />

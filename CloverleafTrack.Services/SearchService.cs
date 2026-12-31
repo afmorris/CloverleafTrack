@@ -23,7 +23,7 @@ public class SearchService(
             records.Add(new SearchRecord(
                 "athlete",
                 athlete.FullName,
-                $"Class of {athlete.GraduationYear} · {genderText}",
+                $"Class of {athlete.GraduationYear}{(athlete.GraduationYearIsEstimate ? " (estimated)" : "")} · {genderText}",
                 $"/roster/{athlete.AthleteSlug}"));
         }
 

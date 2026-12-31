@@ -151,7 +151,7 @@ public class AthleteWrapPageBuilderTests
     }
 
     [Theory]
-    [InlineData(true, "No results yet.")]
-    [InlineData(false, "No results on file.")]
+    [InlineData(true, "No marks yet.")]
+    [InlineData(false, "No marks on file.")]
     public void WithoutResults_ItSaysSo(bool onTeam, string lede) => Build(onTeam ? Spring : Winter, []).Lede.Should().Be(lede);
 }

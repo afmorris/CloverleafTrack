@@ -22,10 +22,13 @@ public class AthleteFormViewModel
     public Gender Gender { get; set; }
     
     [Required]
-    [Range(1980, 2035)]
+    [Range(1960, 2035)]
     [Display(Name = "Graduation Year")]
     public int GraduationYear { get; set; }
     
+    [Display(Name = "The graduation year is an estimate")]
+    public bool GraduationYearIsEstimate { get; set; }
+
     [Display(Name = "Active")]
     public bool IsActive { get; set; } = true;
     

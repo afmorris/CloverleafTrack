@@ -233,7 +233,7 @@ public static partial class EventPageBuilder
             {
                 Name = $"{p.FirstName} {p.LastName}",
                 Slug = Slug($"{p.FirstName}-{p.LastName}"),
-                Status = now == null ? $"Class of {p.GraduationYear}"
+                Status = now == null ? $"Class of {p.GraduationYear}{(p.GraduationYearIsEstimate ? " (estimated)" : "")}"
                     : record.Dto.SeasonId == ctx.Data.CurrentSeasonId ? now : $"Back as a {now.ToLowerInvariant()}",
                 Mark = best == null ? null : FormatMark(best.TimeSeconds, best.DistanceInches, best.EventName),
                 MarkLabel = best == null ? null : $"{EventLabel(best.EventName, best.Environment)} best",

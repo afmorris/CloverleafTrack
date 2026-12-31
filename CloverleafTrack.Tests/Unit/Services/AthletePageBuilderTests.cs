@@ -210,4 +210,31 @@ public class AthletePageBuilderTests
         ProgressChartBuilder.Build(marks, false, null, 200, 162).Years.Select(y => y.Label).Should().Equal("Fr", "So", "Jr", "Sr");
         ProgressChartBuilder.Build(marks, false, null, 884, 154).Years.Select(y => y.Label).Should().Equal("Freshman", "Sophomore", "Junior", "Senior");
     }
+
+    [Fact]
+    public void EstimatedClassYear_IsMarked_AndNeverGivesAGrade()
+    {
+        var athlete = Athlete(Group(1, "Mile", false, Perf(289, "4:49.0", new DateTime(1974, 4, 15)), Perf(292.6, "4:52.6", new DateTime(1974, 5, 14))));
+        (athlete.GraduationYear, athlete.GraduationYearIsEstimate, athlete.Class) = (1974, true, "1974 Graduate");
+        athlete.PersonalRecords = [Record(1, "Mile", "4:49.0")];
+
+        athlete.ClassOf.Should().Be("Class of 1974 (estimated)");
+        AthletePageBuilder.Build(athlete).Lede.Should().Be("Class of 1974 (estimated). Competed in the mile.");
+        var wrap = AthleteWrapCalculator.Build(athlete, "adam-gray");
+        wrap.SeasonRows.Should().OnlyContain(r => r.Class == null);
+    }
+
+    [Fact]
+    public void PlacesOnly_StillListsTheResults()
+    {
+        var second = Perf(null, "2nd", new DateTime(1974, 4, 23), "1974 Triway Dual");
+        second.ResultStatus = ResultStatus.NotOnFile;
+        var athlete = Athlete(Group(1, "High Jump", true, second));
+        (athlete.GraduationYear, athlete.GraduationYearIsEstimate, athlete.Class, athlete.Seasons[0].SeasonName) = (1974, true, "1974 Graduate", "1973-1974");
+        var page = AthletePageBuilder.Build(athlete);
+
+        page.Lede.Should().Be("Class of 1974 (estimated). Competed in the high jump.");
+        page.Hero.Single().Should().BeEquivalentTo(new { Value = "1", Label = "result on file" });
+        page.Events.Single().Results.Single().Should().BeEquivalentTo(new { Mark = "2nd", NoMarkReason = "Height not on file", IsPlaceOnly = true });
+    }
 }

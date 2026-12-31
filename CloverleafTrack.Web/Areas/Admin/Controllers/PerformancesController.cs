@@ -756,7 +756,7 @@ public class PerformancesController(
         }
 
         ModelState.AddModelError(nameof(model.ResultStatus),
-            "Enter a time / distance, or choose a result: NM, NH, DNF or DQ.");
+            "Enter a time / distance, or choose a result: NM, NH, DNF, DQ or Not on file.");
         return ResultStatus.Mark;
     }
 

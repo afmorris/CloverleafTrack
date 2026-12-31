@@ -20,13 +20,13 @@ public static class AthleteWrapPageBuilder
         var page = new AthleteWrapPageViewModel { Wrap = wrap };
         if (!wrap.HasData)
         {
-            page.Lede = onTeam ? "No results yet." : "No results on file.";
+            page.Lede = onTeam ? "No marks yet." : "No marks on file.";
             return page;
         }
 
         var countPrs = wrap.CountsPersonalRecords;
         page.Lede = Lede(wrap, countPrs, onTeam);
-        page.When = $"Class of {wrap.GraduationYear}, {(wrap.Seasons == 1 ? SeasonLabel(wrap.FirstSeason) : $"{SeasonLabel(wrap.FirstSeason)} to {SeasonLabel(wrap.LastSeason)}")}.";
+        page.When = $"{wrap.ClassOf}, {(wrap.Seasons == 1 ? SeasonLabel(wrap.FirstSeason) : $"{SeasonLabel(wrap.FirstSeason)} to {SeasonLabel(wrap.LastSeason)}")}.";
         page.Note = !wrap.HasPartialSeasons ? null
             : countPrs ? "Only some results from before 2020–21 are on file, so personal records are counted from then on." : $"Only some results from {(wrap.Seasons == 1 ? "this season" : "these seasons")} are on file, mostly the ones that scored.";
         page.Counts = new[]

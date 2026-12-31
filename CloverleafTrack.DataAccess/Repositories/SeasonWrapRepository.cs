@@ -27,7 +27,7 @@ public class SeasonWrapRepository(IDbConnectionFactory connectionFactory) : ISea
                                p.AthleteId,
                                a.FirstName AS AthleteFirstName,
                                a.LastName AS AthleteLastName,
-                               a.GraduationYear,
+                               CASE WHEN a.GraduationYearIsEstimate = 0 THEN a.GraduationYear END AS GraduationYear,
                                (SELECT STRING_AGG(a2.FirstName + ' ' + a2.LastName, '|~|') WITHIN GROUP (ORDER BY pa.Id)
                                 FROM PerformanceAthletes pa
                                 INNER JOIN Athletes a2 ON a2.Id = pa.AthleteId

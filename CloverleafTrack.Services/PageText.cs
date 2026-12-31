@@ -41,6 +41,11 @@ public static partial class PageText
     public static string SeasonLabel(string name) =>
         name.Length == 9 && name[4] == '-' ? $"{name[..4]}–{name[7..]}" : name;
 
+    /// <summary>Said beside the place, when a source gives the place and no mark.</summary>
+    internal static string NotOnFile(string eventName, bool isField) =>
+        !isField ? "Time not on file"
+        : eventName.Contains("high jump", StringComparison.OrdinalIgnoreCase) || eventName.Contains("vault", StringComparison.OrdinalIgnoreCase) ? "Height not on file" : "Distance not on file";
+
     internal static string Count(int n, string noun) => $"{n.ToString("N0", CultureInfo.InvariantCulture)} {noun}{(n == 1 ? "" : "s")}";
 
     internal static string JoinNames(IReadOnlyList<string> names) =>

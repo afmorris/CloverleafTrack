@@ -141,6 +141,8 @@ public class MeetService(
         await teamResultsTask;
         var teamResult = BuildTeamResult(meet, teamResultsTask.Result);
         var scores = await GetMeetScoresAsync();
+        var sources = await meetRepository.GetSourcesForMeetAsync(meet.Id) ?? [];
+        foreach (var source in sources.Where(x => !IsHttpUrl(x.Url))) source.Url = null;
 
         return new MeetDetailsViewModel
         {
@@ -154,6 +156,7 @@ public class MeetService(
             SeasonName = meet.Season.Name,
             MeetType = meet.MeetType,
             OfficialResultsUrl = IsHttpUrl(meet.OfficialResultsUrl) ? meet.OfficialResultsUrl : null,
+            Sources = sources,
             MeetScore = scores.GetValueOrDefault(meet.Id),
             Participants = participants,
             HasScoring = placings.Count > 0,

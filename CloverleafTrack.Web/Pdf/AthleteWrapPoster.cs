@@ -39,7 +39,7 @@ public static class AthleteWrapPoster
                 {
                     h.Item().Text("CLOVERLEAF TRACK & FIELD  ·  CAREER WRAP").FontSize(15).Bold().FontColor(Accent).LetterSpacing(0.12f);
                     h.Item().Text(vm.FullName).FontSize(60).Bold().FontColor(Colors.White);
-                    h.Item().Text($"Class of {vm.GraduationYear}  ·  {vm.TeamLabel}  ·  {span}").FontSize(18).FontColor("#d1d5db");
+                    h.Item().Text($"{vm.ClassOf}  ·  {vm.TeamLabel}  ·  {span}").FontSize(18).FontColor("#d1d5db");
                 });
 
                 col.Item().PaddingHorizontal(40).PaddingTop(28).Column(body =>

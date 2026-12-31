@@ -17,6 +17,7 @@ public class LeaderboardPerformanceDto
     public string AthleteFirstName { get; set; } = string.Empty;
     public string AthleteLastName { get; set; } = string.Empty;
     public string RelayName { get; set; } = string.Empty;
+    /// <summary>Null for a relay, and when the class year is only an estimate.</summary>
     public int? GraduationYear { get; set; }
     public bool IsActive { get; set; }
     

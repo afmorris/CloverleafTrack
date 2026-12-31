@@ -155,7 +155,8 @@ enum SeasonStatus
 
 enum ResultStatus : byte  // Performances.ResultStatus
 {
-    Mark = 0, NoMark = 1 /*NM*/, NoHeight = 2 /*NH*/, DidNotFinish = 3 /*DNF*/, Disqualified = 4 /*DQ*/
+    Mark = 0, NoMark = 1 /*NM*/, NoHeight = 2 /*NH*/, DidNotFinish = 3 /*DNF*/, Disqualified = 4 /*DQ*/,
+    NotOnFile = 5 /*the place is known, the mark is not*/
 }
 
 enum MeetLevel : short { Varsity = 1, JV = 2 }  // JV = e.g. Frosh-Soph invitationals
@@ -191,7 +192,7 @@ using Environment = CloverleafTrack.Models.Enums.Environment;
 | `MeetPlacing` | Id, MeetId, PerformanceId, MeetParticipantId? (null for invitational), Place, FullPoints, SplitPoints |
 | `Location` | Id, Name, City, State, ZipCode, Country |
 | `Event` | Id, Name, EventKey, EventType, EventCategory, Gender, Environment, AthleteCount, SortOrder, EventCategorySortOrder, IsLegacy (a race in yards; computed by the database from the name) |
-| `Athlete` | Id, FirstName, LastName, Gender, GraduationYear, IsActive |
+| `Athlete` | Id, FirstName, LastName, Gender, GraduationYear, GraduationYearIsEstimate (the last season they appear in, because no source gives the year), IsActive |
 | `Performance` | Id, AthleteId (null for relay), EventId, MeetId, PRAtTime / PreviousBest / SRAtTime (PR / school record **at the time it was set**, permanent — see below), TimeSeconds, DistanceInches, ResultStatus (Mark/NM/NH/DNF/DQ — non-Mark rows have **no** mark, see below), SortedAthleteHash, SchoolRecord, SeasonBest, PersonalBest, AllTimeRank (nullable int, not a DB column — populated by queries that join Leaderboards), Percentile (nullable byte, not a DB column — populated by queries that join PerformancePercentiles) |
 | `PerformanceAthlete` | Id, PerformanceId, AthleteId — relay junction table |
 | `PerformanceRound` | Id, PerformanceId, Round (1 Prelim / 2 Semi / 3 Final), TimeSeconds — optional display-only child rows for running/relay performances that ran rounds; `Performance.TimeSeconds` is the best (min). Chain shows only with ≥2 rounds. Field-event rounds are just attempts in `PerformanceAttempts`. See BRAIN.md [C55] |
@@ -433,6 +434,7 @@ Field events show a distance input; running events show a time input.
 | `MeetEntries` | Id, MeetId, EventId, AthleteId? (null=relay), PerformanceId? (null until result); soft-deleted |
 | `MeetEntryAthletes` | Junction: MeetEntryId, AthleteId (relay team members) |
 | `MeetPlacings` | Id, MeetId, PerformanceId, MeetParticipantId? (null=invitational), Place, FullPoints, SplitPoints; two filtered UNIQUE indexes |
+| `MeetSources` | Id, MeetId, SortOrder, Publication, PublishedOn, Page, Headline, Covers, Url, HeldBy, ImagePath, ImageWidth, ImageHeight |
 | `PerformancePercentiles` | PerformanceId (PK/FK → Performances), Percentile (TINYINT, 1-100). One row per performance (individual **and** relay) — every mark ever recorded, not just top-10. Rebuilt by `sp_RebuildLeaderboards`. |
 | `EventStatistics` | EventId (PK/FK → Events), MedianValue, Q1Value, Q3Value (FLOAT, nullable), EventMarkCount (INT, always populated). Median/Q1/Q3 are NULL when `EventMarkCount < 10`. Rebuilt by `sp_RebuildLeaderboards`. |
 
@@ -551,7 +553,24 @@ Ohio ran yards until about 1980, and changed event by event: take the distance f
   is none for 100 yards (100M is 9% longer), 180 yard low hurdles or 80 yard hurdles.
 - A yard time in tenths shows one decimal (`54.1`), through `YardRaces.Time(eventName, seconds)`.
 - `/events` lists them last, as "Races in yards". A yard race and the metric race that replaced it link to each other.
-- The entry forms and the import offer them only for meets up to 1980.
+- The entry forms and the import offer them only for meets up to 1980. In the import, a bare `100`, `880 relay` or `low hurdles` at such a
+  meet means yards; `100M` stays metric.
+
+---
+
+## Results from Old Newspapers
+
+Meets from the 1960s and 1970s, read from scanned papers at the Medina County District Library. Often incomplete, and the page says so.
+
+- **`docs/imports/newspapers/*.txt` is the source**; `scripts/newspaper-sql.py` turns each one into the `.sql` next to it, which only adds rows.
+  The format and the rules for names are at the top of the first file. A person is added only when a full name is printed somewhere.
+- **A place without a mark is `ResultStatus` 5** and needs a `MeetPlacing`. Pages show the place, then "Time not on file". It counts nowhere
+  marks count. Someone with only places still has a page (no chart, no career wrap link).
+- **An estimated class year** says "Class of 1974 (estimated)", and no grade is worked out from it.
+- **`MeetSources`** (paper, date, page, headline, `Covers`, link) is the meet page's "Where these results come from", linked from the line
+  under the title. `Covers` says in our own words what was printed and what was left out. `ImagePath` can show a clipping: **only one we may
+  publish.** The library's permission to show a page does not extend to this site.
+- **No school record "at the time" before December 1978** (`sp_RebuildRecordHistory`): too few meets are on file. All-time ranks still count.
 
 ---
 
