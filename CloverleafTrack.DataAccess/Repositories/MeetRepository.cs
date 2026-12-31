@@ -236,7 +236,7 @@ public class MeetRepository(IDbConnectionFactory connectionFactory) : IMeetRepos
                                    WHERE
                                         p.AthleteId IS NULL
                                         AND p.ResultStatus = 0
-                                        AND p.EventId IN (SELECT EventId FROM Performances WHERE MeetId = @MeetId AND AthleteId IS NULL)
+                                        AND p.EventId IN (SELECT q.EventId FROM Performances q INNER JOIN Events e ON e.Id = q.EventId WHERE q.MeetId = @MeetId AND q.AthleteId IS NULL AND e.IsLegacy = 0)
                               ),
                               Bests AS (
                                    SELECT EventId, Lineup, MIN(Value) AS Value

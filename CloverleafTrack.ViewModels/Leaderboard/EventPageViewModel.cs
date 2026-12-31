@@ -16,6 +16,9 @@ public class EventPageViewModel
     /// <summary>"Boys indoor 60M", "Girls 4x400M relay".</summary>
     public string Title { get; set; } = string.Empty;
     public string Lede { get; set; } = string.Empty;
+    /// <summary>A race in yards has a best time on file, never a school record.</summary>
+    public bool IsYardRace { get; set; }
+    public string RecordLabel => IsYardRace ? "Best on file" : "School record";
     public EventRecordViewModel Record { get; set; } = new();
     public EventRecordViewModel? Previous { get; set; }
 
@@ -48,6 +51,8 @@ public class EventRecordViewModel
     public string HolderLine { get; set; } = string.Empty;
     public string When { get; set; } = string.Empty;
     public string? Note { get; set; }
+    /// <summary>"About 53.8 for 400M" on a race in yards.</summary>
+    public string? YardNote { get; set; }
     public int Year { get; set; }
 }
 

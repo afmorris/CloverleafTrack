@@ -114,7 +114,7 @@ public static class AthletePageBuilder
     private static AthleteResultViewModel Result(EventPerformanceGroupViewModel group, MeetMarks meet, AthleteDetailsViewModel details, double? best)
     {
         var top = meet.Top;
-        var series = Series(top);
+        var series = Series(group.EventName, top.AttemptSeries, top.BarSeries, top.RoundSeries);
         return new AthleteResultViewModel
         {
             EventLabel = RosterBuilder.ShortEventName(group.EventName),
@@ -133,9 +133,7 @@ public static class AthletePageBuilder
         };
     }
 
-    private static List<SeriesItemViewModel> Series(IndividualPerformanceViewModel p) => Series(p.AttemptSeries, p.BarSeries, p.RoundSeries);
-
-    internal static List<SeriesItemViewModel> Series(PerformanceAttemptSeriesViewModel attempts, PerformanceBarSeriesViewModel bars, PerformanceRoundSeriesViewModel rounds)
+    internal static List<SeriesItemViewModel> Series(string eventName, PerformanceAttemptSeriesViewModel attempts, PerformanceBarSeriesViewModel bars, PerformanceRoundSeriesViewModel rounds)
     {
         if (attempts.HasAttempts)
             return attempts.Attempts.Select(a => new SeriesItemViewModel
@@ -147,7 +145,7 @@ public static class AthletePageBuilder
         if (bars.HasBars)
             return bars.Bars.Select(b => new SeriesItemViewModel { Text = $"{Distance(b.HeightInches)} {b.Outcome}", IsBest = b.IsBest }).ToList();
         if (rounds.HasRounds)
-            return rounds.Rounds.Select(r => new SeriesItemViewModel { Text = $"{r.Label} {Time(r.TimeSeconds)}", IsBest = r.IsBest }).ToList();
+            return rounds.Rounds.Select(r => new SeriesItemViewModel { Text = $"{r.Label} {YardRaces.Time(eventName, r.TimeSeconds)}", IsBest = r.IsBest }).ToList();
         return [];
     }
 
@@ -188,6 +186,7 @@ public static class AthletePageBuilder
             { IsSchoolRecord: true } => ("School record", true),
             { AllTimeRank: <= 10 } => ($"{Ordinal(r.AllTimeRank!.Value)} all-time", true),
             { Percentile: >= 70 } => ($"Top {Math.Max(1, 100 - r.Percentile!.Value)}%", true),
+            { YardNote: { } about } => (UpperFirst(about), false),
             { IsRelay: true } => (date, false),
             _ => ((string?)null, false)
         };
@@ -197,7 +196,7 @@ public static class AthletePageBuilder
         {
             EventKey = r.EventKey,
             Name = EventLabel(r.EventName, r.Environment, suffix: true),
-            Detail = teammates.Count > 0 ? $"With {JoinNames(teammates)}{(achievement ? $", {date}" : "")}" : DateAndMeet(r.Date, r.MeetName),
+            Detail = teammates.Count > 0 ? $"With {JoinNames(teammates)}{(note != date ? $", {date}" : "")}" : DateAndMeet(r.Date, r.MeetName),
             Mark = r.Performance,
             Note = note,
             NoteIsAchievement = achievement,

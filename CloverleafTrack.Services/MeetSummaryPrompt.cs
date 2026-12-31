@@ -140,7 +140,7 @@ public static class MeetSummaryPrompt
                     ["seasonBest"] = p.IsSeasonBest ? true : null,
                     ["allTimeRank"] = p.TopTenRank,
                     ["rounds"] = p.RoundSeries.HasRounds
-                        ? p.RoundSeries.Rounds.Select(r => $"{r.Label} {MeetService.FormatPerformance(r.TimeSeconds, null)}").ToList()
+                        ? p.RoundSeries.Rounds.Select(r => $"{r.Label} {MeetService.FormatPerformance(r.TimeSeconds, null, g.EventName)}").ToList()
                         : null,
                     ["attempts"] = p.AttemptSeries.HasAttempts
                         ? p.AttemptSeries.Attempts.Select(a => a.IsFoul ? "F" : a.IsPass ? "P" : MeetService.FormatPerformance(null, a.DistanceInches)).ToList()

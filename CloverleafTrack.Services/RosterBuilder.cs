@@ -123,7 +123,7 @@ public static partial class RosterBuilder
     };
 
     // Only where the rest of the name already says it is a relay; "Swedish Relay" keeps the word.
-    [GeneratedRegex(@"^((?:Mixed )?\d+x\d+M(?: Steeple)?|\d-Person .+) Relay$", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"^((?:Mixed )?\d+x\d+(?:M| Yard)(?: Steeple)?|\d-Person .+) Relay$", RegexOptions.IgnoreCase)]
     private static partial Regex RedundantRelayWord();
 
     [GeneratedRegex("(?!Swedish)[A-Z](?=[a-z])")]
@@ -132,7 +132,7 @@ public static partial class RosterBuilder
     [GeneratedRegex(@"(\d+)x(\d+)", RegexOptions.IgnoreCase)]
     private static partial Regex LegsByDistance();
 
-    [GeneratedRegex(@"(\d+)\s?(K|M)\b", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"(\d+)\s?(K|M|Yards?)\b", RegexOptions.IgnoreCase)]
     private static partial Regex SingleDistance();
 
     [GeneratedRegex(@"^\d-Person ", RegexOptions.IgnoreCase)]

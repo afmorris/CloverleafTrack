@@ -108,7 +108,7 @@ public class MeetEntriesController(
         var meet = await meetRepository.GetByIdWithDetailsAsync(meetId);
         if (meet == null) return NotFound();
 
-        var events = await eventRepository.GetByGenderAndEnvironmentAsync(null, meet.Environment);
+        var events = await eventRepository.GetByGenderAndEnvironmentAsync(null, meet.Environment, meet.Date.Year);
         var vm = new AddEntryViewModel
         {
             MeetId = meetId,

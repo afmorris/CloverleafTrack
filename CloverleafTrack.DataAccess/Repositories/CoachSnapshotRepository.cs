@@ -16,7 +16,7 @@ public class CoachSnapshotRepository(IDbConnectionFactory connectionFactory) : I
         FROM Athletes WHERE IsActive = 1;
 
         SELECT Id, Name, EventKey, EventType, Gender, Environment, EventCategory, SortOrder
-        FROM Events WHERE EventType IN (0, 1);
+        FROM Events WHERE EventType IN (0, 1) AND IsLegacy = 0;
 
         SELECT Id, Name, StartDate, EndDate, IsCurrentSeason FROM Seasons;
 
@@ -30,7 +30,7 @@ public class CoachSnapshotRepository(IDbConnectionFactory connectionFactory) : I
             INNER JOIN Meets m ON m.Id = p.MeetId
             INNER JOIN Events e ON e.Id = p.EventId
             INNER JOIN Athletes a ON a.Id = p.AthleteId
-            WHERE a.IsActive = 1 AND e.EventType IN (0, 1) AND p.ResultStatus = 0
+            WHERE a.IsActive = 1 AND e.EventType IN (0, 1) AND e.IsLegacy = 0 AND p.ResultStatus = 0
               AND (p.TimeSeconds IS NOT NULL OR p.DistanceInches IS NOT NULL)
         )
         SELECT AthleteId, EventId, SeasonId, TimeSeconds, DistanceInches, MeetName, MeetDate

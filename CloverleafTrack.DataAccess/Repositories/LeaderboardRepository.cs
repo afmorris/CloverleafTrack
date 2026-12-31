@@ -43,7 +43,13 @@ public class LeaderboardRepository(IDbConnectionFactory connectionFactory) : ILe
                                m.SeasonId
                            FROM Events e
                            LEFT JOIN Leaderboards lb ON lb.EventId = e.Id AND lb.Rank = 1
-                           LEFT JOIN Performances p ON p.Id = lb.PerformanceId
+                           -- Yard races are never ranked, so theirs is simply the best time on file.
+                           LEFT JOIN Performances p ON p.Id = CASE WHEN e.IsLegacy = 0 THEN lb.PerformanceId ELSE
+                                (SELECT TOP 1 y.Id
+                                 FROM Performances y
+                                 INNER JOIN Meets ym ON ym.Id = y.MeetId
+                                 WHERE y.EventId = e.Id AND y.TimeSeconds IS NOT NULL
+                                 ORDER BY y.TimeSeconds, ym.Date, y.Id) END
                            LEFT JOIN PerformancePercentiles pp ON pp.PerformanceId = p.Id
                            LEFT JOIN Athletes a ON a.Id = p.AthleteId
                            LEFT JOIN Meets m ON m.Id = p.MeetId

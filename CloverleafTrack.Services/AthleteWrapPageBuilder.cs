@@ -97,7 +97,7 @@ public static class AthleteWrapPageBuilder
     {
         Href = EventHref(best.EventKey),
         Name = best.Name,
-        Detail = best.Note == null || best.NoteIsAchievement ? best.Detail : $"{best.Detail}, {best.Note}",
+        Detail = best.Note == null || best.NoteIsAchievement ? best.Detail : $"{best.Detail}, {best.Note.Replace("About ", "about ")}",
         Mark = best.Mark,
         Achievement = best.NoteIsAchievement ? best.Note : null
     };
