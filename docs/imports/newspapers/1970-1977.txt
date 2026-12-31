@@ -1,0 +1,1106 @@
+# Results from old newspapers, read page by page. scripts/newspaper-sql.py turns this file into the .sql next to it.
+#
+# athlete <short name> = <first> <last>, <boys|girls>, <last season they are named in>[, on file]
+#     Only people whose full name is in a paper. The class year is that last season, marked as an estimate. "on file" means the site
+#     already has them, under exactly this name, and their class year is left alone.
+# meet <name> | <date> | dual <school> / multi | home / away / unknown / <location name>[ | indoor]
+#     score boys 71-54            our points and theirs, at a dual
+#     score boys 80 place 4 of 6  at anything else; each part is optional
+#     source <paper> | <date> | <page> | <headline> | <address>[ | <clipping>]
+#                                 the clipping is a file in CloverleafTrack.Web/wwwroot/img/clippings, without .webp
+#     covers <text>               shown on the meet page
+#     <boys|girls> <event>: <who> <place> [<mark>]; ...
+#         who: a short name, (four short names) for a relay (three in a 3-Person one), or - for a relay whose runners can't all be named.
+#         ? for a place that isn't given. No mark means the paper doesn't give one: it only prints the winner's.
+#
+# Left out, because no first name is printed: Auxter, Balser, Belle, Cavanaugh and Detwiler and McGhee (1972 and 1973), Craner, Dorland,
+# Dunneback, Flowers, Gibbs, Hage, Horner, Jarrett, Kobelt, Koppes, Kyle, LaMar, Michaloski, Mull, Patterson, Repp, Roberts, Rose, Rupp,
+# Schaefer, Slezak, Spechalske, Tomes, Wiley. So are Gordon and Kelly in 1970, two years before their first names appear. "Rice" is left out in
+# 1974 unless a first name is given, because the team had a John and a Jim. The 1974 awards list gives Jim Rice, Mike McCoy and Jerry Lance
+# earlier seasons, so they are the ones of 1973.
+# Two Hewits in 1973: Dave ran the 440, Jim high jumped. Two Snells: Scott, and James ("Jamie"). Two Indoes: Tom ran distance, Bill threw.
+# "Boda" is read as Buda, "Scrant" as Skrant, "Dick" and "Rick" Fulton as one person, "Jeff" Jones of the 1975 discus as Jerry, "Rick Morton" of
+# the 1974 pole vault as Rich Morgan, "Zedlar" as Zdelar. John Rhoads is printed Rhodes and Rhoades too; Chuck Grim once as Grimm.
+
+athlete Heffelfinger = Bill Heffelfinger, boys, 1962, on file
+athlete Longsdorf = Tom Longsdorf, boys, 1962
+athlete Popovic = George Popovic, boys, 1962
+# still on the team in the Gazette of May 28, 1964
+athlete McPartland = Gary McPartland, boys, 1964
+
+athlete Stringfellow = Howie Stringfellow, boys, 1970
+athlete FHaldiman = Fred Haldiman, boys, 1971
+athlete Coudriet = Phil Coudriet, boys, 1972
+athlete Minnerich = Phil Minnerich, boys, 1972
+athlete Ross = Jim Ross, boys, 1972
+athlete SChrislip = Scott Chrislip, boys, 1973, on file
+athlete MChrislip = Mark Chrislip, boys, 1972
+athlete Gordon = Ted Gordon, boys, 1972
+athlete Napier = Jeff Napier, boys, 1972
+athlete Kelly = Jeff Kelly, boys, 1972
+athlete Richard = Dan Richard, boys, 1972
+athlete Venus = Debbie Venus, girls, 1972
+athlete Wolfe = Andrea Wolfe, girls, 1974
+athlete BClogg = Betsy Clogg, girls, 1972
+athlete Sorg = Patti Sorg, girls, 1972
+
+athlete KCraddock = Kathy Craddock, girls, 1972
+athlete SCraddock = Sue Craddock, girls, 1972
+athlete DGray = Diane Gray, girls, 1972
+# still on the team in the 1974 awards list
+athlete HKraus = Holly Kraus, girls, 1974
+
+athlete DHewit = Dave Hewit, boys, 1973
+athlete BrStarkey = Brad Starkey, boys, 1973
+athlete Haldiman = Bill Haldiman, boys, 1973
+athlete Evans = Tim Evans, boys, 1973
+athlete Friend = Miles Friend, boys, 1973
+athlete Deeks = Mike Deeks, boys, 1973
+
+athlete Reed = Ivan Reed, boys, 1974
+athlete Fulton = Rick Fulton, boys, 1974
+athlete Hartman = Gary Hartman, boys, 1974
+athlete Hewit = Jim Hewit, boys, 1974
+athlete Bates = Roger Bates, boys, 1974
+athlete Norton = Warren Norton, boys, 1975
+athlete Wanko = Ken Wanko, boys, 1974
+athlete Brown = Josh Brown, boys, 1975
+athlete Buda = John Buda, boys, 1975
+athlete Alexander = John Alexander, boys, 1975
+athlete Cavanaugh = Tim Cavanaugh, boys, 1974
+athlete Chestnutwood = Mark Chestnutwood, boys, 1974
+athlete Dobbins = Chuck Dobbins, boys, 1974
+athlete Over = Jim Over, boys, 1975
+athlete Skrant = Mike Skrant, boys, 1974
+athlete JimRice = Jim Rice, boys, 1974
+athlete Morgan = Rich Morgan, boys, 1974
+athlete Rhoads = John Rhoads, boys, 1975
+athlete McCoy = Mike McCoy, boys, 1974
+athlete Lance = Jerry Lance, boys, 1974
+athlete Canfield = Jim Canfield, boys, 1974
+athlete Williams = Mike Williams, boys, 1974
+athlete Geissman = Fred Geissman, boys, 1974
+athlete Deangelo = Gary Deangelo, boys, 1974
+athlete Woodward = Dan Woodward, boys, 1974
+athlete Perry = Chuck Perry, boys, 1974
+athlete JohnRice = John Rice, boys, 1974
+athlete WFriend = Wayne Friend, boys, 1975
+athlete Chapman = Ken Chapman, boys, 1975
+athlete Curran = Ted Curran, boys, 1975
+athlete Prochaska = Dave Prochaska, boys, 1975
+athlete Billups = Jeff Billups, boys, 1975
+athlete Baker = Tom Baker, boys, 1975
+athlete Few = Renita Few, girls, 1975
+athlete JSnell = James Snell, boys, 1976, on file
+athlete KMeadows = Ken Meadows, boys, 1976
+athlete TDetwiler = Tom Detwiler, boys, 1976
+athlete Amheiser = Mike Amheiser, boys, 1976
+athlete TIndoe = Tom Indoe, boys, 1976
+athlete Rom = Dave Rom, boys, 1976
+athlete Henry = Fritz Henry, boys, 1976
+athlete GMiller = Gina Miller, girls, 1976
+athlete Albrecht = Sharon Albrecht, girls, 1976
+athlete Ancik = Melissa Ancik, girls, 1976
+athlete Szikula = JoAnn Szikula, girls, 1976
+athlete Glenn = Bob Glenn, boys, 1976
+athlete Duff = Darryl Duff, boys, 1976
+athlete Jones = Jerry Jones, boys, 1976
+athlete Bittner = Terry Bittner, boys, 1976, on file
+
+athlete Barnum = Bob Barnum, boys, 1977
+athlete Grim = Chuck Grim, boys, 1976
+athlete JeJohnson = Jeff Johnson, boys, 1976
+athlete Frederick = Rick Frederick, boys, 1976
+athlete Kauf = Dave Kauf, boys, 1977, on file
+athlete Beshire = George Beshire, boys, 1977, on file
+athlete PClevidence = Pat Clevidence, boys, 1979, on file
+athlete Kindall = Mike Kindall, boys, 1977
+athlete Rennels = Kelly Rennels, boys, 1977
+athlete Kelling = Mike Kelling, boys, 1977
+athlete Pinkerton = Burnel Pinkerton, boys, 1977
+athlete Snell = Scott Snell, boys, 1977
+athlete Crowley = Bob Crowley, boys, 1977
+athlete PClogg = Pete Clogg, boys, 1977
+athlete Smith = Mark Smith, boys, 1977
+athlete Indoe = Bill Indoe, boys, 1977
+athlete BnStarkey = Brian Starkey, boys, 1977
+athlete Childs = Mike Childs, boys, 1977
+athlete Long = Kevin Long, boys, 1977
+athlete BClevidence = Bill Clevidence, boys, 1977
+athlete JoJohnson = John Johnson, boys, 1977
+
+athlete Dinkelbach = Flay Dinkelbach, boys, 1977
+
+athlete TTomes = Tammy Tomes, girls, 1977
+athlete Feldmier = Linda Feldmier, girls, 1977
+athlete DHaire = Denise Haire, girls, 1977
+athlete NHaire = Noreen Haire, girls, 1977
+athlete Peters = Janet Peters, girls, 1977
+athlete KMiller = Kim Miller, girls, 1977
+athlete StSams = Steph Sams, girls, 1977
+athlete JuSams = Julie Sams, girls, 1977
+athlete Zdelar = Kelly Zdelar, girls, 1977
+athlete Bartel = Karen Bartel, girls, 1977
+athlete APinkerton = Arianne Pinkerton, girls, 1977
+athlete KJohnson = Kim Johnson, girls, 1977
+athlete Krantz = Jean Krantz, girls, 1977
+athlete Davenport = Fay Davenport, girls, 1977
+athlete Carey = Beth Carey, girls, 1977
+athlete Gray = Colleen Gray, girls, 1977
+athlete ShSmith = Sherri Smith, girls, 1977
+athlete Barton = Connie Barton, girls, 1977
+athlete NJones = Nancy Jones, girls, 1977
+athlete Miller = Sherri Miller, girls, 1977
+
+meet 1962 Elyria District Meet | 1962-05-19 | multi | unknown
+  score boys 13
+  source The Medina County Gazette | 1962-05-21 | 6 | | medina_county_gazette_usa_ohio_medina_19620521_english_6 | 1962-elyria-district
+  covers Bill Heffelfinger's times and places, the 880 yard relay and the team points. The paper says the relay missed the state meet by a second. It doesn't give the relay's place.
+  boys 4x220 Yard Relay: (Longsdorf, Popovic, McPartland, Heffelfinger) ? 1:36.0
+
+# In a paper dated Friday, May 22, with no day given.
+meet 1970 North Ridgeville-Columbia Triangular | 1970-05-19 | multi | unknown
+  score boys 79 place 1 of 3
+  source The Lodi Advertiser | 1970-05-22 | 4 | Colt track team whips N. Ridgeville, Columbia | the_lodi_advertiser_usa_ohio_lodi_19700522_english_4 | 1970-north-ridgeville-columbia
+  covers The first four in each event, and only the winner's mark. North Ridgeville scored 52 and Columbia 25. The paper doesn't give the day, so the date is our estimate. Coudriet tied for first in the high jump; the article credits it to Mark Chrislip, the results don't. Dorland (17.1 in the high hurdles), Auxter (10.6 in the 100) and others are left out because only their last names are printed.
+  boys 220 Yards: Stringfellow 1 23.6
+  boys Long Jump: Stringfellow 1 18-8.25
+  boys Pole Vault: MChrislip 1 10-6
+  boys High Jump: Coudriet 1 5-4
+  boys 4x220 Yard Relay: - 1 1:43.9
+  boys 440 Yards: Richard 1 56.8
+  boys 880 Yards: Coudriet 2
+  boys 4x440 Yard Relay: - 1 3:40.3
+  boys Shot Put: Ross 2
+
+meet 1971 Elyria Sectional | 1971-05-15 | multi | unknown
+  score boys 35.5 place 6 of 15
+  source The Lodi Advertiser | 1971-05-21 | 1 | Two Colt runners win at Elyria, to go to district | the_lodi_advertiser_usa_ohio_lodi_19710521_english_1 | 1971-elyria-sectional
+  covers The three people who qualified for the district meet, and the team score. Avon won with 67 points.
+  boys 880 Yards: Coudriet 1 2:03.3
+  boys Two Mile: FHaldiman 1 10:26.6
+  boys 120 Yard High Hurdles: SChrislip 3
+
+# Wooster comes first and Barberton on Thursday, in a paper dated Wednesday, April 5. The day of the Wooster meet is a guess.
+meet 1972 Wooster Dual | 1972-03-28 | dual Wooster | unknown
+  score boys 43-84
+  source The Lodi Advertiser | 1972-04-05 | 15 | Colts Lose Openers | the_lodi_advertiser_usa_ohio_lodi_19720405_english_15 | 1972-openers
+  covers The paper gives the first three in most events, and only the winner's mark. It leaves out the last few races and doesn't say which day it was, so the date is our estimate. Koppes won the 100 and the 440, but he and others printed with only a last name are left out.
+  boys Shot Put: Ross 1 46-1
+  boys Discus: Ross 1 123-8.5; Hartman 2
+  boys 100 Yards: Reed 2
+  boys Mile: Coudriet 3
+
+meet 1972 Barberton Dual | 1972-03-30 | dual Barberton | unknown
+  score boys 27-99
+  source The Lodi Advertiser | 1972-04-05 | 15 | Colts Lose Openers | the_lodi_advertiser_usa_ohio_lodi_19720405_english_15 | 1972-openers
+  covers The paper gives the first three in most events, and only the winner's mark. Balser won the pole vault at 11-06, but people printed with only a last name are left out. McCoy, LaMar, Fulton and Reed ran the 880 yard relay.
+  boys Shot Put: Ross 2
+  boys Discus: Ross 3
+  boys 4x220 Yard Relay: - 1 1:40.8
+
+meet 1972 Buckeye Dual | 1972-04-06 | dual Buckeye | away
+  score boys 56-71
+  source The Lodi Advertiser | 1972-04-12 | 17 | More Than Half, But Not Enough | the_lodi_advertiser_usa_ohio_lodi_19720412_english_17 | 1972-buckeye-dual
+  covers The first three in each event, and only the winner's mark. The paper calls Jim Ross's shot put a school record. Koppes, Reed, McCoy and Fulton ran the 880 yard relay. Balser, who won the pole vault, Slezak and others are left out because only their last names are printed.
+  boys Shot Put: Ross 1 49-2
+  boys Discus: Ross 2
+  boys 100 Yards: Richard 1 10.7; Reed 3
+  boys Mile: Minnerich 1 4:52.4
+  boys 4x220 Yard Relay: - 1 1:38.5
+  boys 440 Yards: Richard 1 54.6; DHewit 3
+  boys 880 Yards: Kelly 2; Minnerich 3
+  boys 220 Yards: Reed 1 23.5
+  boys Two Mile: Coudriet 1 11:41.4
+
+meet 1972 Doylestown Invitational | 1972-04-29 | multi | unknown
+  score boys 37 place 2
+  source The Lodi Advertiser | 1972-05-03 | 16 | Copley Gets Small Edge Over Colts | the_lodi_advertiser_usa_ohio_lodi_19720503_english_16 | 1972-doylestown
+  covers Cloverleaf's places. Copley won, 38 to 37. The paper calls the shot put and high jump marks school records. It doesn't give the day, so the date is our estimate. The shuttle hurdle relay of Ross, Belle, Gordon and Scott Chrislip was third.
+  boys Shot Put: Ross 1 51-2
+  boys High Jump: SChrislip 1 6-2.5
+  boys 100 Yards: SChrislip 4
+  boys 440 Yards: Richard 5
+  boys 880 Yards: Kelly 3
+  boys Pole Vault: MChrislip 4
+  boys 4x220 Yard Relay: - 4
+  boys 4x880 Yard Relay: (Coudriet, Napier, BrStarkey, Kelly) 4
+  boys Two Mile: Minnerich 2
+
+meet 1972 Chippewa Conference Girls Meet | 1972-05-11 | multi | Triway High School
+  score girls place 4
+  source The Lodi Advertiser | 1972-05-17 | 17 | Girls Place 4th At Chip Meet | the_lodi_advertiser_usa_ohio_lodi_19720517_english_17 | 1972-girls-conference
+  covers Cloverleaf's places, with no marks and no team scores.
+  girls 100 Yards: BClogg 2
+  girls High Jump: KCraddock 2
+  girls Long Jump: Wolfe 4
+  girls 4x110 Yard Relay: (HKraus, SCraddock, Sorg, BClogg) 3
+  girls 4x220 Yard Relay: (HKraus, Sorg, Wolfe, DGray) 4
+
+meet 1972 Elyria Sectional | 1972-05-13 | multi | unknown
+  source The Lodi Advertiser | 1972-05-17 | 17 | Colts Qualify In Track At Elyria | the_lodi_advertiser_usa_ohio_lodi_19720517_english_17 | 1972-elyria-sectional
+  covers The people who qualified for the district meet, over two days. The paper calls Scott Chrislip's high jump a school and county record, and Brad Starkey's mile a school record. Phil Minnerich ran 10:31.4 on Friday and 10:29 on Saturday.
+  boys High Jump: SChrislip 1 6-4
+  boys Shot Put: Ross 1 50-10
+  boys 120 Yard High Hurdles: SChrislip 3 16.1
+  boys 180 Yard Low Hurdles: SChrislip 1 21.1
+  boys Mile: BrStarkey 3 4:37.3
+  boys 440 Yards: Richard 2 51.9
+  boys Two Mile: Minnerich 4 10:29.0
+
+meet 1972 Chippewa Conference Meet | 1972-05-16 | multi | unknown
+  score boys 32 place 4 of 6
+  source The Lodi Advertiser | 1972-05-24 | 20 | Colts Score High In Every Meet | the_lodi_advertiser_usa_ohio_lodi_19720524_english_20 | 1972-boys-may
+  covers The team scores and the one Cloverleaf winner. Jim Ross broke the conference record in the shot put.
+  boys Shot Put: Ross 1 48-2
+
+meet 1972 Rittman Dual | 1972-05-18 | dual Rittman | unknown
+  score boys 83-44
+  source The Lodi Advertiser | 1972-05-24 | 20 | Colts Score High In Every Meet | the_lodi_advertiser_usa_ohio_lodi_19720524_english_20 | 1972-boys-may
+  covers Only the Cloverleaf winners, and one mark. The paper calls the long jump a school record.
+  boys Shot Put: SChrislip 1
+  boys Discus: SChrislip 1
+  boys Long Jump: MChrislip 1 20-3.75
+  boys 120 Yard High Hurdles: Gordon 1
+  boys Mile: Napier 1
+  boys 440 Yards: Kelly 1
+  boys 220 Yards: Richard 1
+  boys 4x220 Yard Relay: - 1
+  boys 4x440 Yard Relay: - 1
+
+meet 1972 Rittman Girls Dual | 1972-05-19 | dual Rittman | unknown
+  score girls 50-48
+  source The Lodi Advertiser | 1972-05-24 | 20 | Colt Girls' Team Outruns Rittman | the_lodi_advertiser_usa_ohio_lodi_19720524_english_20 | 1972-girls-rittman
+  covers The Cloverleaf winners, with no marks. Betsy Clogg also won the 50 yards and Joyce Roach the softball throw, which the site doesn't list. The paper names others who placed, but not where.
+  girls Shot Put: Venus 1
+  girls Long Jump: Wolfe 1
+  girls 100 Yards: BClogg 1
+  girls 220 Yards: Sorg 1
+
+meet 1972 Kent District Meet | 1972-05-20 | multi | unknown
+  source The Lodi Advertiser | 1972-05-24 | 20 | Colts Score High In Every Meet | the_lodi_advertiser_usa_ohio_lodi_19720524_english_20 | 1972-boys-may
+  covers The two people who qualified for the state meet.
+  boys Shot Put: Ross 2 51-8.5
+  boys 180 Yard Low Hurdles: SChrislip 5 20.9
+  boys High Jump: SChrislip 3 6-2
+
+# The Orrville meet was on a Friday, in a paper dated Wednesday, April 4. Wooster was the opener; its day is a guess.
+meet 1973 Wooster Dual | 1973-03-27 | dual Wooster | home
+  score boys 63-64
+  source The Lodi Advertiser | 1973-04-04 | 21 | Red Riders Slide Past Colts Over Finish Line | the_lodi_advertiser_usa_ohio_lodi_19730404_english_21 | 1973-wooster-orrville
+  covers The first three in each event, and only the winner's mark. The paper doesn't give the day, so the date is our estimate. The headline has the wrong opponent: Orrville are the Red Riders. Flowers and Craner are left out because only their last names are printed.
+  boys Shot Put: SChrislip 1 44-7.75
+  boys Discus: Friend 3
+  boys High Jump: SChrislip 1 6-1; Hewit 2; Haldiman 3
+  boys Long Jump: Bates 2
+  boys 120 Yard High Hurdles: SChrislip 1 15.5
+  boys 100 Yards: Reed 1 10.8
+  boys Mile: BrStarkey 1 4:38.0
+  boys 4x220 Yard Relay: - 1 1:39.3
+  boys 440 Yards: DHewit 1 53.8
+  boys 180 Yard Low Hurdles: SChrislip 1 21.3
+  boys 880 Yards: BrStarkey 1 2:08.4
+  boys 220 Yards: Reed 1 24.2
+
+meet 1973 Orrville Dual | 1973-03-30 | dual Orrville | away
+  score boys 74-53
+  source The Lodi Advertiser | 1973-04-04 | 21 | Colts Trample Red Riders | the_lodi_advertiser_usa_ohio_lodi_19730404_english_21 | 1973-wooster-orrville
+  source The Seville Chronicle | 1973-04-06 | 8 | Chrislip stars as Colts down Orrville | the_seville_chronicle_usa_ohio_seville_19730406_english_8 | 1973-orrville-dual
+  covers The first three in each event, from the Seville paper, and only the winner's mark. The two papers differ on some marks. We use Lodi's 1:41.1 for the 880 yard relay, 22.05 low hurdles, 25.0 for the 220, 10-00 pole vault and 10:26 two mile; Seville has 1:41.7, 22.5, 25.15, 9-06 and 10:26.3. Lodi has Ivan Reed at 10.08 in the 100, which must be a misprint. Roberts and Lamar are left out because only their last names are printed.
+  boys 100 Yards: Reed 1 10.85; Chestnutwood 3
+  boys 220 Yards: Reed 1 25.0
+  boys 180 Yard Low Hurdles: SChrislip 1 22.05
+  boys High Jump: SChrislip 1 5-10; Haldiman 3
+  boys Shot Put: SChrislip 1 46-6; Brown 3
+  boys Two Mile: BrStarkey 1 10:26.0; Over 3
+  boys 120 Yard High Hurdles: Evans 2; Curran 3
+  boys 4x220 Yard Relay: - 1 1:41.1
+  boys 4x440 Yard Relay: - 1 3:50.0
+  boys Pole Vault: Wanko 1 10-0
+  boys Long Jump: Bates 1 19-9
+  boys Mile: Norton 2; Deeks 3
+  boys 440 Yards: DHewit 2
+  boys Discus: Friend 2; Hartman 3
+
+meet 1973 Brunswick Dual | 1973-04-12 | dual Brunswick | home
+  score boys 44-83
+  source The Lodi Advertiser | 1973-04-18 | 21 | Blue Devils Dart Past Colts | the_lodi_advertiser_usa_ohio_lodi_19730418_english_21 | 1973-brunswick-dual
+  covers The first three in each event, and only the winner's mark. Rupp, third in the pole vault, is left out because only a last name is printed.
+  boys Shot Put: SChrislip 1 44-10.5; Brown 3
+  boys Discus: Friend 1 121-11
+  boys High Jump: SChrislip 1 6-0
+  boys Long Jump: Bates 1 18-11.5
+  boys 120 Yard High Hurdles: SChrislip 1 15.9; Evans 3
+  boys 100 Yards: Reed 2
+  boys Mile: BrStarkey 2
+  boys 440 Yards: DHewit 2
+  boys 180 Yard Low Hurdles: SChrislip 1 21.5
+  boys 880 Yards: BrStarkey 3
+  boys 220 Yards: Reed 3
+
+meet 1973 Triway Dual | 1973-04-16 | dual Triway | unknown
+  score boys 42-85
+  source The Lodi Advertiser | 1973-04-25 | 20 | Colts Win First In Triangle Meet | the_lodi_advertiser_usa_ohio_lodi_19730425_english_20 | 1973-triway-triangular
+  covers The first three or four in each event, and only the winner's mark.
+  boys Shot Put: Brown 2
+  boys Discus: Friend 2
+  boys Pole Vault: Wanko 2
+  boys High Jump: Hewit 3; Evans 4
+  boys 120 Yard High Hurdles: Evans 1 17.4
+  boys 100 Yards: Reed 3
+  boys Mile: BrStarkey 1 4:51.3
+  boys 440 Yards: DHewit 2
+  boys 180 Yard Low Hurdles: Evans 4
+  boys 880 Yards: BrStarkey 2
+  boys 220 Yards: Reed 2
+  boys Two Mile: Deeks 1 11:09.0
+
+meet 1973 Black River-South Central Triangular | 1973-04-19 | multi | unknown
+  score boys 87.5 place 1 of 3
+  source The Lodi Advertiser | 1973-04-25 | 20 | Colts Win First In Triangle Meet | the_lodi_advertiser_usa_ohio_lodi_19730425_english_20 | 1973-triway-triangular
+  covers Everyone who placed, and only the winner's mark. Black River scored 44.5 and South Central 27. Spechalske, who won the 880, and Roberts, McGhee, Tomes and Hage are left out because only their last names are printed.
+  boys Shot Put: Friend 2; Hartman 3; Brown 4
+  boys Discus: Friend 2; Hartman 3; Brown 4
+  boys Pole Vault: Wanko 4
+  boys High Jump: Hewit 1 5-8; Haldiman 2; Evans 3
+  boys Long Jump: Bates 1 18-2.75
+  boys 120 Yard High Hurdles: Evans 1 18.95; Curran 4
+  boys 100 Yards: Reed 1 10.5; Fulton 2
+  boys Mile: Haldiman 2; JimRice 4
+  boys 4x220 Yard Relay: - 1 1:38.4
+  boys 180 Yard Low Hurdles: Evans 1 23.6; Curran 2; Lance 4
+  boys Two Mile: Norton 2; Deeks 3
+  boys 4x440 Yard Relay: - 1 4:01.0
+  boys 440 Yards: JimRice 1 58.7
+  boys 220 Yards: McCoy 3
+
+meet 1974 Buckeye Dual | 1974-04-15 | dual Buckeye | away
+  score boys 73-54
+  source The Lodi Advertiser | 1974-04-24 | 16 | Colts Announce Track Results | the_lodi_advertiser_usa_ohio_lodi_19740424_english_16 | 1974-buckeye-triway
+  source The Seville Chronicle | 1974-04-19 | 11 | Colts Win First Dual Meet | the_seville_chronicle_usa_ohio_seville_19740419_english_11 | 1974-buckeye-dual
+  covers The first three in each event, and only the winner's mark. Both papers print 71-54 with the results, but the Seville article says 73-54, and the places add up to 73-54. Mull, second in the 220, is left out because only a last name is printed.
+  boys 120 Yard High Hurdles: Duff 1 16.4; Curran 3
+  boys High Jump: Cavanaugh 1 5-6; Hewit 3
+  boys Shot Put: Brown 1 44-1
+  boys Long Jump: Bates 1 20-0; Bittner 3
+  boys 100 Yards: Reed 1 10.5; Fulton 3
+  boys Mile: Norton 1 4:49.0
+  boys 4x220 Yard Relay: (Chestnutwood, Rhoads, Fulton, Reed) 1 1:41.5
+  boys 440 Yards: Bittner 1 56.0
+  boys 180 Yard Low Hurdles: Duff 1 22.9; Dobbins 2; Lance 3
+  boys 880 Yards: Cavanaugh 1 2:08.9
+  boys 220 Yards: Reed 1 22.9; Chestnutwood 3
+  boys Two Mile: Over 2
+  boys 4x440 Yard Relay: (Bittner, JimRice, Cavanaugh, Fulton) 1 3:48.0
+  boys Discus: Hartman 3
+
+meet 1974 Triway Dual | 1974-04-16 | dual Triway | unknown
+  score boys 88-39
+  source The Lodi Advertiser | 1974-04-24 | 16 | Colts Announce Track Results | the_lodi_advertiser_usa_ohio_lodi_19740424_english_16 | 1974-buckeye-triway
+  source The Seville Chronicle | 1974-04-19 | 11 | Triway Trounced by Cloverleaf 88-39 | the_seville_chronicle_usa_ohio_seville_19740419_english_11 | 1974-triway-dual
+  covers The first three in each event, and only the winner's mark. The 880 yard relay was disqualified after a bad handoff. Rice, third in the 440, is left out because the team had a John and a Jim.
+  boys Shot Put: Brown 1 47-10.5; Buda 2
+  boys Discus: Jones 1 118-1.5; Alexander 2; Hartman 3
+  boys Pole Vault: Wanko 1 11-6; Morgan 3
+  boys High Jump: Hewit 1 6-1; Cavanaugh 2
+  boys Long Jump: Bates 1 19-11.5; Bittner 3
+  boys 120 Yard High Hurdles: Duff 1 15.6
+  boys 100 Yards: Reed 1 10.4; Chestnutwood 2
+  boys Mile: Norton 2; Over 3
+  boys 440 Yards: Bittner 1 54.1
+  boys 180 Yard Low Hurdles: Duff 1 21.8; Dobbins 2
+  boys 880 Yards: Cavanaugh 2
+  boys 220 Yards: Reed 1 23.8; Fulton 3
+  boys Two Mile: Glenn 1 11:00.9; Perry 3
+  boys 4x440 Yard Relay: (Cavanaugh, Canfield, JimRice, Bittner) 1 3:53.4
+
+# "Last week" in a paper dated Friday, April 26, after Buckeye on Monday and Triway on Tuesday.
+meet 1974 Black River Dual | 1974-04-18 | dual Black River | home
+  score boys 71-56
+  source The Seville Chronicle | 1974-04-26 | 12 | Colts 3-0 in Track | the_seville_chronicle_usa_ohio_seville_19740426_english_12 | 1974-black-river-dual
+  covers The first three in each event, and only the winner's mark. The paper says it was the week of April 15, so the date is our estimate. Morgan, Deangelo and Woodward tied for first in the pole vault, which Black River didn't enter, and Jim Canfield tied for first in the 220. Kyle, second in the low hurdles, is left out because only a last name is printed, and Rice, second in the 880, because the team had a John and a Jim.
+  boys Shot Put: Buda 2
+  boys 4x220 Yard Relay: (Jones, Williams, Skrant, Canfield) 1 1:41.6
+  boys 4x440 Yard Relay: (Prochaska, Williams, Geissman, Skrant) 1 3:56.5
+  boys Discus: WFriend 2; Alexander 3
+  boys Pole Vault: Morgan 1 9-6; Deangelo 1 9-6; Woodward 1 9-6
+  boys Long Jump: Buda 3
+  boys 120 Yard High Hurdles: Curran 1 17.9; Chapman 2
+  boys 100 Yards: Canfield 1 11.1; Skrant 2
+  boys Mile: Glenn 2; Prochaska 3
+  boys 440 Yards: Geissman 2
+  boys 180 Yard Low Hurdles: Curran 1 22.9
+  boys 880 Yards: Glenn 3
+  boys 220 Yards: Canfield 1 25.4; Jones 3
+  boys Two Mile: Over 2; Perry 3
+
+meet 1974 Wooster Dual | 1974-04-23 | dual Wooster | away
+  score boys 53-73
+  source The Lodi Advertiser | 1974-05-01 | 20 | Wooster Defeats Colts In Track | the_lodi_advertiser_usa_ohio_lodi_19740501_english_20 | 1974-wooster-dual
+  covers The first three in each event, and only the winner's mark. Tim Cavanaugh tied for second in the high jump and Ivan Reed for first in the 100. No time is printed for the 880 yards.
+  boys Shot Put: Brown 1 45-0.5
+  boys Discus: Hartman 2; Jones 3
+  boys High Jump: Hewit 1 5-10; Cavanaugh 2
+  boys Long Jump: Bates 2
+  boys 120 Yard High Hurdles: Duff 2
+  boys 100 Yards: Reed 1 10.9
+  boys 4x220 Yard Relay: (Chestnutwood, Rhoads, JimRice, Fulton) 1 1:38.0
+  boys 440 Yards: Bittner 1 54.9
+  boys 180 Yard Low Hurdles: Duff 2; Dobbins 3
+  boys 880 Yards: Cavanaugh 1
+  boys 220 Yards: Reed 1 24.6; Chestnutwood 2
+
+meet 1974 Medina County Invitational | 1974-04-27 | multi | unknown
+  score boys 80 place 4
+  source The Lodi Advertiser | 1974-05-01 | 20 | Colts Participate At Medina County Invitational | the_lodi_advertiser_usa_ohio_lodi_19740501_english_20 | 1974-medina-invitational
+  covers Cloverleaf's places, and the two winning times. The team was first among the small schools. The 880 yard relay set a meet record.
+  boys Shot Put: Brown 4
+  boys High Jump: Cavanaugh 4; Hewit 5
+  boys Long Jump: Bates 2; Bittner 5
+  boys 120 Yard High Hurdles: Duff 3
+  boys 100 Yards: Reed 1 10.3; Chestnutwood 6
+  boys 4x220 Yard Relay: (Chestnutwood, Fulton, Rhoads, Reed) 1 1:33.6
+  boys 440 Yards: Bittner 3
+  boys 180 Yard Low Hurdles: Duff 5
+  boys 880 Yards: Cavanaugh 4
+  boys 220 Yards: Reed 2; Chestnutwood 4
+  boys 4x440 Yard Relay: - 3
+
+meet 1974 Medina Dual | 1974-04-30 | dual Medina | home
+  score boys 63-64
+  source The Lodi Advertiser | 1974-05-08 | 17 | Colts Place Third At Wooster Relays | the_lodi_advertiser_usa_ohio_lodi_19740508_english_17 | 1974-medina-wooster-relays
+  source The Seville Chronicle | 1974-05-10 | 18 | Colts stung by Bees at home | the_seville_chronicle_usa_ohio_seville_19740510_english_18 | 1974-medina-dual
+  covers The first three in each event, and only the winner's mark. A downpour stopped the meet after the 880 yard relay, and the other events were held the next day. Bittner, Cavanaugh, Fulton and Rice ran the mile relay, but the team had a John and a Jim Rice.
+  boys Shot Put: Brown 2
+  boys Discus: Brown 3
+  boys High Jump: Hewit 1 5-6; Alexander 3
+  boys Long Jump: Bates 1 19-0.75; Hewit 3
+  boys 120 Yard High Hurdles: Duff 1 16.6
+  boys 100 Yards: Reed 1 10.8; Chestnutwood 3
+  boys Mile: Norton 2
+  boys 4x220 Yard Relay: (Chestnutwood, Reed, Rhoads, Fulton) 1 1:45.0
+  boys 440 Yards: Bittner 1 54.7
+  boys 180 Yard Low Hurdles: Duff 2
+  boys 880 Yards: Cavanaugh 1 2:06.5; Norton 3
+  boys 220 Yards: Chestnutwood 1 24.5; Reed 2
+  boys Two Mile: Glenn 3
+  boys 4x440 Yard Relay: - 1 3:52.6
+
+meet 1974 Wooster Night Relays | 1974-05-02 | multi | unknown
+  score boys 34 place 3
+  source The Lodi Advertiser | 1974-05-08 | 17 | Colts Place Third At Wooster Relays | the_lodi_advertiser_usa_ohio_lodi_19740508_english_17 | 1974-medina-wooster-relays
+  covers Cloverleaf's places, with no marks. The paper names the relays by laps. The four mile relay was second and the shuttle hurdle relay fourth. The pole vaulter is printed as Rick Morton, read here as Rich Morgan, who vaulted at other meets that spring.
+  boys High Jump: Alexander 2
+  boys Long Jump: Bates 3
+  boys Shot Put: Brown 3
+  boys Discus: Hartman 3
+  boys Pole Vault: Morgan 4
+  boys 4x880 Yard Relay: - 2
+  boys 4x440 Yard Relay: - 2
+  boys 4x220 Yard Relay: - 3
+
+meet 1974 Elyria Sectional | 1974-05-11 | multi | unknown
+  score boys 50 place 3
+  source The Seville Chronicle | 1974-05-17 | 16 | Colts rank third in sectional meet | the_seville_chronicle_usa_ohio_seville_19740517_english_16 | 1974-elyria-sectional
+  covers The people and the relay that qualified for the district meet, in Class AA. Brooklyn won with 83 points and Elyria Catholic had 59.
+  boys Long Jump: Bates 1 20-1
+  boys 220 Yards: Reed 2 23.7
+  boys 100 Yards: Reed 3 10.65
+  boys 4x220 Yard Relay: (Chestnutwood, Fulton, Rhoads, Reed) 2 1:33.3
+  boys 120 Yard High Hurdles: Duff 3 16.0
+  boys 440 Yards: Bittner 3 53.1
+
+meet 1974 Wadsworth Dual | 1974-05-14 | dual Wadsworth | away
+  score boys 51-67
+  source The Lodi Advertiser | 1974-05-22 | 21 | Colts Split Dual Meets | the_lodi_advertiser_usa_ohio_lodi_19740522_english_21 | 1974-wadsworth-west-holmes
+  source The Seville Chronicle | 1974-05-17 | 16 | Wadsworth nips Colts in track | the_seville_chronicle_usa_ohio_seville_19740517_english_16 | 1974-wadsworth-dual
+  covers The first three in each event, and only the winner's mark.
+  boys Shot Put: Brown 2
+  boys Long Jump: Bates 1 19-4.5; Bittner 2
+  boys High Jump: Hewit 2
+  boys 120 Yard High Hurdles: Duff 3
+  boys 100 Yards: Reed 1 10.3
+  boys Mile: Norton 1 4:52.6
+  boys 180 Yard Low Hurdles: Duff 3
+  boys 880 Yards: JohnRice 2; Norton 3
+  boys 220 Yards: Reed 1 24.4; Chestnutwood 2
+  boys 4x440 Yard Relay: (Chestnutwood, Bittner, Fulton, Reed) 1 3:45.4
+  boys 440 Yards: JimRice 2
+
+meet 1974 West Holmes Dual | 1974-05-16 | dual West Holmes | home
+  score boys 73-54
+  source The Lodi Advertiser | 1974-05-22 | 21 | Colts Split Dual Meets | the_lodi_advertiser_usa_ohio_lodi_19740522_english_21 | 1974-wadsworth-west-holmes
+  source The Seville Chronicle | 1974-05-24 | 17 | Colts drop West Holmes 73-54 in dual meet | the_seville_chronicle_usa_ohio_seville_19740524_english_17 | 1974-west-holmes-dual
+  covers The first three in each event, and only the winner's mark. The Lodi paper has the mile relay at 3:30.7 and Seville at 3:40.7. We use the slower time, because the same team ran 3:45.4 two days before. Jerry Lance tied in the low hurdles. Rice, third in the 440, is left out because the team had a John and a Jim.
+  boys Shot Put: Brown 1 45-2; Buda 3
+  boys Discus: Jones 2; Hartman 3
+  boys Pole Vault: Wanko 3
+  boys High Jump: Hewit 1 6-0
+  boys Long Jump: Bates 1 18-3.5; Bittner 2
+  boys 100 Yards: Reed 1 10.4
+  boys 220 Yards: Chestnutwood 1 23.7
+  boys Mile: Glenn 1 4:56.8
+  boys 4x220 Yard Relay: (Chestnutwood, Rhoads, Fulton, Reed) 1 1:35.6
+  boys 440 Yards: Norton 1 53.4
+  boys 880 Yards: Glenn 1 2:10.1; Skrant 2
+  boys Two Mile: Over 2; KMeadows 3
+  boys 4x440 Yard Relay: (Chestnutwood, Reed, Fulton, Bittner) 1 3:40.7
+  boys 120 Yard High Hurdles: Curran 2; Chapman 3
+  boys 180 Yard Low Hurdles: Lance 2
+
+meet 1974 Kent District Meet | 1974-05-18 | multi | unknown
+  score boys 22 place 7
+  source The Lodi Advertiser | 1974-05-22 | 21 | Colts Split Dual Meets | the_lodi_advertiser_usa_ohio_lodi_19740522_english_21 | 1974-wadsworth-west-holmes
+  source The Seville Chronicle | 1974-05-24 | 17 | Reed qualifies for state track meet | the_seville_chronicle_usa_ohio_seville_19740524_english_17 | 1974-kent-district
+  covers The person and the relay that qualified for the state meet, in Class AA. The Seville paper says Ivan Reed won the 220 final in 23.2; his 22.7 is in the Lodi paper.
+  boys 100 Yards: Reed 3 10.4
+  boys 220 Yards: Reed 1 22.7
+  boys 4x220 Yard Relay: (Fulton, Rhoads, Chestnutwood, Reed) 3 1:31.8
+
+meet 1974 OHSAA State Track and Field Championships | 1974-05-25 | multi | Jesse Owens Track - Ohio Stadium
+  source The Seville Chronicle | 1974-05-31 | 21 | Cloverleafs 880 relay team finishes sixth | the_seville_chronicle_usa_ohio_seville_19740531_english_21 | 1974-state
+  covers The Class AA meet in Columbus, over two days. The relay ran 1:32.2 in the preliminaries and 1:32.4 in the final, where it was sixth. Ivan Reed didn't reach the finals in the 100 and 220, so he has times and no places.
+  boys 4x220 Yard Relay: (Chestnutwood, Rhoads, Fulton, Reed) 6 1:32.2
+  boys 100 Yards: Reed ? 10.5
+  boys 220 Yards: Reed ? 23.3
+
+meet 1975 Buckeye Dual | 1975-04-08 | dual Buckeye | unknown
+  score boys 50-77
+  source The Lodi Advertiser | 1975-04-16 | 20 | Track Team Unsuccessful At Two Meets | the_lodi_advertiser_usa_ohio_lodi_19750416_english_20 | 1975-buckeye-copley
+  covers The first three in each event, and only the winner's mark. Scott Snell tied Ken Chapman for second in the high hurdles; a photo caption gives his time as 16.9.
+  boys Shot Put: Buda 3
+  boys Discus: Jones 3
+  boys High Jump: Snell 1 5-6
+  boys 120 Yard High Hurdles: Snell 2; Chapman 2
+  boys Mile: Norton 1 4:51.8; Glenn 3
+  boys 440 Yards: Bittner 1 54.9; Grim 3
+  boys 180 Yard Low Hurdles: Curran 2
+  boys 880 Yards: Norton 1 2:09.6; Prochaska 3
+  boys 220 Yards: Rhoads 1 25.5
+  boys Two Mile: Kindall 1 10:45.4
+  boys 4x440 Yard Relay: (Grim, Rhoads, Glenn, Prochaska) 1 3:47.7
+  boys Pole Vault: Amheiser 2
+
+meet 1975 Copley Dual | 1975-04-10 | dual Copley | unknown
+  score boys 57-70
+  source The Lodi Advertiser | 1975-04-16 | 20 | Track Team Unsuccessful At Two Meets | the_lodi_advertiser_usa_ohio_lodi_19750416_english_20 | 1975-buckeye-copley
+  covers The first three in each event, and only the winner's mark. Jarrett is left out because only a last name is printed, and Curran, third in the two mile, because Ted Curran was a hurdler.
+  boys Long Jump: Bittner 1 19-0
+  boys High Jump: Snell 2; Alexander 3
+  boys Discus: Jones 1 123-7.5; Alexander 2; WFriend 3
+  boys Shot Put: Brown 1 46-4.25; Buda 3
+  boys Mile: Norton 1 4:51.2; Glenn 2
+  boys 440 Yards: Bittner 2
+  boys 880 Yards: Norton 1 2:07.5; Grim 3
+  boys 220 Yards: Rhoads 2
+  boys Two Mile: Kindall 1 10:26.8
+  boys Pole Vault: Billups 1 10-0; Amheiser 3
+  boys 120 Yard High Hurdles: WFriend 3
+
+meet 1975 Triway Dual | 1975-04-14 | dual Triway | unknown
+  score boys 89-38
+  source The Lodi Advertiser | 1975-04-23 | 19 | Track Team Defeats Highland, Triway | the_lodi_advertiser_usa_ohio_lodi_19750423_english_19 | 1975-triway-highland
+  covers The first three in each event, and only the winner's mark. The winning long jump is printed as 10-9½, which must be a misprint, so it is left out. Wiley, third in the 100 and 220, is left out because only a last name is printed, and Curren, third in the two mile, because it isn't clear who that is.
+  boys Shot Put: Brown 1 45-7.5; Buda 2
+  boys Discus: Jones 1 128-3; Alexander 2; WFriend 3
+  boys Pole Vault: Billups 1 10-0
+  boys High Jump: Snell 1 5-11; Over 3
+  boys Long Jump: Bittner 1; Norton 2
+  boys 120 Yard High Hurdles: Curran 2
+  boys 100 Yards: Bittner 1 10.9; Kauf 2
+  boys Mile: Norton 1 4:48.3; KMeadows 3
+  boys 4x220 Yard Relay: - 1 1:41.0
+  boys 440 Yards: Bittner 1 53.3; Prochaska 3
+  boys 180 Yard Low Hurdles: Curran 2
+  boys 880 Yards: Norton 1 2:08.7; Grim 3
+  boys 220 Yards: Rhoads 1 25.5
+  boys Two Mile: Kindall 1 10:53.0; Glenn 2
+  boys 4x440 Yard Relay: - 1 3:49.2
+
+meet 1975 Highland Dual | 1975-04-17 | dual Highland | home
+  score boys 71-55
+  source The Lodi Advertiser | 1975-04-23 | 19 | Track Team Defeats Highland, Triway | the_lodi_advertiser_usa_ohio_lodi_19750423_english_19 | 1975-triway-highland
+  covers The first three in each event, and only the winner's mark. The article says Warren Norton won the mile and the 880; the results give both to Glenn, and we follow the results. A photo caption has Tom Detwiler and Dave Kauf first and second in the 220, which the results don't show. Wiley is left out because only a last name is printed.
+  boys Shot Put: TDetwiler 3
+  boys Discus: Jones 1 127-11; Alexander 3
+  boys Pole Vault: Billups 1 11-6; Baker 2
+  boys High Jump: Snell 1 5-10
+  boys 120 Yard High Hurdles: Curran 1 16.9; Chapman 2
+  boys 100 Yards: Kauf 1 11.1
+  boys Mile: Glenn 1 4:48.7
+  boys 440 Yards: Bittner 1 52.5
+  boys 180 Yard Low Hurdles: Curran 1 23.5; Chapman 2
+  boys 880 Yards: Glenn 1 2:13.9; Grim 2
+  boys Two Mile: Kindall 1 10:26.0; KMeadows 2
+
+meet 1975 Kent Roosevelt-Springfield Triangular | 1975-04-22 | multi | unknown
+  score boys 35 place 3 of 3
+  source The Seville Chronicle | 1975-04-25 | 4 | Cloverleaf track team places third at Kent | the_seville_chronicle_usa_ohio_seville_19750425_english_4 | 1975-kent-springfield
+  covers The first four in each event, and only the winner's mark, at Kent Roosevelt. Kent Roosevelt scored 68 and Springfield 60. The paper calls the mile relay the fastest by a Medina County team that year.
+  boys Shot Put: Buda 3; Brown 4
+  boys High Jump: Snell 1 5-10
+  boys Long Jump: Bittner 2
+  boys 120 Yard High Hurdles: Chapman 4
+  boys 100 Yards: Bittner 2
+  boys Mile: Norton 2
+  boys 440 Yards: Bittner 1 52.1
+  boys 880 Yards: Norton 1 2:02.6
+  boys Two Mile: Kindall 3
+  boys 4x440 Yard Relay: (Rhoads, Glenn, Prochaska, Bittner) 1 3:32.6
+
+meet 1975 Medina Track Invitational | 1975-04-25 | multi | Medina High School
+  score boys 57 place 5 of 7
+  source The Seville Chronicle | 1975-05-09 | 5 | Snell, Colt relay team are winners at meet | the_seville_chronicle_usa_ohio_seville_19750509_english_5 | 1975-medina-invitational
+  covers The first six in each event, with everyone's marks. Medina won with 168 points; Wadsworth had 88, Buckeye 76, Brunswick 61, Highland 8 and Black River 2. John Alexander tied for fourth in the high jump. The 330 yard hurdles was an exhibition race and didn't score.
+  boys Discus: Alexander 6 125-4.5
+  boys High Jump: Snell 1 6-2; Alexander 4 5-6
+  boys Shot Put: Brown 4 46-2.5
+  boys Long Jump: Bittner 6 19-0.25
+  boys 4x220 Yard Relay: - 2 1:39.8
+  boys 440 Yards: Bittner 3 53.1
+  boys 880 Yards: Norton 2 2:03.5
+  boys Two Mile: Kindall 3 10:16.3
+  boys 4x440 Yard Relay: (Rhoads, Norton, Glenn, Bittner) 1 3:37.1
+  boys 330 Yard Hurdles: JSnell 2 43.7; Curran 4 44.5
+
+meet 1975 Medina Dual | 1975-04-29 | dual Medina | unknown
+  score boys 32-95
+  source The Lodi Advertiser | 1975-05-07 | 21 | Track Team Suffers Two Losses | the_lodi_advertiser_usa_ohio_lodi_19750507_english_21 | 1975-medina-wooster
+  covers The first three in each event, and only the winner's mark.
+  boys Shot Put: Brown 1 45-9.25
+  boys High Jump: Snell 1 6-3; Alexander 3
+  boys Long Jump: Bittner 3
+  boys Mile: Norton 1 4:41.2
+  boys 440 Yards: Bittner 1 52.3; Rhoads 3
+  boys 220 Yards: Rhoads 3
+  boys Two Mile: Kindall 2
+  boys 4x440 Yard Relay: (Rhoads, Glenn, Prochaska, Bittner) 1 3:35.7
+
+meet 1975 Wooster-Mount Vernon Triangular | 1975-05-01 | multi | Wooster High School
+  score boys 53.5 place 2 of 3
+  source The Lodi Advertiser | 1975-05-07 | 21 | Track Team Suffers Two Losses | the_lodi_advertiser_usa_ohio_lodi_19750507_english_21 | 1975-medina-wooster
+  covers The first four in each event, and only the winner's mark. Wooster scored 68.5 and Mount Vernon 37. Wiley, tied for fourth in the 100, is left out because only a last name is printed.
+  boys Shot Put: Buda 1 46-1; Brown 2
+  boys Discus: Alexander 3; Jones 4
+  boys Pole Vault: Billups 3
+  boys High Jump: Snell 1 6-0
+  boys Long Jump: Norton 3
+  boys 120 Yard High Hurdles: Duff 1 15.9; Curran 4
+  boys Mile: Norton 3; Glenn 4
+  boys 4x220 Yard Relay: - 2
+  boys 440 Yards: Bittner 1 52.7
+  boys 180 Yard Low Hurdles: Duff 1 21.6
+  boys 880 Yards: Norton 2
+  boys Two Mile: Kindall 2
+  boys 4x440 Yard Relay: (Rhoads, Glenn, Prochaska, Bittner) 1 3:38.8
+
+meet 1975 Chippewa Conference Meet | 1975-05-06 | multi | home
+  score boys 76 place 1 of 6
+  score girls 30 place 5 of 6
+  source The Seville Chronicle | 1975-05-09 | 5 | Colts upset Wadsworth | the_seville_chronicle_usa_ohio_seville_19750509_english_5 | 1975-conference-meet
+  covers The first five in each event, and only the winner's mark. The boys won: Wadsworth had 62, Brunswick 40, Triway 26.5, West Holmes 22.5 and Orrville 12. Scott Snell tied the conference record in the high jump. The girls had places in the discus, the mile and four relays; only last names are printed for them, and we know the first names from other papers.
+  boys Shot Put: Brown 1 46-11.75; Buda 2
+  boys Discus: Jones 2; Alexander 3
+  boys Pole Vault: Billups 3
+  boys High Jump: Snell 1 6-2
+  boys Long Jump: Bittner 5
+  boys 120 Yard High Hurdles: Duff 2; Chapman 5
+  boys 100 Yards: Kauf 3; Bittner 4
+  boys Mile: Norton 3
+  boys 4x220 Yard Relay: - 3
+  boys 440 Yards: Bittner 2; Glenn 4
+  boys 180 Yard Low Hurdles: Duff 2
+  boys 880 Yards: Norton 1 2:04.6; Prochaska 4
+  boys 220 Yards: Rhoads 4
+  boys Two Mile: Kindall 1 10:11.3; Over 5
+  boys 4x440 Yard Relay: (Rhoads, Prochaska, Glenn, Bittner) 1 3:36.1
+  girls Discus: GMiller 4
+  girls Mile: Few 4
+  girls 4x220 Yard Relay: - 2
+  girls 880 Yard Medley Relay: - 4
+  girls 4x440 Yard Relay: - 3
+  girls 4x110 Yard Relay: - 4
+
+meet 1975 Wadsworth Dual | 1975-05-13 | dual Wadsworth | home
+  score boys 67-60
+  source The Lodi Advertiser | 1975-05-21 | 20 | Colts Victorious Over Wadsworth | the_lodi_advertiser_usa_ohio_lodi_19750521_english_20 | 1975-wadsworth-west-holmes
+  covers The first three in each event, and only the winner's mark. The paper calls Darryl Duff's high hurdles a school record. The mile relay decided the meet: Cloverleaf led 62-60 before it. A photo caption has Kauf second and Bittner third in the 100; we follow the results.
+  boys Shot Put: Brown 2
+  boys Discus: Alexander 1 137-9; Jones 2
+  boys Pole Vault: Amheiser 2; Baker 3
+  boys High Jump: Snell 1 6-2
+  boys Long Jump: Bittner 2
+  boys 120 Yard High Hurdles: Duff 1 14.9
+  boys 100 Yards: Bittner 2; Kauf 3
+  boys Mile: Glenn 1 4:38.7; Norton 2
+  boys 440 Yards: Bittner 1 53.0
+  boys 180 Yard Low Hurdles: Duff 2; Curran 3
+  boys 880 Yards: Norton 1 2:04.5; Prochaska 2
+  boys 220 Yards: Rhoads 2; Kauf 3
+  boys Two Mile: Kindall 3
+  boys 4x440 Yard Relay: (Childs, Bittner, Prochaska, Rhoads) 1 3:35.9
+
+meet 1975 West Holmes Dual | 1975-05-15 | dual West Holmes | unknown
+  score boys 81-46
+  source The Lodi Advertiser | 1975-05-21 | 20 | Colts Victorious Over Wadsworth | the_lodi_advertiser_usa_ohio_lodi_19750521_english_20 | 1975-wadsworth-west-holmes
+  covers The first three in each event, and only the winner's mark. Indoe, third in the mile, is left out because two Indoes were on the team and no first name is printed.
+  boys Shot Put: Brown 1 48-10; Buda 2
+  boys Discus: Jones 1 135-4; Alexander 2
+  boys Pole Vault: Amheiser 3
+  boys High Jump: Snell 1 6-0
+  boys Long Jump: Bittner 1 19-10.5; Snell 3
+  boys 120 Yard High Hurdles: Curran 1 17.8
+  boys 100 Yards: Kauf 2
+  boys Mile: Glenn 1 5:09.6
+  boys 4x220 Yard Relay: (Kauf, Rhoads, Duff, Bittner) 1 1:37.9
+  boys 440 Yards: Prochaska 1 56.5; Childs 2
+  boys 180 Yard Low Hurdles: JSnell 2; Curran 3
+  boys 880 Yards: Norton 1 2:12.5; Glenn 2
+  boys 220 Yards: Rhoads 2
+  boys Two Mile: Kindall 1 10:45.0; Over 3
+  boys 4x440 Yard Relay: (Childs, Prochaska, Norton, Rhoads) 1 3:31.7
+
+# The paper says Friday, March 25; that Friday was the 26th.
+meet 1976 Huron Relays | 1976-03-26 | multi | unknown | indoor
+  score boys place 21 of 70
+  source The Lodi Advertiser | 1976-04-07 | 19 | Colts Travelled To Michigan For Meet | the_lodi_advertiser_usa_ohio_lodi_19760407_english_19 | 1976-huron-relays
+  covers An indoor meet at Eastern Michigan University in Ypsilanti. Only the field events are listed here, because the site has no indoor events in yards. George Beshire also ran the 60 in 7.2, Brian Starkey the mile in 5:06.4 and Mike Kindall the two mile in 10:14.6, ninth and a school record. Relays: distance medley 11:58.8, two mile 9:33.8, shuttle hurdles 36.7, sprint medley 4:14, mile 3:49.5. The shot put is given as "about" 43-06.
+  boys Long Jump: Beshire 4 20-5
+  boys High Jump: Snell 3 6-0
+  boys Shot Put: Barnum ? 43-6
+
+# The paper says Saturday, April 4; that Saturday was the 3rd.
+meet 1976 Ashland Six-Team Meet | 1976-04-03 | multi | unknown
+  score boys 87 place 2 of 6
+  source The Lodi Advertiser | 1976-04-07 | 19 | Track Team Places Second At Ashland | the_lodi_advertiser_usa_ohio_lodi_19760407_english_19 | 1976-ashland
+  covers Cloverleaf's places, with no marks. Ashland won with 143.5 points and Port Clinton tied Cloverleaf for second. Dave Kauf tied for third in the 220.
+  boys Shot Put: Barnum 4
+  boys 100 Yards: Kauf 2; Beshire 6
+  boys 880 Yards: Grim 4
+  boys Discus: Jones 3
+  boys Mile: Rennels 6
+  boys 220 Yards: Kauf 3; Beshire 6
+  boys 4x220 Yard Relay: (Snell, Beshire, TDetwiler, Kauf) 1
+  boys Two Mile: Kindall 1; BnStarkey 6
+  boys Long Jump: Bittner 1; Beshire 3
+  boys 440 Yards: Bittner 2
+  boys 4x440 Yard Relay: (Bittner, Crowley, Pinkerton, Smith) 3
+  boys High Jump: Snell 2
+
+meet 1976 Norwayne Girls Dual | 1976-04-07 | dual Norwayne | unknown
+  score girls 82-28
+  source The Lodi Advertiser | 1976-04-14 | 16 | Girls Track Opens Season | the_lodi_advertiser_usa_ohio_lodi_19760414_english_16 | 1976-norwayne-girls
+  source The Lodi Advertiser | 1976-04-14 | 16 |  | the_lodi_advertiser_usa_ohio_lodi_19760414_english_16 | 1976-girls-team
+  covers The Cloverleaf winners, and one mark. The paper calls Gina Miller's discus a school record. The team photo is from the same page.
+  girls Discus: GMiller 1 87-10
+  girls Shot Put: GMiller 1
+  girls High Jump: JuSams 1
+  girls Long Jump: Albrecht 1
+  girls 80 Yard Hurdles: Albrecht 1
+  girls 100 Yards: Zdelar 1
+  girls Mile: Carey 1
+  girls 440 Yards: TTomes 1
+  girls 880 Yards: Ancik 1
+  girls 4x220 Yard Relay: (KJohnson, APinkerton, Davenport, Zdelar) 1
+  girls 4x110 Yard Relay: (KJohnson, Davenport, Szikula, Zdelar) 1
+  girls 4x440 Yard Relay: (StSams, Miller, Ancik, TTomes) 1
+
+meet 1976 Kent Roosevelt Quadrangular | 1976-04-08 | multi | unknown
+  score boys 58.5 place 2 of 4
+  source The Lodi Advertiser | 1976-04-14 | 16 |  | the_lodi_advertiser_usa_ohio_lodi_19760414_english_16 | 1976-kent-quadrangular
+  covers The first five in each event, and only the winner's mark, at Kent Roosevelt. Kent Roosevelt scored 79, Youngstown Mooney 48.5 and Youngstown Rayen 46. The high jump lists Duff twice, second and tied for third; we use second.
+  boys Shot Put: Barnum 5
+  boys Discus: Duff 4
+  boys Pole Vault: Amheiser 2; Kelling 3
+  boys High Jump: Snell 1 6-0; Duff 2
+  boys Long Jump: Bittner 1 19-2; Beshire 2; Kauf 4
+  boys 100 Yards: Kauf 4
+  boys Mile: BnStarkey 4
+  boys 440 Yards: Bittner 2; Crowley 5
+  boys 180 Yard Low Hurdles: Duff 3
+  boys 220 Yards: Snell 5
+  boys Two Mile: Kindall 1 10:14.0; Rennels 3
+  boys 4x440 Yard Relay: - 3
+
+meet 1976 Lorain County Relays | 1976-04-10 | multi | unknown
+  score boys 91 place 1
+  source The Lodi Advertiser | 1976-04-14 | 16 | Colt Trackmen Win Lorain Relays | the_lodi_advertiser_usa_ohio_lodi_19760414_english_16 | 1976-lorain-relays
+  covers Cloverleaf's places and marks. The score is for the big-school relays, which Cloverleaf won; in the open events the team was sixth with 39 points. Snell, Beshire, Kauf and Bittner won the sprint medley in 1:36.3, a meet record. The distance medley was third, and the shuttle hurdles, shot put and 880 relays were sixth. Terry Bittner was named most valuable player.
+  boys 3-Person Discus Relay: (Jones, Duff, Frederick) 1 393-5
+  boys 4x440 Yard Relay: (Crowley, Grim, Pinkerton, Bittner) 2 3:36.0
+  boys 3-Person Long Jump Relay: (Bittner, Beshire, Kauf) 2 56-1.25
+  boys 4x110 Yard Relay: (Snell, Beshire, Kauf, Bittner) 2 45.1
+  boys 3-Person High Jump Relay: (Snell, Duff, JeJohnson) 2 17-4
+  boys 4x880 Yard Relay: (Grim, TIndoe, Kindall, KMeadows) 3 8:43.0
+  boys 4x220 Yard Relay: (Snell, Beshire, TDetwiler, Kauf) 6 1:35.0
+  boys 3-Person Shot Put Relay: (Duff, Barnum, Frederick) 6 126-2
+  boys 3-Person Pole Vault Relay: (Amheiser, Kelling, Henry) 7 29-6
+  boys Long Jump: Bittner 1 19-3; Beshire 3 19-1.25
+  boys Discus: Jones 1 141-6; Duff 8 129-2
+  boys High Jump: Snell 3 6-2
+  boys Two Mile: BnStarkey 5 10:52.0
+  boys Mile: Kindall 6 4:52.0; Rennels 7 4:53.0
+  boys 440 Yards: Crowley 8 55.1
+
+meet 1976 Triway Dual | 1976-04-12 | dual Triway | home
+  score boys 70-57
+  source The Lodi Advertiser | 1976-04-21 | 15 | Trackmen Win First In Dual Meet Battle | the_lodi_advertiser_usa_ohio_lodi_19760421_english_15 | 1976-triway-dual
+  covers Cloverleaf's places, and three of the winning marks.
+  boys Shot Put: Duff 1 46-0; Barnum 3
+  boys High Jump: Duff 1 5-6; JeJohnson 2; BnStarkey 3
+  boys 180 Yard Low Hurdles: Duff 1 21.8; Snell 2; Rom 3
+  boys Discus: Jones 1; Duff 2; Frederick 3
+  boys Long Jump: Bittner 1; Beshire 3
+  boys Mile: Kindall 1
+  boys 4x220 Yard Relay: (Snell, Beshire, TDetwiler, Kauf) 1
+  boys Two Mile: Rennels 1; TIndoe 3
+  boys 440 Yards: Pinkerton 2; Crowley 3
+  boys 100 Yards: Kauf 2; Bittner 3
+  boys 220 Yards: Bittner 2; Beshire 3
+  boys Pole Vault: Kelling 3
+  boys 120 Yard High Hurdles: Rom 3
+  boys 880 Yards: Grim 3
+
+meet 1976 Copley-Highland Triangular | 1976-04-14 | multi | home
+  score boys 59.5 place 2 of 3
+  source The Lodi Advertiser | 1976-04-21 | 15 | Colts Nab 5 Firsts In Triangular Meet | the_lodi_advertiser_usa_ohio_lodi_19760421_english_15 | 1976-copley-highland
+  covers Cloverleaf's places, with no marks. Copley won with 81.5 points and Highland had 18.
+  boys High Jump: Snell 1
+  boys Long Jump: Beshire 1; Bittner 2
+  boys 120 Yard High Hurdles: Duff 1; Long 3; Rom 4
+  boys 4x440 Yard Relay: (Pinkerton, Crowley, Grim, Bittner) 1
+  boys 4x220 Yard Relay: (TDetwiler, Snell, Beshire, Kauf) 1
+  boys Shot Put: Barnum 2; Duff 4
+  boys 440 Yards: Bittner 2; Pinkerton 3
+  boys Mile: Rennels 2
+  boys 180 Yard Low Hurdles: Snell 2; Duff 3
+  boys 880 Yards: Grim 2
+  boys Discus: Jones 3
+  boys 100 Yards: Kauf 3
+  boys Two Mile: BnStarkey 3; TIndoe 4
+  boys Pole Vault: Kelling 4
+  boys 220 Yards: Snell 4
+
+meet 1976 Buckeye Dual | 1976-04-19 | dual Buckeye | away
+  score boys 73-54
+  source The Lodi Advertiser | 1976-04-28 | 15 | Track Team Grabs Dual From Bucks | the_lodi_advertiser_usa_ohio_lodi_19760428_english_15 | 1976-buckeye-dual
+  covers Cloverleaf's places, with no marks.
+  boys Long Jump: Bittner 1; Beshire 2
+  boys 100 Yards: Bittner 1; Kauf 3
+  boys 440 Yards: Bittner 1; Crowley 2; Beshire 3
+  boys Shot Put: Duff 1; Frederick 2
+  boys 120 Yard High Hurdles: Duff 1
+  boys High Jump: Snell 1
+  boys 180 Yard Low Hurdles: Snell 1
+  boys Discus: Jones 1; Frederick 2
+  boys Two Mile: Rennels 1; KMeadows 3
+  boys 4x440 Yard Relay: (Grim, TDetwiler, Crowley, Pinkerton) 1
+  boys Mile: Kindall 2
+  boys 220 Yards: Bittner 2; Beshire 3
+  boys Pole Vault: Amheiser 3
+
+meet 1976 Elyria-Brunswick Triangular | 1976-04-22 | multi | unknown
+  score boys 44 place 3 of 3
+  source The Lodi Advertiser | 1976-04-28 | 15 | Trackmen Drop Meet | the_lodi_advertiser_usa_ohio_lodi_19760428_english_15 | 1976-elyria-brunswick
+  covers Cloverleaf's places, with no marks. Elyria won with 68.5 points and Brunswick had 46.5.
+  boys Shot Put: Duff 1; Barnum 4
+  boys Discus: Jones 1; Duff 3; Frederick 4
+  boys 440 Yards: Bittner 1; Pinkerton 3
+  boys 4x440 Yard Relay: (Grim, Crowley, Bittner, Pinkerton) 1
+  boys High Jump: Snell 2
+  boys 120 Yard High Hurdles: Duff 2
+  boys 4x220 Yard Relay: - 2
+  boys 100 Yards: Kauf 3
+  boys Two Mile: Kindall 3
+  boys Pole Vault: Amheiser 4
+  boys Long Jump: Bittner 4
+  boys Mile: Rennels 4
+  boys 180 Yard Low Hurdles: Duff 4
+  boys 220 Yards: Beshire 4
+
+meet 1976 Wooster-Medina Triangular | 1976-04-27 | multi | home
+  score boys 54 place 2 of 3
+  source The Lodi Advertiser | 1976-05-05 | 20 | Colts Second At Track Meet | the_lodi_advertiser_usa_ohio_lodi_19760505_english_20 | 1976-wooster-medina
+  covers Cloverleaf's places, with no marks. Wooster scored 65 and Medina 40. The paper says it was the first time a Cloverleaf track team had beaten Medina.
+  boys Shot Put: Barnum 1; Duff 2
+  boys Long Jump: Bittner 1; Beshire 4
+  boys Two Mile: Kindall 1; Rennels 2
+  boys Discus: Jones 2; Duff 4
+  boys 440 Yards: Bittner 2; Pinkerton 3
+  boys 220 Yards: Bittner 2
+  boys 880 Yards: Grim 2
+  boys 4x440 Yard Relay: - 2
+  boys 4x220 Yard Relay: - 2
+  boys Pole Vault: Kelling 3
+  boys High Jump: Duff 3; JeJohnson 4
+  boys 100 Yards: Kauf 3; Bittner 4
+  boys 180 Yard Low Hurdles: Beshire 4
+  boys Mile: Glenn 4
+
+meet 1976 Wadsworth Dual | 1976-05-11 | dual Wadsworth | unknown
+  score boys 64-63
+  source The Lodi Advertiser | 1976-05-19 | 21 | Track Team Nips Grizzlies | the_lodi_advertiser_usa_ohio_lodi_19760519_english_21 | 1976-wadsworth-dual
+  covers Cloverleaf's places, with no marks. The mile relay decided it: the team was four points behind before the last race.
+  boys 4x440 Yard Relay: (Bittner, Crowley, Pinkerton, PClogg) 1
+  boys Discus: Frederick 1; Jones 2
+  boys High Jump: Snell 1
+  boys Long Jump: Bittner 1; Beshire 2
+  boys 440 Yards: Bittner 1; Pinkerton 2; Crowley 3
+  boys 220 Yards: Bittner 1; Smith 3
+  boys 180 Yard Low Hurdles: Duff 1
+  boys Shot Put: Duff 2
+  boys 120 Yard High Hurdles: Duff 2
+  boys Two Mile: Kindall 2
+  boys 100 Yards: Smith 2; Beshire 3
+  boys Pole Vault: Kelling 3
+  boys 880 Yards: Grim 3
+
+meet 1977 Huron Relays | 1977-03-25 | multi | unknown | indoor
+  score boys place 15 of 65
+  source The Lodi Advertiser | 1977-03-30 | 19 | Colts Enter Michigan Meet | the_lodi_advertiser_usa_ohio_lodi_19770330_english_19 | 1977-huron-relays
+  covers An indoor meet in Ypsilanti, Michigan. Only the field events are listed here, because the site has no indoor events in yards. The distance medley of Starkey, Pinkerton, Rennels and Kindall was third in 11:09. George Beshire ran the 60 in 6.8, Flay Dinkelbach the 65 yard hurdles in 9.6, Tom Curran and Dan Siman the 880 in 2:19 and Tom Hewit the mile in 5:20. The shuttle hurdle relay ran 34.6 and the sprint medley 3:54.6.
+  boys Long Jump: Beshire 3 20-9
+  boys Shot Put: Barnum 10 46-9
+
+meet 1977 Wooster Girls Dual | 1977-04-11 | dual Wooster | away
+  score girls 69-41
+  source The Lodi Advertiser | 1977-04-13 | 15 | Fillies Stomp Wooster Despite Bad Weather | the_lodi_advertiser_usa_ohio_lodi_19770413_english_15 | 1977-wooster-girls
+  covers The first three in each event, and only the winner's mark. Cloverleaf swept the relays and the long jump on a cold, rainy day.
+  girls Shot Put: ShSmith 3
+  girls Discus: NJones 2; Feldmier 3
+  girls High Jump: Carey 1 4-9; JuSams 2
+  girls Long Jump: DHaire 1 15-1.5; Zdelar 2; APinkerton 3
+  girls 80 Yard Hurdles: Zdelar 2
+  girls 100 Yards: KJohnson 1 12.9; APinkerton 2; ShSmith 3
+  girls Mile: Bartel 2
+  girls 4x220 Yard Relay: (KJohnson, ShSmith, Feldmier, Zdelar) 1 2:00.0
+  girls 440 Yards: TTomes 2; Barton 3
+  girls 880 Yards: Gray 2
+  girls 220 Yards: KJohnson 1 29.3; ShSmith 3
+  girls 880 Yard Medley Relay: (TTomes, StSams, Feldmier, Miller) 1 2:09.8
+  girls 4x440 Yard Relay: (Bartel, Krantz, Carey, TTomes) 1 4:24.0
+  girls 4x110 Yard Relay: (KJohnson, APinkerton, Miller, Zdelar) 1 56.9
+
+# Before the Lorain County Relays (Friday and Saturday), in a paper dated Wednesday, April 20.
+meet 1977 Highland Dual | 1977-04-12 | dual Highland | home
+  score boys 107-19
+  source The Lodi Advertiser | 1977-04-20 | 19 | Colts Tackle Highland, Lorain Relays | the_lodi_advertiser_usa_ohio_lodi_19770420_english_19 | 1977-lorain-boys
+  covers The Cloverleaf winners, with no marks. The paper doesn't give the day, so the date is our estimate.
+  boys Discus: Indoe 1
+  boys Pole Vault: Kelling 1
+  boys High Jump: Snell 1
+  boys Long Jump: Beshire 1
+  boys 100 Yards: Beshire 1
+  boys 120 Yard High Hurdles: PClevidence 1
+  boys Mile: BnStarkey 1
+  boys 4x220 Yard Relay: (Snell, Beshire, Kauf, Crowley) 1
+  boys 440 Yards: Childs 1
+  boys 180 Yard Low Hurdles: Long 1
+  boys 880 Yards: Rennels 1
+  boys 220 Yards: Pinkerton 1
+  boys Two Mile: Kindall 1
+  boys 4x440 Yard Relay: (Childs, BnStarkey, Smith, PClogg) 1
+
+meet 1977 Lorain County Relays | 1977-04-16 | multi | unknown
+  score boys place 4 of 15
+  score girls place 8
+  source The Lodi Advertiser | 1977-04-20 | 19 | Colts Tackle Highland, Lorain Relays | the_lodi_advertiser_usa_ohio_lodi_19770420_english_19 | 1977-lorain-boys
+  source The Lodi Advertiser | 1977-04-20 | 19 | Fillies Compete In Relays | the_lodi_advertiser_usa_ohio_lodi_19770420_english_19 | 1977-lorain-girls
+  covers Cloverleaf's places, with marks for the girls only. The boys distance medley of Crowley, Pinkerton, Childs and Kindall was second and set a school record, and the sprint medley of Snell, Kauf, Beshire and Pinkerton was third. The paper calls Julie Sams's high jump a school record too.
+  boys 4x880 Yard Relay: (BnStarkey, BClevidence, Rennels, Kindall) 1
+  boys Long Jump: Beshire 1
+  boys Pole Vault: Kelling 3
+  boys 4x440 Yard Relay: (PClogg, BnStarkey, Crowley, Pinkerton) 3
+  girls High Jump: JuSams 2 5-0
+  girls Mile: Bartel 5 5:50.0
+  girls 880 Yards: Bartel 6 2:36.6
+  girls 4x110 Yard Relay: (KJohnson, APinkerton, ShSmith, Zdelar) 5 53.7
+  girls 880 Yard Medley Relay: (KJohnson, APinkerton, Zdelar, Miller) 7 2:02.5
+
+meet 1977 Strongsville Girls Dual | 1977-04-28 | dual Strongsville | unknown
+  score girls 89-24
+  source The Lodi Advertiser | 1977-05-04 | 16 | Fillies Sweep Track Events | the_lodi_advertiser_usa_ohio_lodi_19770504_english_16 | 1977-strongsville-girls
+  covers Cloverleaf's places, and some of the winning marks. The team won eleven of the fourteen events.
+  girls 100 Yards: APinkerton 1; KJohnson 3
+  girls Long Jump: APinkerton 1; Zdelar 2; NHaire 3
+  girls 440 Yards: NHaire 1 68.9; TTomes 2; Barton 3
+  girls 220 Yards: KJohnson 1; Davenport 2; StSams 3
+  girls Shot Put: StSams 1 30-2; ShSmith 2; Feldmier 3
+  girls Discus: Feldmier 1 80-1; NJones 2; ShSmith 3
+  girls 80 Yard Hurdles: Zdelar 2; Peters 3
+  girls Mile: Bartel 2
+  girls 880 Yards: Bartel 2
+  girls High Jump: Carey 3
+  girls 880 Yard Medley Relay: (TTomes, StSams, Davenport, Krantz) 1
+  girls 4x220 Yard Relay: (KJohnson, StSams, Davenport, Zdelar) 1 1:55.3
+  girls 4x110 Yard Relay: (KJohnson, APinkerton, ShSmith, Zdelar) 1
+  girls 4x440 Yard Relay: (KMiller, Barton, Carey, TTomes) 1
+
+meet 1977 Brunswick Girls Dual | 1977-05-03 | dual Brunswick | unknown
+  score girls 89-21
+  source The Lodi Advertiser | 1977-05-11 | 15 | Fillies Trample Brunswick | the_lodi_advertiser_usa_ohio_lodi_19770511_english_15 | 1977-brunswick-girls
+  covers Cloverleaf's places, and some of the marks. The paper calls Steph Sams's shot put a school record and says Kelly Zdelar tied the record in the 80 yard hurdles, without giving the time.
+  girls Shot Put: StSams 1 33-7; ShSmith 2
+  girls Discus: ShSmith 2; NJones 3
+  girls High Jump: JuSams 1 4-11
+  girls Long Jump: Zdelar 1; APinkerton 3
+  girls 880 Yards: Bartel 1; Gray 2
+  girls Mile: Bartel 1; Carey 2
+  girls 100 Yards: APinkerton 1
+  girls 220 Yards: KJohnson 1 28.9; Davenport 2
+  girls 440 Yards: Krantz 1; Barton 3
+  girls 880 Yard Medley Relay: - 1 2:06.2
+  girls 4x220 Yard Relay: - 1 1:55.6
+  girls 4x110 Yard Relay: (KJohnson, APinkerton, Davenport, Zdelar) 1 54.2
+  girls 4x440 Yard Relay: - 1 4:39.0
+  girls 80 Yard Hurdles: Zdelar 1; Peters 2
+
+meet 1977 Ashland-Wooster Girls Triangular | 1977-05-10 | multi | unknown
+  score girls place 2 of 3
+  source The Lodi Advertiser | 1977-05-18 | 16 | Fillies Claim Second In Triangular | the_lodi_advertiser_usa_ohio_lodi_19770518_english_16 | 1977-ashland-wooster-girls
+  covers Cloverleaf's places, and some of the marks. The paper calls Kim Johnson's 220 and Kelly Zdelar's long jump and hurdles school records. It names Wooster as the third team in one place and Brunswick in another.
+  girls 220 Yards: KJohnson 2 28.1
+  girls 100 Yards: APinkerton 2 12.0; KJohnson 4 12.4
+  girls Long Jump: Zdelar 1 16-6.75
+  girls 80 Yard Hurdles: Zdelar 2 11.8; Peters 4
+  girls High Jump: JuSams 1 4-9
+  girls 4x110 Yard Relay: (KJohnson, APinkerton, Davenport, Zdelar) 1 54.6
+  girls 4x220 Yard Relay: (KJohnson, APinkerton, Davenport, Zdelar) 2 1:55.0
+  girls Mile: Bartel 2
+  girls 880 Yards: Bartel 3
+  girls Shot Put: Feldmier 3
+  girls 440 Yards: NHaire 3; TTomes 4
+  girls Discus: NJones 4
+
+# "Recent", in a paper dated Wednesday, May 18.
+meet 1977 Kent Roosevelt Quadrangular | 1977-05-12 | multi | unknown
+  score boys 45 place 3 of 4
+  source The Lodi Advertiser | 1977-05-18 | 16 | Colts Grab Third In Track Event | the_lodi_advertiser_usa_ohio_lodi_19770518_english_16 | 1977-kent-quadrangular
+  covers Cloverleaf's places, and some of the marks, at Kent Roosevelt. Kent Roosevelt scored 79, Ravenna 49 and Youngstown Mooney 33. The paper calls Mike Kindall's mile a school record. It doesn't give the day, so the date is our estimate.
+  boys 120 Yard High Hurdles: Snell 1 15.8; Beshire 2
+  boys 180 Yard Low Hurdles: Snell 1 21.4
+  boys High Jump: Snell 2; Dinkelbach 4
+  boys Pole Vault: Kelling 1 11-6; JoJohnson 3
+  boys Mile: Kindall 2 4:32.2
+  boys 880 Yards: Kindall 4
+  boys Long Jump: Beshire 3; Kauf 4
+  boys 440 Yards: PClogg 3
+  boys Two Mile: BnStarkey 4
+  boys 4x440 Yard Relay: - 2
+  boys 4x220 Yard Relay: - 4
+
+meet 1977 Wadsworth Dual | 1977-05-17 | dual Wadsworth | home
+  score boys 65-62
+  source The Lodi Advertiser | 1977-05-25 | 21 | Colts Upset Wadsworth During Tight Dual Meet | the_lodi_advertiser_usa_ohio_lodi_19770525_english_21 | 1977-wadsworth-dual
+  covers Cloverleaf's places, and some of the winning marks. Mike Kelling's 12 foot pole vault broke a tie in the score.
+  boys High Jump: Snell 1 6-0
+  boys 220 Yards: Snell 1 24.0; Crowley 3
+  boys 120 Yard High Hurdles: Snell 1 15.6
+  boys 180 Yard Low Hurdles: Snell 1 21.5; Beshire 2
+  boys 100 Yards: Beshire 1 10.5; Kauf 3
+  boys Long Jump: Beshire 1 20-11; Kauf 2
+  boys Pole Vault: Kelling 1 12-0; JoJohnson 3
+  boys 440 Yards: PClogg 1; Pinkerton 2
+  boys 880 Yards: BnStarkey 1
+  boys 4x440 Yard Relay: (PClogg, BnStarkey, Pinkerton, Crowley) 1
+  boys Two Mile: Kindall 2

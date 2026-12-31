@@ -1,6 +1,6 @@
 """Turns a file of newspaper results (docs/imports/newspapers/*.txt, format at the top of the first one) into a SQL script next to it.
-    python scripts/newspaper-sql.py docs/imports/newspapers/1972-1977.txt
-The script can be run again: it only adds what isn't there yet. Run it with scripts/run-prod-sql.ps1."""
+    python scripts/newspaper-sql.py docs/imports/newspapers/1970-1977.txt
+The script can be run again: it adds what isn't there yet, and lists results on the site that differ from the file without changing them. Run it with scripts/run-prod-sql.ps1."""
 import re
 import sys
 from datetime import date
@@ -63,9 +63,11 @@ def read(path):
                     raise ValueError('listed twice')
                 athletes[key] = (first, last, GENDER[gender], int(year), bool(on_file))
             elif text.startswith('meet '):
-                name, day, kind, place = [p.strip() for p in text[5:].split('|')]
+                name, day, kind, place, *indoor = [p.strip() for p in text[5:].split('|')]
+                if indoor not in ([], ['indoor']):
+                    raise ValueError(indoor)
                 meet = dict(name=name, date=date.fromisoformat(day), opponent=kind[5:] if kind.startswith('dual ') else None,
-                            place=place, scores=[], sources=[], covers=None, results=[])
+                            place=place, indoor=bool(indoor), scores=[], sources=[], covers=None, results=[])
                 meets.append(meet)
             elif text.startswith('score '):
                 m = re.fullmatch(r'score (boys|girls)(?: ([\d.]+)(?:-([\d.]+))?)?(?: place (\d+)(?: of (\d+))?)?', text)
@@ -86,7 +88,8 @@ def read(path):
                     r = re.fullmatch(r'(\w+|-|\([\w, ]+\)) (\d+|\?)(?: (\S+))?', part.strip())
                     who = [] if r[1] == '-' else [w.strip() for w in r[1].strip('()').split(',')]
                     relay = r[1][0] in '-('
-                    if relay and len(who) not in (0, 4) or relay != ('Relay' in m[2]):
+                    people = re.match(r'(\d)-Person', m[2])
+                    if relay and len(who) not in (0, int(people[1]) if people else 4) or relay != ('Relay' in m[2]):
                         raise ValueError(part)
                     for w in who:
                         if athletes[w][2] != GENDER[m[1]] or athletes[w][3] < meet['date'].year:
@@ -117,7 +120,7 @@ def build(path):
     for i, m in enumerate(meets, 1):
         year = m['date'].year
         m_rows.append((i, m['name'], str(m['date']), m['opponent'], {'home': 'Cloverleaf High School', 'unknown': 'Unknown Location'}.get(
-            m['place'], f"{m['opponent']} High School" if m['place'] == 'away' else m['place']), f'{year - 1}-{year}', year))
+            m['place'], f"{m['opponent']} High School" if m['place'] == 'away' else m['place']), f'{year - 1}-{year}', year, 2 if m['indoor'] else 1))
         s_rows += [(i, *s) for s in m['scores']]
         src += [(i, k, *map(str, s[:3]), s[3], m['covers'] if k == 1 else None, *s[4:]) for k, s in enumerate(m['sources'], 1)]
         for gender, event, relay, who, place, seconds, inches in m['results']:
@@ -127,16 +130,17 @@ def build(path):
     text = f"""-- Meets from old newspapers: {len(meets)} meets, {len(res)} results, {len(athletes)} athletes.
 -- Written by scripts/newspaper-sql.py from {path.name}. Change that file, not this one.
 -- Needs docs/migration_yard_events.sql and docs/migration_newspaper_meets.sql first.
--- Adds rows. The only changes to rows already there: a source gets its clipping, and an estimated class year moves to a later season the
--- person is now known to have been on the team. Running it again changes nothing.
+-- Adds rows. The only changes to rows already there: where the results come from is kept as in the file, a result with no mark gets one, an
+-- unknown location gets filled in, and an estimated class year moves to a later season the person is now known to have been on the team.
+-- Running it again changes nothing.
 SET NOCOUNT ON; SET XACT_ABORT ON;
 
 CREATE TABLE #A (K NVARCHAR(40) COLLATE Latin1_General_CS_AS PRIMARY KEY, FirstName NVARCHAR(100), LastName NVARCHAR(100), Gender SMALLINT, Yr INT, OnFile BIT, Id INT);
 INSERT #A (K, FirstName, LastName, Gender, Yr, OnFile) VALUES
 {values([(k, a[0], a[1], a[2], a[3], int(a[4])) for k, a in athletes.items()])}
 
-CREATE TABLE #M (N INT PRIMARY KEY, Name NVARCHAR(200), Dt DATE, Opponent NVARCHAR(200), Place NVARCHAR(200), Season NVARCHAR(100), Yr INT, Id INT, ParticipantId INT);
-INSERT #M (N, Name, Dt, Opponent, Place, Season, Yr) VALUES
+CREATE TABLE #M (N INT PRIMARY KEY, Name NVARCHAR(200), Dt DATE, Opponent NVARCHAR(200), Place NVARCHAR(200), Season NVARCHAR(100), Yr INT, Environment SMALLINT, Id INT, ParticipantId INT);
+INSERT #M (N, Name, Dt, Opponent, Place, Season, Yr, Environment) VALUES
 {values(m_rows)}
 
 CREATE TABLE #S (N INT, Gender SMALLINT, Ours DECIMAL(8,2), Theirs DECIMAL(8,2), Place INT, FieldSize INT);
@@ -159,7 +163,7 @@ INSERT #L VALUES
 -- What this will add.
 UPDATE m SET Id = x.Id FROM #M m JOIN Meets x ON x.Name = m.Name AND CAST(x.Date AS date) = m.Dt;
 UPDATE a SET Id = x.Id FROM #A a JOIN Athletes x ON x.FirstName = a.FirstName AND x.LastName = a.LastName AND x.Gender = a.Gender AND x.GraduationYear BETWEEN 1950 AND 1985;
-UPDATE r SET EventId = e.Id FROM #R r JOIN Events e ON e.Name = r.Event AND e.Gender = r.Gender AND e.Environment = 1;
+UPDATE r SET EventId = e.Id FROM #R r JOIN Events e ON e.Name = r.Event AND e.Gender = r.Gender JOIN #M m ON m.N = r.N AND m.Environment = e.Environment;
 IF EXISTS (SELECT 1 FROM #A WHERE OnFile = 1 AND Id IS NULL) THROW 50001, 'Someone marked "on file" is not on file', 1;
 IF EXISTS (SELECT 1 FROM #R WHERE EventId IS NULL) BEGIN SELECT DISTINCT Event, Gender FROM #R WHERE EventId IS NULL; THROW 50002, 'An event is not on file', 1; END;
 SELECT m.Dt AS Day, m.Name, m.Opponent, CASE WHEN m.Id IS NULL THEN 'new' ELSE 'on file' END AS Meet, (SELECT COUNT(*) FROM #R r WHERE r.N = m.N) AS Results FROM #M m ORDER BY m.Dt;
@@ -182,7 +186,7 @@ UPDATE x SET GraduationYear = a.Yr FROM #A a JOIN Athletes x ON x.Id = a.Id WHER
 
 INSERT Meets (Name, Date, LocationId, Environment, HandTimed, SeasonId, EntryStatus, MeetType, ScoringTemplateId, MeetLevel)
 SELECT m.Name, m.Dt, COALESCE((SELECT MIN(Id) FROM Locations WHERE Name = m.Place), (SELECT MIN(Id) FROM Locations WHERE Name = 'Unknown Location')),
-    1, 1, s.Id, 3, CASE WHEN m.Opponent IS NULL THEN 3 ELSE 1 END, CASE WHEN m.Opponent IS NULL THEN NULL ELSE t.Id END, 1
+    m.Environment, 1, s.Id, 3, CASE WHEN m.Opponent IS NULL THEN 3 ELSE 1 END, CASE WHEN m.Opponent IS NULL THEN NULL ELSE t.Id END, 1
 FROM #M m JOIN Seasons s ON s.Name = m.Season LEFT JOIN ScoringTemplates t ON t.Name = 'Dual Meet (5-3-1)'
 WHERE m.Id IS NULL ORDER BY m.Dt, m.N;
 UPDATE m SET Id = x.Id FROM #M m JOIN Meets x ON x.Name = m.Name AND CAST(x.Date AS date) = m.Dt;
@@ -196,12 +200,16 @@ INSERT MeetTeamResults (MeetId, Gender, OpponentMeetParticipantId, OurScore, Opp
 SELECT m.Id, s.Gender, m.ParticipantId, s.Ours, s.Theirs, s.Place, s.FieldSize FROM #S s JOIN #M m ON m.N = s.N
 WHERE NOT EXISTS (SELECT 1 FROM MeetTeamResults t WHERE t.MeetId = m.Id AND t.Gender = s.Gender AND t.Deleted = 0);
 
-INSERT MeetSources (MeetId, SortOrder, Publication, PublishedOn, Page, Headline, Covers, Url, HeldBy, ImagePath, ImageWidth, ImageHeight)
-SELECT m.Id, c.SortOrder, c.Publication, c.PublishedOn, c.Page, c.Headline, c.Covers, c.Url, {q(HELD_BY)}, c.ImagePath, c.ImageWidth, c.ImageHeight FROM #C c JOIN #M m ON m.N = c.N
-WHERE NOT EXISTS (SELECT 1 FROM MeetSources x WHERE x.MeetId = m.Id AND x.Publication = c.Publication AND x.PublishedOn = c.PublishedOn AND ISNULL(x.Headline, '') = ISNULL(c.Headline, ''));
-UPDATE x SET ImagePath = c.ImagePath, ImageWidth = c.ImageWidth, ImageHeight = c.ImageHeight
-FROM #C c JOIN #M m ON m.N = c.N JOIN MeetSources x ON x.MeetId = m.Id AND x.Publication = c.Publication AND x.PublishedOn = c.PublishedOn AND ISNULL(x.Headline, '') = ISNULL(c.Headline, '')
-WHERE c.ImagePath IS NOT NULL AND (x.ImagePath IS NULL OR x.ImagePath <> c.ImagePath OR x.ImageWidth <> c.ImageWidth OR x.ImageHeight <> c.ImageHeight);
+UPDATE x SET LocationId = l.Id FROM Meets x JOIN #M m ON m.Id = x.Id JOIN Locations u ON u.Id = x.LocationId AND u.Name = 'Unknown Location'
+CROSS APPLY (SELECT MIN(Id) AS Id FROM Locations WHERE Name = m.Place) l WHERE l.Id IS NOT NULL AND l.Id <> x.LocationId;
+
+MERGE MeetSources AS x
+USING (SELECT m.Id AS MeetId, c.* FROM #C c JOIN #M m ON m.N = c.N) AS c ON x.MeetId = c.MeetId AND x.SortOrder = c.SortOrder
+WHEN MATCHED AND EXISTS (SELECT x.Publication, x.PublishedOn, x.Page, x.Headline, x.Covers, x.Url, x.ImagePath, x.ImageWidth, x.ImageHeight
+    EXCEPT SELECT c.Publication, c.PublishedOn, c.Page, c.Headline, c.Covers, c.Url, c.ImagePath, c.ImageWidth, c.ImageHeight) THEN UPDATE SET Publication = c.Publication,
+    PublishedOn = c.PublishedOn, Page = c.Page, Headline = c.Headline, Covers = c.Covers, Url = c.Url, ImagePath = c.ImagePath, ImageWidth = c.ImageWidth, ImageHeight = c.ImageHeight
+WHEN NOT MATCHED THEN INSERT (MeetId, SortOrder, Publication, PublishedOn, Page, Headline, Covers, Url, HeldBy, ImagePath, ImageWidth, ImageHeight)
+    VALUES (c.MeetId, c.SortOrder, c.Publication, c.PublishedOn, c.Page, c.Headline, c.Covers, c.Url, {q(HELD_BY)}, c.ImagePath, c.ImageWidth, c.ImageHeight);
 
 -- A meet has one result per person and event, and one relay per event. A result that is there already is left as it is.
 MERGE Performances AS p
@@ -211,6 +219,9 @@ WHEN NOT MATCHED THEN INSERT (AthleteId, MeetId, EventId, TimeSeconds, DistanceI
     VALUES (x.AthleteId, x.MeetId, x.EventId, x.Seconds, x.Inches, CASE WHEN x.Seconds IS NULL AND x.Inches IS NULL THEN 5 ELSE 0 END);
 UPDATE r SET PerformanceId = p.Id FROM #R r JOIN #M m ON m.N = r.N LEFT JOIN #A a ON a.K = r.K
 JOIN Performances p ON p.MeetId = m.Id AND p.EventId = r.EventId AND ISNULL(p.AthleteId, 0) = ISNULL(a.Id, 0);
+
+UPDATE p SET TimeSeconds = r.Seconds, DistanceInches = r.Inches, ResultStatus = 0 FROM Performances p JOIN #R r ON r.PerformanceId = p.Id
+WHERE p.ResultStatus = 5 AND (r.Seconds IS NOT NULL OR r.Inches IS NOT NULL);
 
 INSERT PerformanceAthletes (PerformanceId, AthleteId)
 SELECT r.PerformanceId, a.Id FROM #L l JOIN #R r ON r.R = l.R JOIN #A a ON a.K = l.K
@@ -225,6 +236,14 @@ WHERE r.Place IS NOT NULL AND NOT EXISTS (SELECT 1 FROM MeetPlacings x WHERE x.P
 
 EXEC sp_RebuildLeaderboards;
 COMMIT;
+
+-- Should be empty: results where the site and the file disagree. Correct them in a script of their own.
+SELECT m.Name, r.Event, r.K, p.TimeSeconds, r.Seconds, p.DistanceInches, r.Inches, g.Place AS PlaceOnSite, r.Place
+FROM #R r JOIN #M m ON m.N = r.N JOIN Performances p ON p.Id = r.PerformanceId OUTER APPLY (SELECT MIN(Place) AS Place FROM MeetPlacings x WHERE x.PerformanceId = p.Id) g
+WHERE ABS(ISNULL(p.TimeSeconds, 0) - ISNULL(r.Seconds, 0)) > 0.001 OR ABS(ISNULL(p.DistanceInches, 0) - ISNULL(r.Inches, 0)) > 0.001 OR ISNULL(g.Place, 0) <> ISNULL(r.Place, 0);
+-- Should be empty: people or relay teams the site has at these meets and the file doesn't.
+SELECT m.Name, e.Name AS Event, a.FirstName, a.LastName FROM #M m JOIN MeetSources c ON c.MeetId = m.Id AND c.SortOrder = 1 JOIN Performances p ON p.MeetId = m.Id
+JOIN Events e ON e.Id = p.EventId LEFT JOIN Athletes a ON a.Id = p.AthleteId WHERE NOT EXISTS (SELECT 1 FROM #R r WHERE r.PerformanceId = p.Id);
 
 SELECT m.Dt AS Day, m.Name, (SELECT COUNT(*) FROM Performances p WHERE p.MeetId = m.Id) AS Results, (SELECT COUNT(*) FROM MeetPlacings p WHERE p.MeetId = m.Id) AS Places,
     (SELECT COUNT(*) FROM MeetTeamResults t WHERE t.MeetId = m.Id) AS Scores, (SELECT COUNT(*) FROM MeetSources c WHERE c.MeetId = m.Id) AS Sources,

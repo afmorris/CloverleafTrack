@@ -1,12 +1,10 @@
-# Results from old newspapers: 1961 to 1965, and two duals from 1975. The format and the rules for names are at the top of 1972-1977.txt.
+# Results from old newspapers, 1961 to 1965. The format and the rules for names are at the top of 1970-1977.txt.
 #
-# Left out, because only a last name is printed that season and the next: Amheiser, Bassett, Bates (Chuck and Don were both at school), Billups,
-# Boyd, Brown (1961), Chapman, Cooper, Fox, Francis, Friend (1975), Graham, Honroth, Hoops (1962), Jarrett, Kling, Kobelt, Long, McGhee (1962),
-# Redman, Schunn, Wood. "Homey" is read as Bob Hamey and "Jim" Benson as John, as in the other papers. "Nel" Martin is Neil, "Karl" Friend is
-# Carl. Rhoads in 1975 is taken to be the John Rhodes of 1974. The sprint medley at the 1964 Buckeye Relays (4th) has no event in yards here.
-#
-# Still to add once their pages have been read: the county meets of 1961 to 1964, the Medina Relays of 1962 and 1964, and the triangulars at
-# Medina on April 29, 1964 and with Waynedale and Northwestern on April 23, 1965.
+# Left out, because only a last name is printed that season and the next: Bassett, Bates (Chuck and Don were both at school until 1964), Beeman,
+# Boyd, Brown (1961), Cooper, Fox, Francis, Garman or Graham, Honroth, Hoops (1962), Jarrett, Kling, Kobelt, Long, McClintick, McGhee (1962),
+# Miller (1963), Noble (1961), Rebman or Redman, Sakne, Schunn, Wood. "Homey" is read as Bob Hamey and "Jim" Benson as John, as in the other
+# papers. "Nel" Martin is Neil, "Karl" Friend is Carl. Three Browns ran in 1965: Terry the 880, Tim the low hurdles, Pat the 220 and high jump.
+# In 1964 only Tim is named, so the 880s and 100s of that year's "Brown" are left out, except where the same article names Tim.
 
 athlete Heffelfinger = Bill Heffelfinger, boys, 1962, on file
 athlete Longsdorf = Tom Longsdorf, boys, 1962
@@ -23,6 +21,10 @@ athlete Dye = Jake Dye, boys, 1964
 athlete CFriend = Carl Friend, boys, 1963
 athlete Fisher = Don Fisher, boys, 1963
 athlete Milkey = Fred Milkey, boys, 1963
+athlete Shook = Bill Shook, boys, 1961
+athlete Forney = Larry Forney, boys, 1961
+athlete McPartland = Gary McPartland, boys, 1964
+athlete McGhee = Rick McGhee, boys, 1964
 athlete Hyde = Sandy Hyde, boys, 1964
 athlete Hoops = Dave Hoops, boys, 1964
 athlete Washburn = Jim Washburn, boys, 1964
@@ -30,65 +32,79 @@ athlete Kasel = Jim Kasel, boys, 1964
 athlete Hamey = Bob Hamey, boys, 1965
 athlete TBrown = Tim Brown, boys, 1965
 athlete PBrown = Pat Brown, boys, 1965
+athlete TeBrown = Terry Brown, boys, 1965
+athlete DBates = Don Bates, boys, 1965
+athlete Biefelt = Bruce Biefelt, boys, 1965
 athlete JBenson = John Benson, boys, 1965
 athlete Funk = Tom Funk, boys, 1965
 athlete Miller = Jim Miller, boys, 1965
 athlete Schoenberger = Phil Schoenberger, boys, 1965
 athlete Lance = Bud Lance, boys, 1965
 
-athlete Norton = Warren Norton, boys, 1975
-athlete Buda = John Buda, boys, 1975
-athlete Alexander = John Alexander, boys, 1975
-athlete Brown = Josh Brown, boys, 1975
-athlete Rhodes = John Rhodes, boys, 1975
-athlete Curran = Ted Curran, boys, 1975
-athlete Prochaska = Dave Prochaska, boys, 1975
-athlete Glenn = Bob Glenn, boys, 1976
-athlete Jones = Jerry Jones, boys, 1976
-athlete Grimm = Chuck Grimm, boys, 1976
-athlete Bittner = Terry Bittner, boys, 1976, on file
-athlete Kindall = Mike Kindall, boys, 1977
-athlete Snell = Scott Snell, boys, 1977
-
-# The 1961 meets were read from the archive's own text of the page, not from the scan, so they have no clipping yet.
 # Wooster: in Monday's paper with no day given. Cloverleaf ran against Buckeye that Thursday, so Tuesday is a guess.
 meet 1961 Wooster Dual | 1961-04-18 | dual Wooster | away
   score boys 21-97
-  source Medina County Gazette | 1961-04-24 | 6 | Heffelfinger's Record Runs Go For Naught | medina_county_gazette_usa_ohio_medina_19610424_english_6
-  covers The events where Cloverleaf's points came from. The paper doesn't give the day, so the date is an estimate. Larry DeVoe also placed in the 100, but we can't read where.
-  boys 100 Yards: Heffelfinger 1 10.2
+  source Medina County Gazette | 1961-04-24 | 6 | Heffelfinger's Record Runs Go For Naught | medina_county_gazette_usa_ohio_medina_19610424_english_6 | 1961-wooster-dual
+  covers The events where Cloverleaf's points came from. The paper doesn't give the day, so the date is an estimate.
+  boys 100 Yards: Heffelfinger 1 10.2; DeVoe 2
   boys 220 Yards: Heffelfinger 1 23.0; DeVoe 3
   boys 4x220 Yard Relay: (Packard, Longsdorf, DeVoe, Heffelfinger) 1 1:40.4
   boys Shot Put: Anderson 3
   boys Discus: Anderson 3
 
-meet 1961 Buckeye Dual | 1961-04-20 | dual Buckeye | Medina High School
-  score boys 57-62
-  source Medina County Gazette | 1961-04-24 | 6 | Buckeye Trackmen Nip Colts, Hornets | medina_county_gazette_usa_ohio_medina_19610424_english_6
-  covers A practice meet before the county meet, with Highland there too. The paper names Cloverleaf's two double winners but gives no times or distances.
-  boys 100 Yards: Heffelfinger 1
+meet 1961 Buckeye-Highland Triangular | 1961-04-20 | multi | Medina High School
+  score boys 57.67 place 2 of 3
+  source Medina County Gazette | 1961-04-24 | 6 | Buckeye Trackmen Nip Colts, Hornets | medina_county_gazette_usa_ohio_medina_19610424_english_6 | 1961-buckeye-highland
+  covers The first four in each event, and only the winner's mark. Buckeye scored 62⅓, Cloverleaf 57⅔ and Highland 16⅓ in this warm-up for the county meet. The 100 is printed as "10 8.5", read here as 10.85. Paul Mann tied for first in the low hurdles. Time ran out before the pole vault, so its places were conceded. Kling, Brown and Noble are left out because only their last names are printed.
+  boys 120 Yard High Hurdles: Mann 3; Martin 4
+  boys 100 Yards: Heffelfinger 1 10.85; DeVoe 2
+  boys Mile: Shook 3
+  boys 4x220 Yard Relay: (Longsdorf, Packard, DeVoe, Heffelfinger) 1 1:39.1
+  boys 4x440 Yard Relay: - 2
+  boys 180 Yard Low Hurdles: Mann 1 25.15
+  boys 440 Yards: Popovic 3
+  boys 880 Yards: Forney 2
   boys 220 Yards: Heffelfinger 1
-  boys Shot Put: Anderson 1
-  boys Discus: Anderson 1
+  boys Shot Put: Anderson 1 41-2.5
+  boys Discus: Anderson 1 109-6
+  boys Pole Vault: Popovic 3
 
 meet 1961 Wadsworth Triangular | 1961-05-04 | multi | unknown
   score boys 35 place 2 of 3
-  source Medina County Gazette | 1961-05-08 | 6 | Bears Belt Bucks And Colts | medina_county_gazette_usa_ohio_medina_19610508_english_6
-  covers The team scores (Wadsworth 79, Cloverleaf 35, Buckeye 33) and that Bill Heffelfinger won both sprints, with no times. The meet was at Wadsworth.
-  boys 100 Yards: Heffelfinger 1
-  boys 220 Yards: Heffelfinger 1
+  source Medina County Gazette | 1961-05-08 | 6 | Bears Belt Bucks And Colts | medina_county_gazette_usa_ohio_medina_19610508_english_6 | 1961-wadsworth
+  covers The first three in each event, and only the winner's mark, at Wadsworth. Wadsworth scored 79, Cloverleaf 35 and Buckeye 33. Kling, third in the mile, and Noble, third in the pole vault, are left out because only their last names are printed.
+  boys 120 Yard High Hurdles: Mann 3
+  boys 100 Yards: Heffelfinger 1 10.8; DeVoe 2
+  boys 4x220 Yard Relay: (Longsdorf, Popovic, DeVoe, Heffelfinger) 1 1:40.0
+  boys 220 Yards: Heffelfinger 1 24.0; DeVoe 2
+  boys Shot Put: Anderson 2
 
 meet 1961 Medina Dual | 1961-05-05 | dual Medina | away
   score boys 71-46
-  source Medina County Gazette | 1961-05-08 | 6 | Colts Ramble By Bees | medina_county_gazette_usa_ohio_medina_19610508_english_6
+  source Medina County Gazette | 1961-05-08 | 6 | Colts Ramble By Bees | medina_county_gazette_usa_ohio_medina_19610508_english_6 | 1961-medina-dual
   covers The first three in each event, and only the winner's mark. Brown (first in the shot put), Kling, Fox, Honroth, Long and Beeman are left out because only their last names are printed. Neil Martin tied for third in the low hurdles and Bob Packard tied for first in the high jump.
   boys 120 Yard High Hurdles: Mann 1 19.2; Martin 2
-  boys 100 Yards: Heffelfinger 1 10.0; DeVoe 2
+  boys 100 Yards: Heffelfinger 1 10.6; DeVoe 2
   boys 4x220 Yard Relay: - 1 1:40.1
   boys 440 Yards: Longsdorf 1 57.3; Packard 2
   boys 180 Yard Low Hurdles: Mann 1 24.4; Martin 3
   boys 220 Yards: Heffelfinger 1 24.0; DeVoe 2
   boys High Jump: Packard 1 4-10
+
+meet 1961 Medina County Meet | 1961-05-12 | multi | Medina High School
+  score boys 52.5 place 2 of 5
+  source Medina County Gazette | 1961-05-15 | 6 | Nine Marks Set As Bucks Overpower County Rivals | medina_county_gazette_usa_ohio_medina_19610515_english_6 | 1961-county-meet
+  covers The first five in each event, and only the winner's mark. Buckeye won with 92.5 points; Highland had 34.5, Brunswick 26 and Black River 4. The paper calls the shot put and 880 yard relay county meet records. Paul Mann tied for second and Bob Packard for fifth. Kling, Long and Noble are left out because only their last names are printed.
+  boys 120 Yard High Hurdles: Mann 2; Martin 5
+  boys 100 Yards: Heffelfinger 1 10.4; DeVoe 2
+  boys Shot Put: Anderson 1 43-7
+  boys 4x220 Yard Relay: (DeVoe, Popovic, Longsdorf, Heffelfinger) 1 1:35.7
+  boys 440 Yards: Longsdorf 3; Packard 4
+  boys 180 Yard Low Hurdles: Mann 3
+  boys 880 Yards: Forney 5
+  boys 220 Yards: Heffelfinger 1 23.5; DeVoe 2
+  boys 4x440 Yard Relay: - 2
+  boys High Jump: Packard 5
 
 meet 1962 Wooster Dual | 1962-04-12 | dual Wooster | away
   score boys 20-98
@@ -104,7 +120,8 @@ meet 1962 Wooster Dual | 1962-04-12 | dual Wooster | away
 meet 1962 Waynedale Dual | 1962-04-17 | dual Waynedale | unknown
   score boys 63-55
   source Medina County Gazette | 1962-04-23 | 4 | Colts Nip Waynedale | medina_county_gazette_usa_ohio_medina_19620423_english_4 | 1962-waynedale-dual
-  covers Everyone who scored for Cloverleaf, with the winners' marks. Hoops, who won the low hurdles in 24.6, and Bassett, second in the shot put, are left out because only their last names are printed. So are the relay runners, because we can't name all four.
+  source The Lodi Advertiser | 1962-04-27 | 1 | Colts defeated by Buckeye, 86-32 | the_lodi_advertiser_usa_ohio_lodi_19620427_english_1 | 1962-lodi
+  covers Everyone who scored for Cloverleaf, with the winners' marks. Hoops, who won the low hurdles in 24.6, and Bassett, second in the shot put, are left out because only their last names are printed. The Lodi paper gives the 880 yard relay as Hoops, Popovic, Wood and Longsdorf.
   boys 100 Yards: Heffelfinger 1 10.4; Kurjian 3
   boys 220 Yards: Heffelfinger 1 23.7
   boys 440 Yards: Heffelfinger 1 56.9; Kurjian 2
@@ -121,6 +138,7 @@ meet 1962 Waynedale Dual | 1962-04-17 | dual Waynedale | unknown
 meet 1962 Buckeye Dual | 1962-04-19 | dual Buckeye | away
   score boys 32-86
   source Medina County Gazette | 1962-04-23 | 4 | Bucks and Colts Set 14 Records | medina_county_gazette_usa_ohio_medina_19620423_english_4 | 1962-buckeye-dual
+  source The Lodi Advertiser | 1962-04-27 | 1 | Colts defeated by Buckeye, 86-32 | the_lodi_advertiser_usa_ohio_lodi_19620427_english_1 | 1962-lodi
   covers The first three in each event, and only the winner's mark, at the first meet on Buckeye's new track. The article says 11 seconds for the 100, the results 11.2. Boyd and Wood are left out because only their last names are printed, and Noble in the pole vault because the team had two. Roger Boggs tied for third.
   boys 100 Yards: Heffelfinger 1 11.2
   boys 120 Yard High Hurdles: Mann 3
@@ -152,6 +170,42 @@ meet 1962 Medina-Highland Triangular | 1962-05-01 | multi | Medina High School
   boys High Jump: Boggs 3; Anderson 4
   boys Pole Vault: MNoble 4
 
+meet 1962 Medina County Meet | 1962-05-10 | multi | Buckeye High School
+  score boys 66.5 place 2 of 5
+  source Medina County Gazette | 1962-05-14 | 6 | Nine Records Smashed As Buckeye Cindermen Snare Title Third Time | medina_county_gazette_usa_ohio_medina_19620514_english_6 | 1962-county-meet
+  covers The first five in each event, and only the winner's mark. Buckeye won with 93 points; Highland had 25, Brunswick 24.5 and Black River 7. Bill Heffelfinger's 21.8 in the 220 was in Wednesday's qualifying, a county meet record; he won the final in 22.3. Mike Noble tied for second in the pole vault. Hoops, fifth in the high hurdles, is left out because only his last name is printed.
+  boys 100 Yards: Heffelfinger 1 10.1; Kurjian 4
+  boys 220 Yards: Heffelfinger 1 21.8; Kurjian 3
+  boys 440 Yards: Heffelfinger 1 51.6; Longsdorf 4
+  boys 880 Yards: MNoble 3
+  boys Mile: Dye 4
+  boys 180 Yard Low Hurdles: Mann 5
+  boys 120 Yard High Hurdles: Mann 2
+  boys 4x440 Yard Relay: - 2
+  boys 4x220 Yard Relay: - 2
+  boys Discus: Boggs 4
+  boys Long Jump: Longsdorf 5
+  boys Shot Put: Boggs 1 42-8.5; Anderson 2
+  boys Pole Vault: MNoble 2
+  boys High Jump: Anderson 2; Boggs 4
+
+meet 1962 Medina Relays | 1962-05-12 | multi | Medina High School
+  score boys 59 place 2 of 5
+  source Medina County Gazette | 1962-05-14 | 6 | McCourt's Wins Pace Murphymen In Medina Relays | medina_county_gazette_usa_ohio_medina_19620514_english_6 | 1962-medina-relays
+  covers The first five in each event, and only the winner's mark. Buckeye scored 65, Medina 53.5, Brunswick 36 and Highland 17.5. Bill Heffelfinger fell at the end of the 100 and was treated in hospital, then came back for a relay. His time is printed as "10:3.5", read here as 10.35. The 440 yard relay was third. H. Noble, second in the pole vault, is left out because no first name is printed.
+  boys 120 Yard High Hurdles: Mann 2
+  boys 100 Yards: Heffelfinger 1 10.35; Kurjian 3
+  boys Mile: Dye 5
+  boys 4x220 Yard Relay: - 2
+  boys 4x110 Yard Relay: - 3
+  boys 4x440 Yard Relay: - 1 3:39.5
+  boys 180 Yard Low Hurdles: Mann 2
+  boys 880 Yards: MNoble 3; CFriend 5
+  boys 220 Yards: Kurjian 1 24.55; MNoble 5
+  boys Shot Put: Boggs 1 42-8.5; Anderson 5
+  boys Discus: Boggs 3
+  boys High Jump: Anderson 2
+
 meet 1963 Elyria-Medina Triangular | 1963-04-25 | multi | unknown
   score boys 19 place 3 of 3
   source Medina County Gazette | 1963-04-29 | 4 | Elyrians Whip Bees And Colts | medina_county_gazette_usa_ohio_medina_19630429_english_4 | 1963-elyria-medina
@@ -159,6 +213,19 @@ meet 1963 Elyria-Medina Triangular | 1963-04-25 | multi | unknown
   boys Discus: Fisher 1 125-7
   boys Mile: Dye 2
   boys 880 Yards: CFriend 2
+
+meet 1963 Medina County Meet | 1963-05-02 | multi | Buckeye High School
+  score boys 29.5 place 3 of 5
+  source Medina County Gazette | 1963-05-06 | 6 | Witenhafer Wins Four Events As Six Records Fall | medina_county_gazette_usa_ohio_medina_19630506_english_6 | 1963-county-meet
+  covers The first five in each event, and only the winner's mark. Buckeye won with 95.5 points; Brunswick had 37.5, Black River 24.5 and Highland 23. Don Fisher's shot put was a county meet record. Rick McGhee tied for fifth in the 440. Francis, fifth in the 220, and Miller, fourth and fifth in the hurdles, are left out because only their last names are printed.
+  boys 440 Yards: McGhee 5
+  boys 880 Yards: CFriend 2
+  boys Mile: Dye 4
+  boys 4x440 Yard Relay: - 3
+  boys 4x220 Yard Relay: - 3
+  boys Shot Put: Fisher 1 46-1.5
+  boys Discus: Fisher 3; Hyde 4
+  boys Long Jump: Milkey 2; McGhee 4
 
 meet 1963 Medina Dual | 1963-05-06 | dual Medina | away
   score boys 24-93
@@ -196,29 +263,104 @@ meet 1964 Elyria Quadrangular | 1964-04-23 | multi | unknown
   boys 220 Yards: Hoops 3
   boys Shot Put: JBenson 3
 
-# One "Brown" is credited with four events. Six days later the paper has P. Brown in the 220 and high jump and T. Brown in the 880 and lows.
+meet 1964 Medina-Highland Triangular | 1964-04-29 | multi | Medina High School
+  score boys 35 place 2 of 3
+  source Medina County Gazette | 1964-04-30 | 6 | Visitors Whipped By Bee Trackmen | medina_county_gazette_usa_ohio_medina_19640430_english_6 | 1964-medina-highland
+  covers The first four in each event, and only the winner's mark, on a rain-soaked track. Medina scored 93 and Highland 16. Kobelt, second in the 880, Garman and Sakne are left out because only their last names are printed. So is Brown, fourth in the 100 and the 880, because more than one Brown was at the school.
+  boys 100 Yards: Hoops 3
+  boys 440 Yards: McGhee 3
+  boys Mile: Dye 1 4:53.7
+  boys 4x440 Yard Relay: - 2
+  boys 4x220 Yard Relay: - 2
+  boys 120 Yard High Hurdles: JBenson 4
+  boys 180 Yard Low Hurdles: Hoops 2; TBrown 3
+  boys Shot Put: JBenson 2; Kasel 4
+  boys Discus: McPartland 4
+  boys Long Jump: McGhee 4
+
+meet 1964 Medina Relays | 1964-05-09 | multi | Medina High School
+  score boys 32 place 4 of 6
+  source Medina County Gazette | 1964-05-11 | 6 | Bradway and Norris Pace Medina In Relays | medina_county_gazette_usa_ohio_medina_19640511_english_6 | 1964-medina-relays
+  covers Cloverleaf's places, with the winners' marks. Medina won with 82 points; Wadsworth had 66, Buckeye 34, Brunswick 21 and Highland 3. The 440 yard relay was third. Kobelt and Graham are left out because only their last names are printed.
+  boys 220 Yards: Hoops 4
+  boys 440 Yards: McGhee 3
+  boys Mile: Dye 1 4:49.5
+  boys 180 Yard Low Hurdles: Hoops 4
+  boys 4x220 Yard Relay: - 3
+  boys 4x110 Yard Relay: - 3
+  boys 4x440 Yard Relay: - 3
+  boys Discus: Hyde 1 127-10
+
+meet 1964 Medina County Meet | 1964-05-20 | multi | Buckeye High School
+  score boys 38.5 place 3 of 5
+  source Medina County Gazette | 1964-05-25 | 6 | Buck Trackmen Take Fifth Title | medina_county_gazette_usa_ohio_medina_19640525_english_6 | 1964-county-meet
+  covers The first five in each event, and only the winner's mark. Buckeye scored 71.25, Black River 52, Brunswick 37 and Highland 11. McGhee, Hyde, Bates and Dye won the mile relay, but the paper doesn't say which Bates. Sandy Hyde tied for second in the 440 and Bob Hamey for fifth in the pole vault. Graham, Kobelt and Brown are left out because only their last names are printed.
+  boys Shot Put: JBenson 3
+  boys Discus: Hyde 2
+  boys Pole Vault: Hamey 5
+  boys Mile: Dye 1 4:48.8
+  boys 440 Yards: McGhee 1 54.6; Hyde 2
+  boys 220 Yards: Hoops 5
+  boys 4x220 Yard Relay: - 2
+  boys 4x440 Yard Relay: - 1 3:44.2
+
+meet 1965 Wooster Dual | 1965-04-02 | dual Wooster | away
+  score boys 38-80
+  source Medina County Gazette | 1965-04-05 | 8 | General Tracksters Spill Cloverleaf 80-38 in Dual | medina_county_gazette_leader_post_usa_ohio_medina_19650405_english_8 | 1965-wooster-dual
+  covers The first three in each event but the mile, and only the winner's mark. Phil Schoenberger, Tim Brown and Pat Brown swept the 100. The article mentions a third Brown, Terry, in the 880.
+  boys 100 Yards: Schoenberger 1 10.8; TBrown 2; PBrown 3
+  boys 120 Yard High Hurdles: Miller 2
+  boys 440 Yards: Schoenberger 2
+  boys 180 Yard Low Hurdles: Miller 2; TBrown 3
+  boys 880 Yards: TeBrown 2
+  boys 220 Yards: Lance 2; Schoenberger 3
+  boys Shot Put: JBenson 2
+  boys Discus: Funk 3
+  boys Pole Vault: Hamey 2
+  boys High Jump: PBrown 1 5-6
+
+# One "Brown" is credited with four events. Other papers that spring have Pat in the 220 and high jump, Tim in the lows and Terry in the 880.
 meet 1965 Medina-Buckeye Triangular | 1965-04-21 | multi | Medina High School
   score boys 49 place 2 of 3
   source Medina County Gazette | 1965-04-22 | 12 | Bees Trackmen Win | medina_county_gazette_leader_post_usa_ohio_medina_19650422_english_12 | 1965-medina-buckeye
-  covers The first three in each event, and only the winner's mark. The paper gives one Brown four events; we split them between Pat (220, high jump) and Tim (880, low hurdles), who ran those events six days later. Redman, second in the mile, is left out because only a last name is printed.
+  covers The first three in each event, and only the winner's mark. The paper gives one Brown four events; we split them between Pat (220, high jump), Tim (low hurdles) and Terry (880), who did those events at other meets that spring. Redman, second in the mile, is left out because only a last name is printed.
   boys 120 Yard High Hurdles: Miller 1 16.7
   boys 100 Yards: Schoenberger 1 10.6; Lance 3
   boys 4x220 Yard Relay: - 1 1:37.5
   boys 180 Yard Low Hurdles: TBrown 2; Miller 3
-  boys 880 Yards: TBrown 2; Miller 3
+  boys 880 Yards: TeBrown 2; Miller 3
   boys 220 Yards: PBrown 1 23.7
   boys Shot Put: JBenson 2
   boys Long Jump: Miller 2
   boys High Jump: PBrown 2
   boys Pole Vault: Hamey 1 10-0
 
+meet 1965 Waynedale-Northwestern Triangular | 1965-04-23 | multi | unknown
+  score boys 64.5 place 1 of 3
+  source Medina County Gazette | 1965-04-24 | 8 | Cloverleaf Trackmen Trim Bears, Huskies | medina_county_gazette_leader_post_usa_ohio_medina_19650424_english_8 | 1965-waynedale-northwestern
+  covers The first four in each event, and only the winner's mark. Waynedale scored 45.5 and Northwestern 38. Cooper, tied for third in the high hurdles, and Rebman, third in the mile, are left out because only their last names are printed.
+  boys 120 Yard High Hurdles: Miller 1 16.9
+  boys 100 Yards: Schoenberger 2; Lance 3
+  boys 4x220 Yard Relay: (TBrown, Miller, Lance, PBrown) 1 1:41.0
+  boys 180 Yard Low Hurdles: TBrown 1 22.8; Miller 2
+  boys 440 Yards: Schoenberger 2; DBates 4
+  boys 220 Yards: PBrown 1 23.5; Schoenberger 3
+  boys 880 Yards: TeBrown 1 2:16.2
+  boys 4x440 Yard Relay: (DBates, Schoenberger, Biefelt, TBrown) 1
+  boys Shot Put: JBenson 1 43-6
+  boys Discus: Funk 3
+  boys Pole Vault: Hamey 2
+  boys High Jump: PBrown 1 5-5
+  boys Long Jump: Miller 3
+
 meet 1965 Buckeye Dual | 1965-04-27 | dual Buckeye | away
   score boys 63-55
   source Medina County Gazette | 1965-04-28 | 11 | Buckeye's Trackmen Bow To Cloverleaf | medina_county_gazette_leader_post_usa_ohio_medina_19650428_english_11 | 1965-buckeye-dual
-  covers The first three in each event, and only the winner's mark. Bates, Redman, Cooper and Schunn are left out because only their last names are printed, and Brown, second in the 100, because the team had two. Cloverleaf won the mile relay when Buckeye was disqualified.
+  covers The first three in each event, and only the winner's mark. Redman, Cooper and Schunn are left out because only their last names are printed, and Brown, second in the 100, because the team had three. Cloverleaf won the mile relay when Buckeye was disqualified.
   boys 100 Yards: Lance 1 11.1
   boys 220 Yards: PBrown 1 23.3; Lance 2
-  boys 880 Yards: TBrown 1 2:15.0
+  boys 440 Yards: DBates 3
+  boys 880 Yards: TeBrown 1 2:15.0
   boys 4x440 Yard Relay: - 1
   boys 4x220 Yard Relay: (TBrown, Miller, Lance, PBrown) 1 1:40.0
   boys 180 Yard Low Hurdles: TBrown 1 22.8; Miller 2
@@ -228,32 +370,24 @@ meet 1965 Buckeye Dual | 1965-04-27 | dual Buckeye | away
   boys Long Jump: Miller 3
   boys Discus: Funk 2
 
-meet 1975 Buckeye Dual | 1975-04-08 | dual Buckeye | unknown
-  score boys 50-77
-  source The Lodi Advertiser | 1975-04-16 | 20 | Track Team Unsuccessful At Two Meets | the_lodi_advertiser_usa_ohio_lodi_19750416_english_20 | 1975-buckeye-copley
-  covers The first three in each event, and only the winner's mark. Amheiser and Chapman are left out because only their last names are printed. Scott Snell tied Chapman for second in the high hurdles.
-  boys Shot Put: Buda 3
-  boys Discus: Jones 3
-  boys High Jump: Snell 1 5-6
-  boys 120 Yard High Hurdles: Snell 2
-  boys Mile: Norton 1 4:51.8; Glenn 3
-  boys 440 Yards: Bittner 1 54.9; Grimm 3
-  boys 180 Yard Low Hurdles: Curran 2
-  boys 880 Yards: Norton 1 2:09.6; Prochaska 3
-  boys 220 Yards: Rhodes 1 25.5
-  boys Two Mile: Kindall 1 10:45.4
-  boys 4x440 Yard Relay: (Grimm, Rhodes, Glenn, Prochaska) 1 3:47.7
+meet 1965 Medina Relays | 1965-05-01 | multi | Medina High School
+  score boys 35.5 place 3 of 7
+  source Medina County Gazette | 1965-05-03 | 9 | Nine Records Fall as Bears Win Relays | medina_county_gazette_leader_post_usa_ohio_medina_19650503_english_9 | 1965-medina-relays
+  source Medina County Gazette | 1965-05-01 | 8 | Bears Leading In Prelims | medina_county_gazette_leader_post_usa_ohio_medina_19650501_english_8 | 1965-medina-relays-prelims
+  covers The two Cloverleaf winners, Jim Miller and Phil Schoenberger, and the marks from Friday's qualifying. No Cloverleaf times are given for Saturday's finals, and no other places. Wadsworth won with 81 points; Medina had 49, Brunswick 29, Buckeye 24, Black River 17.5 and Highland 3.
+  boys 120 Yard High Hurdles: Miller 1 16.4
+  boys 100 Yards: Schoenberger 1 10.65; Lance ? 10.8
+  boys 180 Yard Low Hurdles: TBrown ? 22.7
+  boys 220 Yards: PBrown ? 23.4
+  boys Shot Put: JBenson ? 46-10.75
 
-meet 1975 Copley Dual | 1975-04-10 | dual Copley | unknown
-  score boys 57-70
-  source The Lodi Advertiser | 1975-04-16 | 20 | Track Team Unsuccessful At Two Meets | the_lodi_advertiser_usa_ohio_lodi_19750416_english_20 | 1975-buckeye-copley
-  covers The first three in each event, and only the winner's mark. Billups (first in the pole vault), Amheiser, Friend and Jarrett are left out because only their last names are printed, and Curran, third in the two mile, because Ted Curran was a hurdler.
-  boys Long Jump: Bittner 1 19-0
-  boys High Jump: Snell 2; Alexander 3
-  boys Discus: Jones 1 123-7.5; Alexander 2
-  boys Shot Put: Brown 1 46-4.25; Buda 3
-  boys Mile: Norton 1 4:51.2; Glenn 2
-  boys 440 Yards: Bittner 2
-  boys 880 Yards: Norton 1 2:07.5; Grimm 3
-  boys 220 Yards: Rhodes 2
-  boys Two Mile: Kindall 1 10:26.8
+meet 1965 Wadsworth Dual | 1965-05-07 | dual Wadsworth | home
+  score boys 23-95
+  source Medina County Gazette | 1965-05-08 | 6 | Bears Take Eleventh | medina_county_gazette_leader_post_usa_ohio_medina_19650508_english_6 | 1965-wadsworth-dual
+  covers The first three in each event, and only the winner's mark. Rebman, Kobelt and Schunn are left out because only their last names are printed.
+  boys 100 Yards: Schoenberger 2
+  boys 880 Yards: TeBrown 1 2:13.4
+  boys 220 Yards: Schoenberger 2
+  boys 180 Yard Low Hurdles: TBrown 1 22.0
+  boys Shot Put: JBenson 3
+  boys Pole Vault: Hamey 3

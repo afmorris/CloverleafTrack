@@ -563,11 +563,15 @@ Ohio ran yards until about 1980, and changed event by event: take the distance f
 
 Meets from the 1960s and 1970s, read from scanned papers at the Medina County District Library. Often incomplete, and the page says so.
 
-- **`docs/imports/newspapers/*.txt` is the source**; `scripts/newspaper-sql.py` turns each one into the `.sql` next to it, which only adds rows.
+- **`docs/imports/newspapers/*.txt` is the source**; `scripts/newspaper-sql.py` turns each one into the `.sql` next to it, which adds rows and fills gaps.
   The format and the rules for names are at the top of the first file. A person is added only when a full name is printed somewhere.
   When a paper gives the full name of someone on file with an initial, correct the athlete (Tony, December 30, 2026).
 - **An estimated class year moves later by itself** when a new file names that person in a later season; a class year that isn't an estimate never changes.
-- `docs/imports/newspapers/pages-to-save.md` lists the pages still to read. Don't page through the library's archive automatically: it answers with a human check.
+- Every page the library's search for "cloverleaf track" listed for 1961-1977 has been read (December 31, 2026). The archive answers fast paging with a human check: go
+  slowly, a few pages at a time, only while Tony is there to clear it.
+- A mistake on the site is corrected in a script of its own that runs before the loads (`1961-1977-corrections.sql`), because a load never changes a mark or a place.
+  Each load ends with two lists of where the site and the file differ. The 1962 Elyria district 100 and 220 are always on the second: they came from the OHSAA site.
+- An indoor meet has `| indoor` at the end. There are no indoor races in yards, so those go in `Covers`.
 - **A place without a mark is `ResultStatus` 5** and needs a `MeetPlacing`. Pages show the place, then "Time not on file". It counts nowhere
   marks count. Someone with only places still has a page (no chart, no career wrap link).
 - **An estimated class year** says "Class of 1974 (estimated)", and no grade is worked out from it.
