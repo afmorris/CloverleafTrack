@@ -564,6 +564,7 @@ Meets from the 1960s and 1970s, read from scanned papers at the Medina County Di
 
 - **`docs/imports/newspapers/*.txt` is the source**; `scripts/newspaper-sql.py` turns each one into the `.sql` next to it, which only adds rows.
   The format and the rules for names are at the top of the first file. A person is added only when a full name is printed somewhere.
+  When a paper gives the full name of someone on file with an initial, correct the athlete (Tony, December 30, 2026).
 - **A place without a mark is `ResultStatus` 5** and needs a `MeetPlacing`. Pages show the place, then "Time not on file". It counts nowhere
   marks count. Someone with only places still has a page (no chart, no career wrap link).
 - **An estimated class year** says "Class of 1974 (estimated)", and no grade is worked out from it.

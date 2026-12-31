@@ -8,7 +8,7 @@ Stops at the first error. The password is never printed or put on a command line
 param([Parameter(Mandatory)][string[]]$Files, [switch]$Apply)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
-$paths = $Files | ForEach-Object { (Resolve-Path $_).Path }
+$paths = @($Files | ForEach-Object { (Resolve-Path $_).Path })
 # A script with its own ROLLBACK would end the rehearsal's transaction, and what follows would be saved.
 foreach ($p in $paths) { if ((Get-Content $p -Raw) -match '(?im)^\s*(IF\b.*)?ROLLBACK\b') { throw "$p has its own ROLLBACK, so it can't be rehearsed." } }
 
