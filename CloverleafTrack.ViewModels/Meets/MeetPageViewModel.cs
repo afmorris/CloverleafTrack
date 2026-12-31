@@ -25,6 +25,25 @@ public class MeetPageViewModel
     public string? SeriesNote { get; set; }
     public List<MeetTeamViewModel> Teams { get; set; } = new();
     public MeetStrengthViewModel? Strength { get; set; }
+    public List<MeetSourceViewModel> Sources { get; set; } = new();
+}
+
+/// <summary>A newspaper page or results sheet the results were taken from.</summary>
+public class MeetSourceViewModel
+{
+    public string Name { get; set; } = string.Empty;
+    /// <summary>"April 24, 1974, page 16"</summary>
+    public string? Issue { get; set; }
+    /// <summary>"The Lodi Advertiser, April 24, 1974", for the link under the title.</summary>
+    public string Short { get; set; } = string.Empty;
+    public string? Headline { get; set; }
+    public string? Covers { get; set; }
+    public string? Url { get; set; }
+    /// <summary>"See the page at Medina County District Library"</summary>
+    public string? LinkText { get; set; }
+    public string? ImagePath { get; set; }
+    public int? ImageWidth { get; set; }
+    public int? ImageHeight { get; set; }
 }
 
 public class MeetTeamViewModel

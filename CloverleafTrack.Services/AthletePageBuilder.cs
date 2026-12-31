@@ -1,4 +1,5 @@
 using System.Globalization;
+using CloverleafTrack.Models.Enums;
 using CloverleafTrack.ViewModels.Athletes;
 using CloverleafTrack.ViewModels.Shared;
 using Slugify;
@@ -53,11 +54,12 @@ public static class AthletePageBuilder
     {
         var old = details.Seasons.Count(s => AthleteWrapCalculator.IsPartial(s.SeasonName));
         var marks = old > 0 && old == details.Seasons.Count;
-        var n = marks ? details.Seasons.SelectMany(s => s.EventGroups).Sum(g => g.Performances.Count(p => p.HasMark)) : details.TotalPRs;
+        var n = marks ? details.Seasons.SelectMany(s => s.EventGroups).Sum(g => g.Performances.Count(p => p.HasMark || p.ResultStatus == ResultStatus.NotOnFile)) : details.TotalPRs;
+        var noun = details.Seasons.SelectMany(s => s.EventGroups).SelectMany(g => g.Performances).Any(p => p.ResultStatus == ResultStatus.NotOnFile) ? "result" : "mark";
         return new AthleteHeroStatViewModel
         {
             Value = n.ToString(CultureInfo.InvariantCulture),
-            Label = marks ? (n == 1 ? "mark on file" : "marks on file") : (n == 1 ? "personal record" : "personal records") + (old > 0 ? " since 2020–21" : "")
+            Label = marks ? (n == 1 ? $"{noun} on file" : $"{noun}s on file") : (n == 1 ? "personal record" : "personal records") + (old > 0 ? " since 2020–21" : "")
         };
     }
 
@@ -73,15 +75,17 @@ public static class AthletePageBuilder
     private static string Lede(AthleteDetailsViewModel details, List<PersonalRecordViewModel> hero)
     {
         var onTeam = !details.Class.EndsWith("Graduate", StringComparison.Ordinal);
-        var who = onTeam ? $"{details.Class}, class of {details.GraduationYear}." : $"Class of {details.GraduationYear}.";
+        var who = onTeam ? $"{details.Class}, class of {details.GraduationYear}." : $"{details.ClassOf}.";
         var records = details.PersonalRecords.Where(r => r.IsSchoolRecord)
             .OrderBy(r => r.IsRelay).Select(r => LowerFirst(EventLabel(r.EventName, r.Environment))).ToList();
         if (records.Count is > 0 and <= 3)
             return $"{who} Holds the school record in the {JoinNames(records)}.";
         if (records.Count > 3)
             return $"{who} Holds {records.Count} school records.";
-        if (hero.Count == 0) return who;
-        var names = hero.Select(r => LowerFirst(EventLabel(r.EventName, Environment.Outdoor))).ToList();
+        // Someone with places but no marks on file has no hero marks.
+        var names = (hero.Count > 0 ? hero.Select(r => r.EventName) : details.Seasons.SelectMany(s => s.EventGroups).Select(g => g.EventName).Distinct().Take(HeroMarks))
+            .Select(n => LowerFirst(EventLabel(n, Environment.Outdoor))).ToList();
+        if (names.Count == 0) return who;
         return $"{who} {(onTeam ? "Competes" : "Competed")} in the {JoinNames(names)}.";
     }
 
@@ -94,7 +98,7 @@ public static class AthletePageBuilder
         var marks = history.Meets
             .Where(m => m.Top.RawValue.HasValue)
             .OrderBy(m => m.Top.Date)
-            .Select(m => new ProgressMark(ShortDateLabel(m.Top.Date, m.Top.MeetName), m.Top.RawValue!.Value, m.Top.Performance, YearLabel(details.GraduationYear, m.Top.Date)))
+            .Select(m => new ProgressMark(ShortDateLabel(m.Top.Date, m.Top.MeetName), m.Top.RawValue!.Value, m.Top.Performance, YearLabel(details.KnownGraduationYear, m.Top.Date)))
             .ToList();
         var median = !group.IsRelay && group.EventMarkCount >= MedianNeedsMarks ? group.MedianValue : null;
 
@@ -119,7 +123,8 @@ public static class AthletePageBuilder
         {
             EventLabel = RosterBuilder.ShortEventName(group.EventName),
             Mark = top.Performance,
-            NoMarkReason = top.HasMark ? null : top.ResultDescription,
+            NoMarkReason = top.HasMark ? null : top.ResultStatus == ResultStatus.NotOnFile ? NotOnFile(group.EventName, group.IsFieldEvent) : top.ResultDescription,
+            IsPlaceOnly = top.ResultStatus == ResultStatus.NotOnFile,
             IsBest = best.HasValue && top.RawValue.Equals(best) && meet.IsFirstBest,
             IsSchoolRecord = top.IsSchoolRecord,
             When = ShortDateLabel(top.Date, top.MeetName),
@@ -244,7 +249,7 @@ public static class AthletePageBuilder
         return all.Zip(LastNames(all)).Where(m => !m.First.Equals(details.FullName, StringComparison.OrdinalIgnoreCase)).Select(m => m.Second).ToList();
     }
 
-    private static string YearLabel(int graduationYear, DateTime date) =>
+    private static string YearLabel(int? graduationYear, DateTime date) =>
         ClassYearCalculator.GetClassAtTimeOfPerformance(graduationYear, date) ?? date.Year.ToString(CultureInfo.InvariantCulture);
 
     private static string ShortLabel(string name, Environment environment) =>

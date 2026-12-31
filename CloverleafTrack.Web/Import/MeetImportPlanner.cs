@@ -44,7 +44,7 @@ public static class MeetImportPlanner
         var gender = ParseGender(genderText);
         row.Gender = gender;
         row.EventLabel = $"{genderText} {eventText}".Trim();
-        var ev = ResolveEvent(gender, eventText, ctx.Events);
+        var ev = ResolveEvent(gender, eventText, ctx.Events, ctx.Meet.Date.Year <= LastYardYear);
         if (ev == null)
         {
             row.Problems.Add(gender == null
@@ -251,10 +251,31 @@ public static class MeetImportPlanner
         return EventAliases.TryGetValue(n, out var alias) ? alias : n;
     }
 
-    public static Event? ResolveEvent(Gender? gender, string? name, IEnumerable<Event> events)
+    /// <summary>Up to this year a results page that says "100" or "mile relay" means the race in yards. "100M" still means meters.</summary>
+    private const int LastYardYear = 1980;
+
+    private static readonly Dictionary<string, string> YardNames = new()
+    {
+        ["100"] = "100 Yards", ["220"] = "220 Yards", ["440"] = "440 Yards", ["880"] = "880 Yards", ["mile"] = "Mile", ["2mile"] = "Two Mile", ["twomile"] = "Two Mile",
+        ["highhurdles"] = "120 Yard High Hurdles", ["120highhurdles"] = "120 Yard High Hurdles", ["120hurdles"] = "120 Yard High Hurdles",
+        ["lowhurdles"] = "180 Yard Low Hurdles", ["180lowhurdles"] = "180 Yard Low Hurdles", ["180hurdles"] = "180 Yard Low Hurdles", ["330hurdles"] = "330 Yard Hurdles",
+        ["440relay"] = "4x110 Yard Relay", ["880relay"] = "4x220 Yard Relay", ["milerelay"] = "4x440 Yard Relay", ["2milerelay"] = "4x880 Yard Relay", ["twomilerelay"] = "4x880 Yard Relay",
+        ["4x110"] = "4x110 Yard Relay", ["4x220"] = "4x220 Yard Relay", ["4x440"] = "4x440 Yard Relay", ["4x880"] = "4x880 Yard Relay"
+    };
+
+    /// <summary>The yard race an old results page means by "880 relay" or "100 yd. dash"; null when it names meters or isn't a race in yards.</summary>
+    private static string? YardRace(string name)
+    {
+        var key = Regex.Replace(name.ToLowerInvariant(), @"[^a-z0-9]|(?<=\d\s*)(?:yards?|yds?)|\b(?:dash|run)\b", "");
+        return YardNames.GetValueOrDefault(key);
+    }
+
+    public static Event? ResolveEvent(Gender? gender, string? name, IEnumerable<Event> events, bool inYards = false)
     {
         if (gender == null || string.IsNullOrWhiteSpace(name)) return null;
         var pool = events.Where(e => e.Gender == gender).ToList();
+        // Never fall back to the metric event: a yard time saved as meters would look like a record.
+        if (inYards && YardRace(name) is { } yards) return pool.FirstOrDefault(e => e.Name.Equals(yards, StringComparison.OrdinalIgnoreCase));
         var key = NormEvent(name);
         return pool.FirstOrDefault(e => NormEvent(e.Name) == key)
                ?? pool.FirstOrDefault(e => NormEvent(e.Name) == key + "relay");
@@ -275,10 +296,12 @@ public static class MeetImportPlanner
                 "NH" => ResultStatus.NoHeight,
                 "DNF" => ResultStatus.DidNotFinish,
                 "DQ" => ResultStatus.Disqualified,
+                "NOT ON FILE" or "NOF" => ResultStatus.NotOnFile,
                 _ => ResultStatus.Mark
             };
-            if (row.Status == ResultStatus.Mark) row.Problems.Add($"Unknown status \"{r.Status}\" (use NM, NH, DNF or DQ).");
+            if (row.Status == ResultStatus.Mark) row.Problems.Add($"Unknown status \"{r.Status}\" (use NM, NH, DNF, DQ or \"not on file\").");
             else if (!string.IsNullOrWhiteSpace(r.Mark)) row.Problems.Add("Give a mark or a status, not both.");
+            if (row.Status == ResultStatus.NotOnFile && r.Place == null && r.Placings is not { Count: > 0 }) row.Problems.Add("\"Not on file\" needs a place.");
             row.MarkText = statusText;
             return;
         }

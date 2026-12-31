@@ -63,9 +63,9 @@ public class AdminAthleteRepository(IDbConnectionFactory connectionFactory) : IA
     {
         using var connection = connectionFactory.CreateConnection();
         const string sql = @"
-            INSERT INTO Athletes (FirstName, LastName, Gender, GraduationYear, IsActive)
+            INSERT INTO Athletes (FirstName, LastName, Gender, GraduationYear, GraduationYearIsEstimate, IsActive)
             OUTPUT INSERTED.Id
-            VALUES (@FirstName, @LastName, @Gender, @GraduationYear, @IsActive)";
+            VALUES (@FirstName, @LastName, @Gender, @GraduationYear, @GraduationYearIsEstimate, @IsActive)";
         return await connection.ExecuteScalarAsync<int>(sql, athlete);
     }
 
@@ -78,6 +78,7 @@ public class AdminAthleteRepository(IDbConnectionFactory connectionFactory) : IA
                 LastName = @LastName,
                 Gender = @Gender,
                 GraduationYear = @GraduationYear,
+                GraduationYearIsEstimate = @GraduationYearIsEstimate,
                 IsActive = @IsActive
             WHERE Id = @Id";
         var rowsAffected = await connection.ExecuteAsync(sql, athlete);

@@ -281,7 +281,11 @@ public class AthleteService(
         // Get all performances
         var performances = await repository.GetAllPerformancesForAthleteAsync(athlete.Id);
 
-        if (!performances.Any())
+        // Results without a mark (NM, NH, DNF, DQ, or a place whose mark isn't on file) are deliberately NOT in `performances`: PRs,
+        // charts and hero stats all assume a mark. They are merged in further down, for the season lists only. See BRAIN.md [C67].
+        var noMarkResults = await repository.GetNoMarkResultsForAthleteAsync(athlete.Id) ?? new List<AthletePerformanceDto>();
+
+        if (performances.Count == 0 && noMarkResults.Count == 0)
         {
             // Return athlete with no performances
             return new AthleteDetailsViewModel
@@ -290,6 +294,7 @@ public class AthleteService(
                 FirstName = athlete.FirstName,
                 LastName = athlete.LastName,
                 GraduationYear = athlete.GraduationYear,
+                GraduationYearIsEstimate = athlete.GraduationYearIsEstimate,
                 Gender = athlete.Gender,
                 Class = GraduationYearToClass(athlete.GraduationYear, currentSeason)
             };
@@ -353,9 +358,6 @@ public class AthleteService(
             .ThenByDescending(pr => pr.Percentile ?? 0)
             .FirstOrDefault();
 
-        // NM / NH / DNF / DQ results have no mark, so they are deliberately NOT in `performances` (PRs, charts and
-        // hero stats all assume a mark). They are merged in here, for the per-season lists only. See BRAIN.md [C67].
-        var noMarkResults = await repository.GetNoMarkResultsForAthleteAsync(athlete.Id) ?? new List<AthletePerformanceDto>();
         var seasonSource = performances.Concat(noMarkResults).ToList();
 
         // Build a lookup: PerformanceId → attempt series (empty/absent for performances with no recorded series)
@@ -419,7 +421,7 @@ public class AthleteService(
                                 {
                                     Performance = p.ResultStatus == ResultStatus.Mark
                                         ? FormatPerformance(p.TimeSeconds, p.DistanceInches, p.EventName)
-                                        : p.ResultStatus.Abbreviation(),
+                                        : p.ResultStatus == ResultStatus.NotOnFile && p.Place is { } place ? PageText.Ordinal(place) : p.ResultStatus.Abbreviation(),
                                     ResultStatus = p.ResultStatus,
                                     Date = p.MeetDate,
                                     MeetName = p.MeetName,
@@ -450,6 +452,7 @@ public class AthleteService(
             FirstName = athlete.FirstName,
             LastName = athlete.LastName,
             GraduationYear = athlete.GraduationYear,
+            GraduationYearIsEstimate = athlete.GraduationYearIsEstimate,
             Gender = athlete.Gender,
             Class = GraduationYearToClass(athlete.GraduationYear, currentSeason),
 
@@ -480,7 +483,7 @@ public class AthleteService(
 
             PersonalRecords = personalRecords,
             Seasons = seasons,
-            CareerCharts = await BuildCareerCharts(performances, athlete.GraduationYear)
+            CareerCharts = await BuildCareerCharts(performances, athlete.GraduationYearIsEstimate ? null : athlete.GraduationYear)
         };
     }
 
@@ -502,7 +505,7 @@ public class AthleteService(
     /// Y-axis inversion and domain math live in CareerChartGeometry (unit-tested directly) —
     /// this method only gathers the values and calls it; it never reimplements the mapping.
     /// </summary>
-    private async Task<List<CareerChartViewModel>> BuildCareerCharts(List<AthletePerformanceDto> performances, int graduationYear)
+    private async Task<List<CareerChartViewModel>> BuildCareerCharts(List<AthletePerformanceDto> performances, int? graduationYear)
     {
         const double plotLeft = 68, plotRight = 580, plotTop = 20, plotBottom = 220;
 
@@ -700,6 +703,7 @@ public class AthleteService(
         FirstName = a.FirstName,
         LastName = a.LastName,
         GraduationYear = a.GraduationYear,
+        GraduationYearIsEstimate = a.GraduationYearIsEstimate,
         Gender = a.Gender
     };
 
@@ -709,6 +713,7 @@ public class AthleteService(
         FirstName = vm.FirstName,
         LastName = vm.LastName,
         GraduationYear = vm.GraduationYear,
+        GraduationYearIsEstimate = vm.GraduationYearIsEstimate,
         Gender = vm.Gender
     };
 

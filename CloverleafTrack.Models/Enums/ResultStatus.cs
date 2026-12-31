@@ -11,7 +11,8 @@ public enum ResultStatus : byte
     NoMark = 1,          // NM: fouled every attempt in a throw / horizontal jump
     NoHeight = 2,        // NH: cleared no height in the high jump / pole vault
     DidNotFinish = 3,    // DNF
-    Disqualified = 4     // DQ
+    Disqualified = 4,    // DQ
+    NotOnFile = 5        // the place is known, but the source printed no time or distance
 }
 
 public static class ResultStatusExtensions
@@ -22,6 +23,7 @@ public static class ResultStatusExtensions
         ResultStatus.NoHeight => "NH",
         ResultStatus.DidNotFinish => "DNF",
         ResultStatus.Disqualified => "DQ",
+        ResultStatus.NotOnFile => "Not on file",
         _ => ""
     };
 
@@ -31,6 +33,7 @@ public static class ResultStatusExtensions
         ResultStatus.NoHeight => "No height (cleared no bar)",
         ResultStatus.DidNotFinish => "Did not finish",
         ResultStatus.Disqualified => "Disqualified",
+        ResultStatus.NotOnFile => "Mark not on file",
         _ => ""
     };
 
@@ -41,6 +44,7 @@ public static class ResultStatusExtensions
         ResultStatus.NoHeight => "no height",
         ResultStatus.DidNotFinish => "did not finish",
         ResultStatus.Disqualified => "disqualified",
+        ResultStatus.NotOnFile => "mark not on file",
         _ => ""
     };
 }

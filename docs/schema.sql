@@ -109,6 +109,7 @@ CREATE TABLE [dbo].[Athletes] (
     [Gender]         SMALLINT       NOT NULL,   -- See Gender enum above
     [GraduationYear] INT            NOT NULL,
     [IsActive]       BIT            DEFAULT ((1)) NOT NULL,
+    [GraduationYearIsEstimate] BIT  DEFAULT ((0)) NOT NULL,   -- the last season the athlete appears in (see migration_newspaper_meets.sql)
     PRIMARY KEY CLUSTERED ([Id] ASC)
 );
 
@@ -170,7 +171,7 @@ CREATE TABLE [dbo].[Performances] (
     [SchoolRecord]      BIT        DEFAULT ((0)) NOT NULL,
     [SeasonBest]        BIT        DEFAULT ((0)) NOT NULL,
     [PersonalBest]      BIT        DEFAULT ((0)) NOT NULL,
-    [ResultStatus]      TINYINT    DEFAULT ((0)) NOT NULL,  -- 0 Mark, 1 NM, 2 NH, 3 DNF, 4 DQ (see migration_performance_result_status.sql)
+    [ResultStatus]      TINYINT    DEFAULT ((0)) NOT NULL,  -- 0 Mark, 1 NM, 2 NH, 3 DNF, 4 DQ, 5 not on file (see migration_performance_result_status.sql)
     [PRAtTime]          BIT        DEFAULT ((0)) NOT NULL,  -- beat all EARLIER marks by this athlete in this event (or debut); never reset by a later PR (see migration_record_history.sql)
     [PreviousBest]      FLOAT (53) NULL,                    -- athlete's best earlier mark when PRAtTime = 1 (NULL on a debut)
     [SRAtTime]          BIT        DEFAULT ((0)) NOT NULL,  -- beat all earlier marks by anyone in this event (relays included)
@@ -183,7 +184,7 @@ CREATE TABLE [dbo].[Performances] (
             ([ResultStatus] = 0 AND (
                 ([DistanceInches] IS NOT NULL AND [TimeSeconds] IS NULL)
                 OR ([DistanceInches] IS NULL AND [TimeSeconds] IS NOT NULL)))
-            OR ([ResultStatus] BETWEEN 1 AND 4 AND [DistanceInches] IS NULL AND [TimeSeconds] IS NULL)
+            OR ([ResultStatus] BETWEEN 1 AND 5 AND [DistanceInches] IS NULL AND [TimeSeconds] IS NULL)
         )
 );
 
@@ -1214,7 +1215,9 @@ BEGIN
     SET p.SRAtTime = 1
     FROM Performances p
     INNER JOIN EventPrior ep ON ep.Id = p.Id
-    WHERE ep.PrevScore IS NULL OR ep.Score > ep.PrevScore;
+    INNER JOIN Meets m ON m.Id = p.MeetId
+    WHERE (ep.PrevScore IS NULL OR ep.Score > ep.PrevScore)
+      AND m.Date >= '1978-12-01'; -- before that too few meets are on file to say what the record was
 END;
 GO
 
@@ -1234,3 +1237,25 @@ CREATE TABLE [dbo].[SeasonSummaries] (
     CONSTRAINT [FK_SeasonSummaries_Seasons] FOREIGN KEY ([SeasonId]) REFERENCES [dbo].[Seasons] ([Id]),
     CONSTRAINT [UQ_SeasonSummaries_SeasonId] UNIQUE NONCLUSTERED ([SeasonId])
 );
+
+
+-- ============================================================
+-- MEET SOURCES (migration_newspaper_meets.sql)
+-- Where a meet's results came from, shown on the meet page.
+-- ============================================================
+CREATE TABLE dbo.MeetSources (
+    Id          INT IDENTITY (1, 1) NOT NULL PRIMARY KEY,
+    MeetId      INT            NOT NULL CONSTRAINT FK_MeetSources_Meets REFERENCES dbo.Meets (Id),
+    SortOrder   INT            NOT NULL CONSTRAINT DF_MeetSources_SortOrder DEFAULT (0),
+    Publication NVARCHAR (150) NOT NULL,   -- "The Lodi Advertiser"
+    PublishedOn DATE           NULL,
+    Page        NVARCHAR (20)  NULL,
+    Headline    NVARCHAR (250) NULL,
+    Covers      NVARCHAR (600) NULL,       -- in our own words: what was printed, what was not, what we left out
+    Url         NVARCHAR (500) NULL,       -- the original page (http/https)
+    HeldBy      NVARCHAR (150) NULL,       -- "Medina County District Library"
+    ImagePath   NVARCHAR (250) NULL,       -- "/img/clippings/1974-buckeye.webp"; only when we may show it
+    ImageWidth  INT            NULL,
+    ImageHeight INT            NULL
+);
+CREATE INDEX IX_MeetSources_MeetId ON dbo.MeetSources (MeetId);

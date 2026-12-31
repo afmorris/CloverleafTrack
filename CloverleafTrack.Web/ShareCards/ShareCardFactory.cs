@@ -45,7 +45,7 @@ public static class ShareCardFactory
         if (best?.IsSchoolRecord != true && athlete.TotalSchoolRecords > 0)
             notes.Add($"Holds {Count(athlete.TotalSchoolRecords, "school record")}");
 
-        return new ShareCard("Athlete", athlete.FullName, $"Class of {athlete.GraduationYear}",
+        return new ShareCard("Athlete", athlete.FullName, athlete.ClassOf,
             best == null ? null : AthleteWrapCalculator.Label(best.EventName, best.Environment), best?.Performance, Join(notes), Achievement: true);
     }
 

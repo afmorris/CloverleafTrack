@@ -86,7 +86,7 @@ public class LeaderboardRepository(IDbConnectionFactory connectionFactory) : ILe
                                a.Id as AthleteId,
                                a.FirstName as AthleteFirstName,
                                a.LastName as AthleteLastName,
-                               a.GraduationYear,
+                               CASE WHEN a.GraduationYearIsEstimate = 0 THEN a.GraduationYear END as GraduationYear,
                                ISNULL(a.IsActive, 0) as IsActive,
                                CASE
                                      WHEN p.AthleteId IS NULL THEN
@@ -143,6 +143,7 @@ public class LeaderboardRepository(IDbConnectionFactory connectionFactory) : ILe
                                a.FirstName,
                                a.LastName,
                                a.GraduationYear,
+                               a.GraduationYearIsEstimate,
                                a.IsActive
                            FROM Events e
                            INNER JOIN Performances p ON p.EventId = e.Id

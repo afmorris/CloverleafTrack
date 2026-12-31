@@ -9,6 +9,11 @@ public class AthleteDetailsViewModel
     public string LastName { get; set; } = string.Empty;
     public string FullName => $"{FirstName} {LastName}";
     public int GraduationYear { get; set; }
+    /// <summary>No source gives the class year, so it is the last season with results. Never use it to work out a grade.</summary>
+    public bool GraduationYearIsEstimate { get; set; }
+    public int? KnownGraduationYear => GraduationYearIsEstimate ? null : GraduationYear;
+    /// <summary>"Class of 2026", or "Class of 1974 (estimated)".</summary>
+    public string ClassOf => $"Class of {GraduationYear}{(GraduationYearIsEstimate ? " (estimated)" : "")}";
     public Gender Gender { get; set; }
     public string Class { get; set; } = string.Empty;
 

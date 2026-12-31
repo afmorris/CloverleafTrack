@@ -7,5 +7,6 @@ public class RelayMemberDto
     public string FirstName { get; set; } = string.Empty;
     public string LastName { get; set; } = string.Empty;
     public int GraduationYear { get; set; }
+    public bool GraduationYearIsEstimate { get; set; }
     public bool IsActive { get; set; }
 }

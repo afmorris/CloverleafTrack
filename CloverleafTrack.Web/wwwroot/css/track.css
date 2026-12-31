@@ -301,6 +301,16 @@ body.ct-body { background: var(--ct-page); }
 .ct-results .ct-mark .ct-none { font-size: 15px; font-weight: 590; color: var(--ct-mute); }
 .ct-results .ct-attempts { max-width: none; }
 .ct-all > p + p { margin-top: -14px; }
+.ct-where a.ct-from { white-space: normal; }
+/* A newspaper's headline is set in a serif, so it reads as the paper's words and not the site's. */
+.ct-source { display: flex; flex-wrap: wrap; gap: 20px 28px; padding: 24px 28px; }
+.ct-source > a { flex: 0 1 300px; }
+.ct-source img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--ct-line); box-sizing: border-box; }
+.ct-source > div { flex: 1 1 320px; min-width: 0; max-width: 44em; }
+.ct-source p { margin: 12px 0 0; text-wrap: pretty; }
+.ct-source .ct-headline { margin: 0 0 14px; font: 600 26px/1.2 Georgia, 'Times New Roman', serif; letter-spacing: -.01em; text-wrap: balance; }
+.ct-source h3 { font-size: 16px; }
+.ct-source .ct-issue { margin: 1px 0 0; color: var(--ct-mute); }
 
 /* ── Home page ──────────────────────────────────────────────────────────── */
 .ct-home { gap: 48px; }

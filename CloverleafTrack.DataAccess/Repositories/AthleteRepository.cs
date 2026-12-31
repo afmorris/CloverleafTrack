@@ -36,7 +36,7 @@ SELECT
     (SELECT pp.Percentile FROM PerformancePercentiles pp WHERE pp.PerformanceId = p.Id) AS Percentile,
     se.StartDate AS SeasonStartDate, se.Name AS SeasonName
 FROM Athletes a
-INNER JOIN Performances p ON p.AthleteId = a.Id AND p.ResultStatus = 0
+INNER JOIN Performances p ON p.AthleteId = a.Id AND p.ResultStatus IN (0, 5)
 INNER JOIN Events e ON e.Id = p.EventId
 INNER JOIN Meets m ON m.Id = p.MeetId
 INNER JOIN Seasons se ON se.Id = m.SeasonId
@@ -51,7 +51,7 @@ SELECT
     se.StartDate AS SeasonStartDate, se.Name AS SeasonName
 FROM Athletes a
 INNER JOIN PerformanceAthletes pa ON pa.AthleteId = a.Id
-INNER JOIN Performances p ON p.Id = pa.PerformanceId AND p.AthleteId IS NULL AND p.ResultStatus = 0
+INNER JOIN Performances p ON p.Id = pa.PerformanceId AND p.AthleteId IS NULL AND p.ResultStatus IN (0, 5)
 INNER JOIN Events e ON e.Id = p.EventId
 INNER JOIN Meets m ON m.Id = p.MeetId
 INNER JOIN Seasons se ON se.Id = m.SeasonId
@@ -243,6 +243,7 @@ ORDER BY a.LastName, a.FirstName;
                                 e.EventType,
                                 e.Environment,
                                 p.ResultStatus,
+                                CASE WHEN p.ResultStatus = 5 THEN (SELECT MIN(mp.Place) FROM MeetPlacings mp WHERE mp.PerformanceId = p.Id) END as Place,
                                 m.Date as MeetDate,
                                 m.Name as MeetName,
                                 s.Name as SeasonName,

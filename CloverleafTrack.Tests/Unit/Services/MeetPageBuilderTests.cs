@@ -293,4 +293,39 @@ public class MeetPageBuilderTests
         strength.Score.Should().Be(78);
         string.Join(" ", strength.Explanation).Should().Contain(expected);
     }
+
+    [Fact]
+    public void PlaceWithoutAMark_ShowsThePlace_BelowTheMarks()
+    {
+        var rows = Girls(Event("100 Yards", EventCategory.Sprints,
+            Mark("Third Kid", place: 3, status: ResultStatus.NotOnFile), Mark("Second Kid", place: 2, status: ResultStatus.NotOnFile), Mark("First Kid", "10.4", place: 1))).Teams[0].Groups[0].Results;
+
+        rows.Select(r => (r.Mark, r.Place, r.HasMark)).Should().Equal(("10.4", "Won", true), ("2nd", "Time not on file", false), ("3rd", "Time not on file", false));
+    }
+
+    [Theory]
+    [InlineData("High Jump", "Height not on file")]
+    [InlineData("Pole Vault", "Height not on file")]
+    [InlineData("Discus", "Distance not on file")]
+    public void PlaceWithoutAMark_SaysWhatIsMissing(string name, string expected)
+    {
+        var ev = Event(name, EventCategory.Throws, Mark(place: 2, status: ResultStatus.NotOnFile));
+        ev.IsFieldEvent = true;
+        Girls(ev).Teams[0].Groups[0].Results[0].Place.Should().Be(expected);
+    }
+
+    [Fact]
+    public void Source_SaysWhichIssue_AndOnlyShowsItsOwnImages()
+    {
+        var meet = Meet();
+        meet.Sources =
+        [
+            new MeetSource { Publication = "The Lodi Advertiser", PublishedOn = new DateTime(1974, 4, 24), Page = "16", Url = "https://example.org/p", HeldBy = "Town Library", ImagePath = "/img/clippings/a.webp" },
+            new MeetSource { Publication = "Coach’s notebook", Page = "4", ImagePath = "//elsewhere.example/a.png" }
+        ];
+        var sources = MeetPageBuilder.Build(meet, Today).Sources;
+
+        sources[0].Should().BeEquivalentTo(new { Issue = "April 24, 1974, page 16", Short = "The Lodi Advertiser, April 24, 1974", LinkText = "See the page at the Town Library", ImagePath = "/img/clippings/a.webp" });
+        sources[1].Should().BeEquivalentTo(new { Issue = "Page 4", Short = "Coach’s notebook", LinkText = (string?)null, ImagePath = (string?)null });
+    }
 }
