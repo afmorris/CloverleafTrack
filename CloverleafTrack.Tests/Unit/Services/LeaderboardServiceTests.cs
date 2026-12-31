@@ -166,6 +166,8 @@ public class LeaderboardServiceTests
         _mockRepo.Setup(r => r.GetAllPerformancesForEventAsync("100m")).ReturnsAsync(
             [new LeaderboardPerformanceDto { EventName = "100M", EventKey = "100m", Gender = Gender.Male, Environment = Environment.Outdoor, AthleteId = 1, AthleteFirstName = "A", AthleteLastName = "B", TimeSeconds = 11, MeetName = "2024 Meet", MeetDate = new DateTime(2024, 4, 1) }]);
 
+        _mockRepo.Setup(r => r.GetTopPerformancePerEventAsync()).ReturnsAsync([]);
+
         (await _service.GetEventPageAsync("100m"))!.Title.Should().Be("Boys 100M");
         _mockRepo.Verify(r => r.GetRelayMembersForEventAsync(It.IsAny<string>()), Times.Never);
     }

@@ -6,7 +6,8 @@
 # meet <name> | <date> | dual <school> / multi | home / away / unknown / <location name>
 #     score boys 71-54            our points and theirs, at a dual
 #     score boys 80 place 4 of 6  at anything else; each part is optional
-#     source <paper> | <date> | <page> | <headline> | <address>
+#     source <paper> | <date> | <page> | <headline> | <address>[ | <clipping>]
+#                                 the clipping is a file in CloverleafTrack.Web/wwwroot/img/clippings, without .webp
 #     covers <text>               shown on the meet page
 #     <boys|girls> <event>: <who> <place> [<mark>]; ...
 #         who: a short name, (four short names) for a relay, or - for a relay whose runners can't all be named.
@@ -69,8 +70,8 @@ athlete Grimm = Chuck Grimm, boys, 1976
 athlete JeJohnson = Jeff Johnson, boys, 1976
 athlete Frederick = Rick Frederick, boys, 1976
 athlete Kauf = Dave Kauf, boys, 1977, on file
-athlete Beshire = G. Beshire, boys, 1977, on file
-athlete PClevidence = P. Clevidence, boys, 1979, on file
+athlete Beshire = George Beshire, boys, 1977, on file
+athlete PClevidence = Pat Clevidence, boys, 1979, on file
 athlete Kindall = Mike Kindall, boys, 1977
 athlete Rennels = Kelly Rennels, boys, 1977
 athlete Kelling = Mike Kelling, boys, 1977
@@ -103,7 +104,7 @@ athlete Miller = Sherri Miller, girls, 1977
 
 meet 1962 Elyria District Meet | 1962-05-19 | multi | unknown
   score boys 13
-  source The Medina County Gazette | 1962-05-21 | 6 | | medina_county_gazette_usa_ohio_medina_19620521_english_6
+  source The Medina County Gazette | 1962-05-21 | 6 | | medina_county_gazette_usa_ohio_medina_19620521_english_6 | 1962-elyria-district
   covers Bill Heffelfinger's times and places, the 880 yard relay and the team points. The paper says the relay missed the state meet by a second. It doesn't give the relay's place.
   boys 4x220 Yard Relay: (Longsdorf, Popovic, McPartland, Heffelfinger) ? 1:36.0
 
