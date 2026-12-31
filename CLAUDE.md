@@ -568,8 +568,8 @@ Meets from the 1960s and 1970s, read from scanned papers at the Medina County Di
   marks count. Someone with only places still has a page (no chart, no career wrap link).
 - **An estimated class year** says "Class of 1974 (estimated)", and no grade is worked out from it.
 - **`MeetSources`** (paper, date, page, headline, `Covers`, link) is the meet page's "Where these results come from", linked from the line
-  under the title. `Covers` says in our own words what was printed and what was left out. `ImagePath` can show a clipping: **only one we may
-  publish.** The library's permission to show a page does not extend to this site.
+  under the title. `Covers` says in our own words what was printed and what was left out. `ImagePath` can show a clipping. The library is
+  fine with showing its papers here if they are cited (Tony, December 30, 2026), so never show one without its paper, date, page and link.
 - **No school record "at the time" before December 1978** (`sp_RebuildRecordHistory`): too few meets are on file. All-time ranks still count.
 
 ---
