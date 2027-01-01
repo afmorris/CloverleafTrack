@@ -114,10 +114,12 @@ public static class MeetPageBuilder
                 : meet.Date.Date >= today.Date ? "Results will be here after the meet." : "No results on file yet.";
 
         var records = all.Count(IsRecord);
+        // The first mark ever in an event is a record, but nothing fell. The home page words it the same way.
+        var fell = all.Where(IsRecord).All(e => e.Result.BrokeRecord);
         var topTen = all.Count(e => e.TopTen.HasValue);
         var prs = PersonalRecords(meet, all);
 
-        var lead = records > 0 ? $"{UpperFirst(NumberWord(records))} school record{(records == 1 ? "" : "s")} fell"
+        var lead = records > 0 ? $"{UpperFirst(NumberWord(records))} school record{(records == 1 ? "" : "s")} {(fell ? "fell" : records == 1 ? "was set" : "were set")}"
             : topTen > 0 ? $"{UpperFirst(NumberWord(topTen))} {(topTen == 1 ? "mark is" : "marks are")} in the all-time top 10"
             : null;
         var were = $"{NumberWord(prs)} {(prs == 1 ? "was a personal record" : "were personal records")}";

@@ -20,6 +20,8 @@ public class MeetPerformanceDto
     public bool PRAtTime { get; set; }
     public double? PreviousBest { get; set; }
     public bool SRAtTime { get; set; }
+    /// <summary>Beat an earlier mark for the school record. <see cref="SRAtTime"/> is also true on the first mark on file, which beat nothing.</summary>
+    public bool BrokeRecord { get; set; }
     public bool SchoolRecord { get; set; }
     public bool SeasonBest { get; set; }
     public ResultStatus ResultStatus { get; set; }
