@@ -22,8 +22,10 @@ public class MeetPerformanceViewModel
     /// <summary>Formatted best earlier mark when <see cref="IsPersonalBest"/> and it was not a debut; null otherwise.</summary>
     public string? PreviousBest { get; set; }
     public bool IsSchoolRecord { get; set; }
-    /// <summary>Broke the school record when it was set but is no longer the record (a current record has <see cref="IsSchoolRecord"/>).</summary>
+    /// <summary>Was the school record when it was set but is no longer the record (a current record has <see cref="IsSchoolRecord"/>).</summary>
     public bool WasSchoolRecord { get; set; }
+    /// <summary>Beat an earlier mark for the record. False on the first mark on file in an event, and before December 1978.</summary>
+    public bool BrokeRecord { get; set; }
     public bool IsSeasonBest { get; set; }
     public int? AllTimeRank { get; set; }
 

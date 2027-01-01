@@ -357,6 +357,7 @@ public class MeetService(
             PreviousBest = p.PRAtTime ? FormatPreviousBest(p.PreviousBest, IsFieldEventType(p.EventType), p.EventName) : null,
             IsSchoolRecord = p.AllTimeRank == 1,
             WasSchoolRecord = p.SRAtTime && p.AllTimeRank != 1,
+            BrokeRecord = p.BrokeRecord,
             IsSeasonBest = p.SeasonBest,
             AllTimeRank = p.AllTimeRank,
             AttemptSeries = attemptLookup.GetValueOrDefault(p.PerformanceId) ?? new PerformanceAttemptSeriesViewModel(),

@@ -13,10 +13,10 @@ public class MeetPageBuilderTests
     private static readonly DateTime Today = new(2026, 12, 23);
     private static int nextId;
 
-    private static MeetPerformanceViewModel Mark(string who = "Ann Lee", string mark = "26.21", int? rank = null, int? relayRank = null, bool pr = false, bool sr = false, bool wasSr = false, int? place = null,
+    private static MeetPerformanceViewModel Mark(string who = "Ann Lee", string mark = "26.21", int? rank = null, int? relayRank = null, bool pr = false, bool sr = false, bool wasSr = false, bool broke = false, int? place = null,
         ResultStatus status = ResultStatus.Mark) => new()
     {
-        PerformanceId = ++nextId, AthleteName = who, Performance = mark, AllTimeRank = sr ? 1 : rank, RelayRank = relayRank, IsPersonalBest = pr, IsSchoolRecord = sr, WasSchoolRecord = wasSr, ResultStatus = status,
+        PerformanceId = ++nextId, AthleteName = who, Performance = mark, AllTimeRank = sr ? 1 : rank, RelayRank = relayRank, IsPersonalBest = pr, IsSchoolRecord = sr, WasSchoolRecord = wasSr, BrokeRecord = broke, ResultStatus = status,
         Placings = place is { } p ? [new PerformancePlacingViewModel { Place = p }] : []
     };
 
@@ -60,7 +60,7 @@ public class MeetPageBuilderTests
     [Fact]
     public void Lede_LeadsWithRecords_AndIsStillASentenceWithOneOfEach()
     {
-        Girls(Event("200M", EventCategory.Sprints, Mark(sr: true, pr: true))).Lede.Should().Be("One school record fell, and one mark was a personal record.");
+        Girls(Event("200M", EventCategory.Sprints, Mark(sr: true, broke: true, pr: true))).Lede.Should().Be("One school record fell, and one mark was a personal record.");
         Girls(Event("200M", EventCategory.Sprints, Mark(pr: true))).Lede.Should().Be("One personal record.");
         Girls(Event("200M", EventCategory.Sprints, Mark(), Mark())).Lede.Should().Be("2 results on file.");
     }
@@ -247,12 +247,21 @@ public class MeetPageBuilderTests
     }
 
     [Fact]
+    public void Lede_ARecordOnlyFell_WhenItBeatAnEarlierMark()
+    {
+        Girls(Event("200M", EventCategory.Sprints, Mark(sr: true))).Lede.Should().Be("One school record was set.");
+        Girls(Event("200M", EventCategory.Sprints, Mark(wasSr: true))).Lede.Should().Be("One school record was set.");
+        Girls(Event("200M", EventCategory.Sprints, Mark(sr: true, broke: true), Mark(wasSr: true))).Lede.Should().Be("Two school records were set.");
+        Girls(Event("200M", EventCategory.Sprints, Mark(sr: true, broke: true), Mark(wasSr: true, broke: true))).Lede.Should().Be("Two school records fell.");
+    }
+
+    [Fact]
     public void MixedRelay_IsInBothTeams_ButCountedOnce()
     {
         var meet = Meet();
         meet.GirlsEvents = [Event("200M", EventCategory.Sprints, Mark())];
         meet.BoysEvents = [Event("200M", EventCategory.Sprints, Mark())];
-        meet.MixedEvents = [Event("4x400M Relay", EventCategory.Relays, Mark("Ann Lee|~|Bo Ray", sr: true))];
+        meet.MixedEvents = [Event("4x400M Relay", EventCategory.Relays, Mark("Ann Lee|~|Bo Ray", sr: true, broke: true))];
         var page = MeetPageBuilder.Build(meet, Today);
 
         page.Teams.Select(t => t.Groups.Last().Results.Single().Event).Should().Equal("Mixed 4x400M", "Mixed 4x400M");

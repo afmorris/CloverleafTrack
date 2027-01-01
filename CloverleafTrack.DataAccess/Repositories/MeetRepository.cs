@@ -69,6 +69,11 @@ public class MeetRepository(IDbConnectionFactory connectionFactory) : IMeetRepos
                                    p.PRAtTime,
                                    p.PreviousBest,
                                    p.SRAtTime,
+                                   CAST(CASE WHEN p.SRAtTime = 1 AND EXISTS (SELECT 1
+                                                                             FROM Performances q
+                                                                             INNER JOIN Meets qm ON qm.Id = q.MeetId
+                                                                             WHERE q.EventId = p.EventId AND q.ResultStatus = 0 AND qm.Date < m.Date)
+                                        THEN 1 ELSE 0 END AS BIT) AS BrokeRecord,
                                    p.SchoolRecord,
                                    p.SeasonBest,
                                    p.ResultStatus,
@@ -80,6 +85,7 @@ public class MeetRepository(IDbConnectionFactory connectionFactory) : IMeetRepos
                                    e.EventCategorySortOrder
                               FROM
                                    Performances p
+                                   INNER JOIN Meets m ON m.Id = p.MeetId
                                    INNER JOIN Events e ON e.Id = p.EventId
                                    LEFT JOIN Athletes a ON a.Id = p.AthleteId
                               WHERE
